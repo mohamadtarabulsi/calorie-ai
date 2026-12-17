@@ -58,7 +58,9 @@ export function originAllowed(request: Request, allowed: readonly string[]): boo
   if (!origin) return true;
   if (allowed.includes(origin)) return true;
   try {
-    return new URL(origin).host === request.headers.get('host');
+    const host = new URL(origin).host;
+    const own = [request.headers.get('x-forwarded-host'), request.headers.get('host'), new URL(request.url).host];
+    return own.includes(host);
   } catch {
     return false;
   }

@@ -1,6 +1,6 @@
 /**
- * Nutrition5k (Thames et al., CVPR 2021): 5,006 cafeteria dishes from Google's Mountain View
- * cafeterias, each weighed ingredient by ingredient, with nutrition from USDA data.
+ * Nutrition5k (Thames et al., CVPR 2021): about 5,000 dishes from a campus cafeteria, each built
+ * on a scale one ingredient at a time, with nutrition from the USDA Food and Nutrient Database.
  * Released under CC BY 4.0. https://github.com/google-research-datasets/Nutrition5k
  */
 

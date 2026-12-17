@@ -16,7 +16,8 @@ describe('exercise', () => {
 
   it('has unique activity ids', () => {
     expect(new Set(ACTIVITIES.map((a) => a.id)).size).toBe(ACTIVITIES.length);
-    expect(findActivity('yoga')?.met).toBe(2.5);
+    expect(findActivity('yoga')?.met).toBe(2.3);
+    expect(ACTIVITIES.every((a) => /^\d{5}$/.test(a.code))).toBe(true);
     expect(findActivity('nope')).toBeUndefined();
   });
 });

@@ -1,0 +1,70 @@
+name: Accuracy test
+
+# Runs the app's photo analysis on the Nutrition5k test dishes and uploads the results.
+# Needs the ANTHROPIC_API_KEY repository secret. Batch mode bills half the live price.
+on:
+  workflow_dispatch:
+    inputs:
+      models:
+        description: Models to test, separated by spaces
+        default: claude-opus-5-5 claude-sonnet-5-5 claude-haiku-5-5
+      effort:
+        description: Effort level
+        default: medium
+      mode:
+        description: batch (half price) or live (also measures response time)
+        default: batch
+      limit:
+        description: Number of dishes (empty for all 507)
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  accuracy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      MODELS: ${{ inputs.models }}
+      EFFORT: ${{ inputs.effort }}
+      MODE: ${{ inputs.mode }}
+      LIMIT: ${{ inputs.limit }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/cache@v4
+        with:
+          path: eval/data
+          key: nutrition5k-test-v1
+      - name: Download Nutrition5k test dishes
+        run: npm run eval:download
+      - name: Run each model
+        run: |
+          limit_args=()
+          if [ -n "$LIMIT" ]; then limit_args=(--limit "$LIMIT"); fi
+          pids=()
+          for model in $MODELS; do
+            npm run eval:run -- --model "$model" --effort "$EFFORT" --mode "$MODE" "${limit_args[@]}" > "run-$model.log" 2>&1 &
+            pids+=($!)
+          done
+          status=0
+          for pid in "${pids[@]}"; do wait "$pid" || status=1; done
+          tail -n 5 run-*.log
+          exit $status
+      - name: Write the report
+        if: always()
+        run: npm run eval:report && cat eval/RESULTS.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: accuracy-results
+          path: |
+            eval/results/
+            eval/RESULTS.md
+            run-*.log

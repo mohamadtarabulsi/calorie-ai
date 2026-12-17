@@ -15,8 +15,8 @@ export class WindowLimiter {
     private readonly now: Clock = Date.now,
   ) {}
 
-  /** Records a hit if allowed. `retryAfterSec` says when the oldest hit leaves the window. */
-  take(key: string): { ok: true } | { ok: false; retryAfterSec: number } {
+  /** Records a hit if allowed. When not, `retryAfterSec` says when the oldest hit leaves the window. */
+  take(key: string): { ok: boolean; retryAfterSec: number } {
     const t = this.now();
     const recent = (this.hits.get(key) ?? []).filter((h) => t - h < this.windowMs);
     if (recent.length >= this.limit) {
@@ -26,7 +26,7 @@ export class WindowLimiter {
     recent.push(t);
     this.hits.set(key, recent);
     if (this.hits.size > 10_000) this.prune(t);
-    return { ok: true };
+    return { ok: true, retryAfterSec: 0 };
   }
 
   private prune(t: number) {

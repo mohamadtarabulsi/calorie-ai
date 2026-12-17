@@ -78,6 +78,8 @@ describe('POST /api/analyze', () => {
     expect(listed.status).toBe(200);
     expect(listed.headers.get('access-control-allow-origin')).toBe('http://localhost:8081');
     expect((await handler.post(post(body))).status).toBe(200);
+    // Behind a proxy the host header can differ; the forwarded host still counts as the site's own.
+    expect((await handler.post(post(body, { origin: 'https://calorie-ai.vercel.app', host: 'internal', 'x-forwarded-host': 'calorie-ai.vercel.app', 'x-forwarded-for': '5.6.7.8' }))).status).toBe(200);
   });
 
   it('limits each visitor', async () => {
