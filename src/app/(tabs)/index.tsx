@@ -102,7 +102,7 @@ function MealRow({ meal }: { meal: Meal }) {
         <Image source={{ uri: meal.thumbnail }} style={styles.thumb} accessibilityIgnoresInvertColors />
       ) : (
         <View style={[styles.thumb, { backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center' }]}>
-          <Ionicons name="create-outline" size={18} color={c.muted} />
+          <Ionicons name="restaurant-outline" size={18} color={c.muted} />
         </View>
       )}
       <View style={{ flex: 1 }}>

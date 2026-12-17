@@ -3,9 +3,10 @@ import type { PreparedPhoto } from './image';
 /**
  * Hands the chosen photo or description from the Add screen to the Review screen.
  * Photos are too large for a route parameter, so they wait here under a short id.
+ * A photo is still being resized when the Review screen opens: `prepared` settles when it's ready.
  */
 export type PendingInput =
-  | { kind: 'photo'; photo: PreparedPhoto; sampleId?: string }
+  | { kind: 'photo'; previewUri: string; prepared: Promise<PreparedPhoto>; sampleId?: string }
   | { kind: 'text'; text: string };
 
 const pending = new Map<string, PendingInput>();

@@ -6,7 +6,7 @@ import { Image, Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { Button, Field, Line, Row, Screen, Section, T } from '@/components/ui';
 import { MAX_TEXT } from '@/lib/limits';
-import { pickPhoto, prepareAsset } from '@/lib/image';
+import { pickPhoto, prepareAsset, preparePhoto } from '@/lib/image';
 import { putPending, type PendingInput } from '@/lib/pending';
 import { SAMPLES } from '@/lib/samples';
 import { space, useColors } from '@/lib/theme';
@@ -27,8 +27,12 @@ export default function AddScreen() {
     setError(null);
     setBusy(source);
     try {
-      const photo = await pickPhoto(source);
-      if (photo) open({ kind: 'photo', photo });
+      const picked = await pickPhoto(source);
+      if (picked) {
+        const prepared = preparePhoto(picked.uri, picked.width, picked.height);
+        prepared.catch(() => {}); // the Review screen reports a failure
+        open({ kind: 'photo', previewUri: picked.uri, prepared });
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not open the photo.');
     } finally {
@@ -36,16 +40,11 @@ export default function AddScreen() {
     }
   };
 
-  const sample = async (id: string, image: number) => {
+  const sample = (id: string, image: number) => {
     setError(null);
-    setBusy(id);
-    try {
-      open({ kind: 'photo', photo: await prepareAsset(image), sampleId: id });
-    } catch {
-      setError('Could not load the sample photo.');
-    } finally {
-      setBusy(null);
-    }
+    const prepared = prepareAsset(image);
+    prepared.catch(() => {}); // the Review screen reports a failure
+    open({ kind: 'photo', previewUri: Asset.fromModule(image).uri, prepared, sampleId: id });
   };
 
   const describe = () => {

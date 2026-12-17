@@ -32,8 +32,10 @@ export async function preparePhoto(uri: string, width: number, height: number): 
   return { uri: big.uri, base64: big.base64, thumbnail: `data:image/jpeg;base64,${small.base64}` };
 }
 
-/** Opens the camera or the photo library. Returns null if the person cancels or says no. */
-export async function pickPhoto(source: 'camera' | 'library'): Promise<PreparedPhoto | null> {
+export type PickedPhoto = { uri: string; width: number; height: number };
+
+/** Opens the camera or the photo library. Returns null if the person cancels. */
+export async function pickPhoto(source: 'camera' | 'library'): Promise<PickedPhoto | null> {
   if (source === 'camera') {
     const permission = await ImagePicker.requestCameraPermissionsAsync();
     if (!permission.granted) throw new Error('Camera access is off. Turn it on in Settings to take a photo.');
@@ -42,8 +44,8 @@ export async function pickPhoto(source: 'camera' | 'library'): Promise<PreparedP
   const result =
     source === 'camera' ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options);
   if (result.canceled || !result.assets[0]) return null;
-  const asset = result.assets[0];
-  return preparePhoto(asset.uri, asset.width, asset.height);
+  const { uri, width, height } = result.assets[0];
+  return { uri, width, height };
 }
 
 /** Prepares a bundled sample photo the same way as a real one. */

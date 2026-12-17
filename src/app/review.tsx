@@ -16,9 +16,10 @@ import { space, useColors } from '@/lib/theme';
 
 type Status = { kind: 'loading'; started: number } | { kind: 'error'; message: string } | { kind: 'empty' } | { kind: 'ready' };
 
-function body(input: PendingInput, hint?: string): AnalyzeBody {
+async function body(input: PendingInput, hint?: string): Promise<AnalyzeBody> {
   if (input.kind === 'text') return { kind: 'text', text: input.text };
-  return { kind: 'photo', image: input.photo.base64, mediaType: 'image/jpeg', ...(hint ? { hint } : {}) };
+  const photo = await input.prepared;
+  return { kind: 'photo', image: photo.base64, mediaType: 'image/jpeg', ...(hint ? { hint } : {}) };
 }
 
 export default function ReviewScreen() {
@@ -31,6 +32,7 @@ export default function ReviewScreen() {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [model, setModel] = useState<string | undefined>();
   const [hint, setHint] = useState('');
+  const [thumbnail, setThumbnail] = useState<string | undefined>();
   const [elapsed, setElapsed] = useState(0);
   const abort = useRef<AbortController | null>(null);
 
@@ -41,8 +43,16 @@ export default function ReviewScreen() {
       const controller = new AbortController();
       abort.current = controller;
       setStatus({ kind: 'loading', started: Date.now() });
+      let request: AnalyzeBody;
       try {
-        const r = await analyze(body(input, withHint), controller.signal);
+        request = await body(input, withHint);
+        if (input.kind === 'photo') setThumbnail((await input.prepared).thumbnail);
+      } catch {
+        if (!controller.signal.aborted) setStatus({ kind: 'error', message: 'Could not read the photo. Try another one.' });
+        return;
+      }
+      try {
+        const r = await analyze(request, controller.signal);
         if (controller.signal.aborted) return;
         setModel(r.model);
         if (!r.isFood) {
@@ -88,7 +98,7 @@ export default function ReviewScreen() {
   }
 
   const sample = input.kind === 'photo' ? findSample(input.sampleId) : undefined;
-  const photoUri = input.kind === 'photo' ? input.photo.uri : undefined;
+  const photoUri = input.kind === 'photo' ? input.previewUri : undefined;
 
   const save = () => {
     if (!draft) return;
@@ -101,7 +111,7 @@ export default function ReviewScreen() {
       title: draft.title.trim() || 'Meal',
       items: draft.items,
       source: sample ? 'sample' : input.kind,
-      thumbnail: input.kind === 'photo' ? input.photo.thumbnail : undefined,
+      thumbnail,
       notes: draft.notes,
       model,
     };

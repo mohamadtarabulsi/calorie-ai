@@ -87,8 +87,8 @@ export default function HistoryScreen() {
             <Row onPress={() => router.navigate({ pathname: '/', params: d.date === today ? {} : { date: d.date } })}>
               <T style={{ flex: 1 }}>{dayLabel(d.date, today)}</T>
               <T muted style={{ fontVariant: ['tabular-nums'] }}>
-                {kcal(d.food)}
-                {d.burned ? ` eaten, ${kcal(d.burned)} burned` : ''}
+                {kcal(d.food)} eaten
+                {d.burned ? `, ${kcal(d.burned)} burned` : ''}
               </T>
             </Row>
           </View>
