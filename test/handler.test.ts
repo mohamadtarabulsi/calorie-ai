@@ -2,6 +2,8 @@ import Anthropic from '@anthropic-ai/sdk';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { MealInput } from '../src/core/analysis';
+import { composeHint, PLATE_GRAMS } from '../src/core/hints';
+import { MAX_HINT } from '../src/lib/limits';
 import { AnalysisError, readMessage, type AnalyzeOutcome } from '../src/server/analyze';
 import { createHandler, type HandlerDeps } from '../src/server/handler';
 import { DailyBudget, WindowLimiter } from '../src/server/limits';
@@ -51,6 +53,14 @@ describe('POST /api/analyze', () => {
     const body = await res.json();
     expect(body).toMatchObject({ title: 'Rice bowl', ms: 900 });
     expect(analyze).toHaveBeenCalledWith({ kind: 'photo', imageBase64: IMAGE, mediaType: 'image/jpeg', hint: 'no sauce' });
+  });
+
+  it('accepts the food-weight sentence in front of a full hint', async () => {
+    const { handler, analyze } = setup();
+    const hint = composeHint(PLATE_GRAMS.max, 'x'.repeat(MAX_HINT));
+    const res = await handler.post(post({ kind: 'photo', image: IMAGE, mediaType: 'image/jpeg', hint }));
+    expect(res.status).toBe(200);
+    expect(analyze).toHaveBeenCalledWith({ kind: 'photo', imageBase64: IMAGE, mediaType: 'image/jpeg', hint });
   });
 
   it('analyzes a description', async () => {
