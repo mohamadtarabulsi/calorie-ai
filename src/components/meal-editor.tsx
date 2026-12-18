@@ -134,7 +134,7 @@ function SampleTruth({ sample, estimate, estimateGrams }: { sample: Sample; esti
   );
 }
 
-const CONFIDENCE: Record<Confidence, string> = { high: 'Sure', medium: 'Fairly sure', low: 'Unsure, check the amount' };
+const CONFIDENCE: Record<Confidence, string> = { high: 'Sure', medium: 'Fairly sure', low: 'Unsure, check it' };
 
 function ItemRow({
   item,

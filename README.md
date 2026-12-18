@@ -27,7 +27,7 @@ Refusals, cut-off answers and malformed output each get their own error. The ser
 
 ## Accuracy
 
-The test uses the overhead photos of the Nutrition5k test split: 507 dishes, each built on a scale one ingredient at a time, with nutrition from the USDA Food and Nutrient Database. Each photo goes through the app's resize, prompt and checks, and the estimate is compared with the weighed truth. The model never saw these dishes or their labels.
+The test uses the overhead photos of the Nutrition5k test split: 507 dishes, each built on a scale one ingredient at a time, with nutrition from the USDA Food and Nutrient Database. Each photo goes through the app's resize, prompt and checks, and the estimate is compared with the weighed truth. Nothing is trained or tuned on these dishes. Nutrition5k is public, though, so a model may have seen some of its photos during its own training.
 
 The report gives mean absolute error (MAE) for calories, mass and each macro, MAE as a percent of the mean true value (the measure in Table 3 of the Nutrition5k paper), the share of dishes within 20 percent, signed bias by dish size, the biggest misses, cost per photo and response time. For reference, the paper's models, which were trained on Nutrition5k's own training dishes, reach a calorie MAE of 70.6 kcal (26.1 percent of the mean) from a single photo and 47.6 kcal (18.8 percent) with a depth camera. Always guessing the mean scores 150.8 kcal (60.2 percent).
 
@@ -53,7 +53,7 @@ What the numbers show:
 - **Qwen3.8 Flash ties Flash Lite on accuracy but isn't reliable enough.** It failed 22 of 507 photos (15 answers that broke the schema, 6 timeouts, 1 cut off) and took 21.5 seconds a photo.
 - **Claude Haiku 5.5 and Mistral 5 Flash overestimate, most on small plates.** Under 150 kcal, Haiku comes out 75 percent high and Mistral 59 percent.
 - **Flash Lite pulls toward a typical plate.** It is 21 percent high on dishes under 150 kcal and 17 percent low on dishes over 400 kcal.
-- **Oil you can't see is the shared weak spot.** For five of the six models the biggest miss was the same salad: 902 kcal, 45 g of it olive oil, estimated at 211 to 398 kcal.
+- **Oil is the shared weak spot.** For five of the six models the biggest miss was the same salad: 902 kcal, 45 g of it olive oil, estimated at 211 to 398 kcal. The models guessed 15 g of oil at most, and three guessed none.
 - **Training still wins.** The paper's models learned from Nutrition5k's own training dishes; these models saw none of them. The paper's single-photo model was tested on frames from side-angle videos, so it is a reference point, not a head-to-head.
 
 Run it yourself:

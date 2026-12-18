@@ -127,7 +127,7 @@ function markdown(runs: Summary[], testDishes: number, trainMeans: Totals): stri
   lines.push('');
   lines.push(
     `The app's photo analysis, run on the overhead photos of the Nutrition5k test split (${testDishes} dishes, each weighed ingredient by ingredient). ` +
-      'Each photo goes through the same resize, prompt and checks as the app. The model never saw these dishes or their labels: this is zero-shot. ' +
+      'Each photo goes through the same resize, prompt and checks as the app. Nothing is trained or tuned on these dishes: this is zero-shot. ' +
       'MAE is the mean absolute error; "% of mean" divides it by the mean true value, as Table 3 of the Nutrition5k paper does, so the rows can be compared.',
   );
   lines.push('');
@@ -185,6 +185,7 @@ function markdown(runs: Summary[], testDishes: number, trainMeans: Totals): stri
   lines.push('## Notes');
   lines.push('');
   lines.push(
+    '- Nutrition5k is public, so a model may have seen some of its photos during its own training.',
     `- Guessing the training set's mean (${f0(trainMeans.kcal)} kcal, ${f0(trainMeans.massG)} g) on the same dishes gives a calorie MAE of ${runs[0] ? `${f1(runs[0].baseline.mae)} kcal (${f1(runs[0].baseline.maePct)}%)` : 'n/a'}.`,
   );
   lines.push(`- "Median error per dish" and "Within 20%" leave out dishes under ${MIN_KCAL_FOR_PERCENT} kcal, where a percent error means little.`);

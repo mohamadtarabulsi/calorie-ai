@@ -1,6 +1,6 @@
 # Accuracy on Nutrition5k
 
-The app's photo analysis, run on the overhead photos of the Nutrition5k test split (507 dishes, each weighed ingredient by ingredient). Each photo goes through the same resize, prompt and checks as the app. The model never saw these dishes or their labels: this is zero-shot. MAE is the mean absolute error; "% of mean" divides it by the mean true value, as Table 3 of the Nutrition5k paper does, so the rows can be compared.
+The app's photo analysis, run on the overhead photos of the Nutrition5k test split (507 dishes, each weighed ingredient by ingredient). Each photo goes through the same resize, prompt and checks as the app. Nothing is trained or tuned on these dishes: this is zero-shot. MAE is the mean absolute error; "% of mean" divides it by the mean true value, as Table 3 of the Nutrition5k paper does, so the rows can be compared.
 
 ## Calories and mass
 
@@ -119,6 +119,7 @@ Signed error shows whether estimates drift toward a "typical" plate: too high fo
 
 ## Notes
 
+- Nutrition5k is public, so a model may have seen some of its photos during its own training.
 - Guessing the training set's mean (219 kcal, 191 g) on the same dishes gives a calorie MAE of 176.3 kcal (64.4%).
 - "Median error per dish" and "Within 20%" leave out dishes under 20 kcal, where a percent error means little.
 - Cost per photo is at live prices. Claude API runs are priced from the published price list (the Message Batches API bills half of that); OpenRouter runs use the cost OpenRouter reported for each request.
