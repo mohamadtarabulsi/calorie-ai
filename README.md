@@ -2,13 +2,13 @@
 
 Take a photo of a meal, or describe it, and get calories, protein, carbs and fat for each food on the plate. Every food comes back with an estimated weight in grams, so you can fix a portion and the totals update without asking the model again.
 
-How close the estimates are is measured, not assumed: the same code that serves the app runs on 507 weighed dishes from the Nutrition5k dataset. With the default model, Gemini 3.1 Flash Lite, an estimate is off by 81 kcal on an average dish (31.8 percent of the mean) and costs about $0.0015 a photo. See [Accuracy](#accuracy).
+How close the estimates are is measured, not assumed: the same code that serves the app runs on 507 weighed dishes from the Nutrition5k dataset. With the default model, Gemini 3.1 Flash Lite, an estimate is off by 81 kcal on an average dish (31.8 percent of the mean) and costs about $0.0015 a photo. Typing in the food's weight from a kitchen scale cuts that to 26.4 percent. See [Accuracy](#accuracy), and [eval/ACCURACY.md](eval/ACCURACY.md) for hit and miss rates, which way each model errs, how other apps compare and what was tried to lower the error.
 
 ![Today, an estimate from a photo, its foods, history and dark mode](docs/screens.webp)
 
 ## What it does
 
-- **Photo or text in.** Take a photo, pick one from your library, or type "two eggs, toast with butter, black coffee". You can add what the photo can't show, such as "cooked in olive oil".
+- **Photo or text in.** Take a photo, pick one from your library, or type "two eggs, toast with butter, black coffee". You can add what the photo can't show, such as "cooked in olive oil", and the food's weight if you put it on a scale.
 - **Foods with grams out.** Each food has a weight, nutrition per 100 g and a confidence level. Change the grams with the minus and plus buttons or type a number. Remove a food or add one the photo missed.
 - **A daily target.** Resting energy from the Mifflin-St Jeor equation, an activity factor and a goal (lose, maintain or gain) give a calorie target and protein, carb and fat targets. You can set your own number instead.
 - **Exercise.** 23 activities with MET values from the 2024 Adult Compendium of Physical Activities. Only the energy above resting counts, (MET − 1) × kg × hours, because the daily target already includes resting burn.
@@ -33,7 +33,7 @@ The report gives mean absolute error (MAE) for calories, mass and each macro, MA
 
 ### Results (December 17, 2026)
 
-Six vision models through OpenRouter, $2.71 in total. Every model ran at effort medium, or the nearest level it accepts. Full tables, results by dish size and each model's biggest misses: [eval/RESULTS.md](eval/RESULTS.md). Same-dish comparisons: [eval/results/extras/compare.txt](eval/results/extras/compare.txt).
+Six vision models through OpenRouter on December 17 ($2.71 in all), and Claude Opus 5.5 on 100 of the dishes on December 18 ($1.44). Every model ran at effort medium, or the nearest level it accepts. Full tables, results by dish size and each model's biggest misses: [eval/RESULTS.md](eval/RESULTS.md). Same-dish comparisons: [eval/results/extras/compare.txt](eval/results/extras/compare.txt).
 
 | Model | Dishes | Calorie error | % of mean (95% CI) | Within 20% | Bias | Cost per photo | Median time |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -43,6 +43,7 @@ Six vision models through OpenRouter, $2.71 in total. Every model ran at effort 
 | GPT-6 Luna | 507 | 88.7 kcal | 34.7% (31.8 to 37.7) | 34% | +3.8% | $0.0004 | 4.4 s |
 | Mistral 5 Flash (effort high) | 507 | 103.4 kcal | 40.5% (36.8 to 44.2) | 33% | +22.3% | $0.0010 | 9.6 s |
 | Claude Haiku 5.5 | 507 | 120.8 kcal | 47.3% (43.5 to 51.3) | 25% | +29.5% | $0.0006 | 4.5 s |
+| Claude Opus 5.5 | 100 | 103.9 kcal | 37.9% | 27% | +16.8% | $0.0144 | 5.8 s |
 | Paper: one photo, trained on Nutrition5k | test split | 70.6 kcal | 26.1% | | | | |
 | Paper: photo and depth camera, trained on Nutrition5k | test split | 47.6 kcal | 18.8% | | | | |
 | Always guess the training mean | 507 | 176.3 kcal | 64.4% | | | | |
@@ -54,7 +55,28 @@ What the numbers show:
 - **Claude Haiku 5.5 and Mistral 5 Flash overestimate, most on small plates.** Under 150 kcal, Haiku comes out 75 percent high and Mistral 59 percent.
 - **Flash Lite pulls toward a typical plate.** It is 21 percent high on dishes under 150 kcal and 17 percent low on dishes over 400 kcal.
 - **Oil is the shared weak spot.** For five of the six models the biggest miss was the same salad: 902 kcal, 45 g of it olive oil, estimated at 211 to 398 kcal. The models guessed 15 g of oil at most, and three guessed none.
-- **Training still wins.** The paper's models learned from Nutrition5k's own training dishes; these models saw none of them. The paper's single-photo model was tested on frames from side-angle videos, so it is a reference point, not a head-to-head.
+- **A bigger model is not the fix.** Claude Opus 5.5 ran on the same 100 dishes as Gemini 3.8 Flash and scored 37.9 percent, against 29.6 for Flash Lite on those dishes, at ten times the cost.
+- **Training still wins.** The paper's models learned from Nutrition5k's own training dishes; nothing here was trained or tuned on them. The paper's single-photo model was tested on frames from side-angle videos, so it is a reference point, not a head-to-head.
+
+### Why estimates miss, and what helps
+
+The full write-up is [eval/ACCURACY.md](eval/ACCURACY.md). In short:
+
+- **Hit and miss.** With the default model, 18 percent of dishes land within 10 percent of the truth, 35 percent within 20 percent, and 23 percent are off by more than half.
+- **Which way.** Half the estimates are too low and half too high, but not at random. Dishes under 150 kcal come out 21 percent high, and dishes of 700 kcal and over 29 percent low (23 of 24 too low). Dishes with 10 g or more of oil, butter or dressing come out 23 percent low.
+- **Other apps.** In an NIH test of MyFitnessPal, Lose It!, Cal AI and Appediet on 102 weighed meals, all four underestimated by about 250 to 345 kcal, roughly a third ([press release](https://www.eurekalert.org/news-releases/1136415), not yet peer reviewed). Cal AI's own FAQ says it is "about 80% accurate", with no method published.
+- **Why.** The truth is weighed grams times a food table, and a photo shows area, not weight. Flash Lite's weights are off by 27 percent and its calories per gram by 22 percent; fixing either alone still leaves about 26 percent. Only weighing every ingredient reproduces the labels (0.3 percent), so 1 percent is out of reach from a photo.
+- **What helps.** Four more runs on all 507 dishes ($3.33) tested what the person could add:
+
+| The person | Error (% of mean) | Dishes within 20% | How it was measured |
+| --- | ---: | ---: | --- |
+| Takes a photo | 31.8% | 35% | Run |
+| Also says how much oil or butter went in | 29.7% | 36% | Run |
+| Also weighs the food | 26.4% | 56% | Run |
+| Weighs the food and lists the main ingredients | 12.9% | 78% | Computed from saved answers |
+| Weighs every ingredient | 0.3% | 99% | How the labels were made |
+
+Weighing the food was the biggest single gain, so the estimate screen now has a field for it. It sends the same sentence the test sent.
 
 Run it yourself:
 
@@ -64,7 +86,11 @@ npm run eval:run -- --model claude-opus-5-5         # Message Batches API, half 
 npm run eval:run -- --model claude-haiku-5-5 --mode live --limit 50   # live, with response times
 npm run eval:run -- --model google/gemini-3.1-flash-lite             # any OpenRouter vision model
 npm run eval:report                                 # writes eval/RESULTS.md
+npm run eval:improve -- --mode told-weight          # one experiment: table, told-fats, told-weight or told-ingredients
+npm run eval:accuracy                               # every table in eval/ACCURACY.md, from the saved results, no model calls
 ```
+
+The per-dish results of every run above are saved in [`eval/results`](eval/results), so the tables can be checked without spending anything.
 
 Model ids with a slash run through OpenRouter and need `OPENROUTER_API_KEY`; Claude ids use `ANTHROPIC_API_KEY` when it is set and OpenRouter otherwise. For OpenRouter models the test reads the public model list first, refuses models that can't take a photo or return structured output, and sends the nearest effort level the model accepts. Cost per photo is what OpenRouter reports for each request.
 
@@ -109,7 +135,7 @@ src/components/       day summary, meal editor, profile form, shared UI
 src/core/             nutrition math, targets, exercise, the model request and its checks
 src/server/           request handling, rate limits, the calls to the Claude API and OpenRouter
 src/lib/              storage, API client, image resizing
-eval/                 Nutrition5k download, test runner, metrics, report
+eval/                 Nutrition5k download, test runner, experiments, metrics, reports and saved results
 test/                 unit tests
 ```
 

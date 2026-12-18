@@ -1,0 +1,16 @@
+{
+  "name": "anthropic_claude-opus-5.5-medium",
+  "model": "anthropic/claude-opus-5.5",
+  "provider": "openrouter",
+  "effort": "medium",
+  "mode": "live",
+  "price": {
+    "prompt": "0.000004",
+    "completion": "0.00002",
+    "web_search": "0.01",
+    "input_cache_read": "0.0000002",
+    "input_cache_write": "0.000005",
+    "input_cache_write_1h": "0.000008"
+  },
+  "startedAt": "2026-12-18T05:53:13.326Z"
+}

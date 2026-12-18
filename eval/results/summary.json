@@ -1,0 +1,1066 @@
+{
+  "testDishes": 507,
+  "trainMeans": {
+    "kcal": 218.9192406373493,
+    "massG": 191.3641290958364,
+    "fatG": 10.83773960581421,
+    "carbsG": 17.645525208425724,
+    "proteinG": 15.070133198324685
+  },
+  "runs": [
+    {
+      "name": "google_gemini-3.8-flash-medium",
+      "model": "google/gemini-3.8-flash",
+      "servedBy": [
+        "google/gemini-3.8-flash"
+      ],
+      "effort": "medium",
+      "mode": "live",
+      "dishes": 100,
+      "answered": 100,
+      "notFood": 0,
+      "errors": {},
+      "calories": {
+        "mae": 76.03331404,
+        "maePct": 27.781324976848968,
+        "biasPct": -14.914878054696857,
+        "n": 100,
+        "medianAbsPctError": 24.999860492783128,
+        "within20Pct": 37.5,
+        "within30Pct": 56.25,
+        "ci95": [
+          24.01433132458321,
+          31.585721051277233
+        ],
+        "correlation": 0.8863909607106809
+      },
+      "fields": {
+        "kcal": {
+          "mae": 76.03331404,
+          "maePct": 27.781324976848968,
+          "biasPct": -14.914878054696857
+        },
+        "massG": {
+          "mae": 52.81,
+          "maePct": 24.78877206158468,
+          "biasPct": -15.353924145700338
+        },
+        "fatG": {
+          "mae": 5.435818649999998,
+          "maePct": 39.97145711852664,
+          "biasPct": -16.451867270419243
+        },
+        "carbsG": {
+          "mae": 6.235475180000001,
+          "maePct": 29.930927506124696,
+          "biasPct": -14.922385942388647
+        },
+        "proteinG": {
+          "mae": 5.714098149999996,
+          "maePct": 29.933387125719925,
+          "biasPct": -17.933743103747506
+        }
+      },
+      "baseline": {
+        "mae": 176.34055935077103,
+        "maePct": 64.43194601968574
+      },
+      "bySize": [
+        {
+          "label": "Under 150 calories",
+          "n": 38,
+          "meanTruth": 62.141508421052606,
+          "meanPredicted": 59.5871052631579,
+          "maePct": 36.47990825964233,
+          "biasPct": -4.110623032493598
+        },
+        {
+          "label": "150 to 400 calories",
+          "n": 36,
+          "meanTruth": 285.27116172222225,
+          "meanPredicted": 272.03861111111115,
+          "maePct": 23.816240516507662,
+          "biasPct": -4.638586855826693
+        },
+        {
+          "label": "Over 400 calories",
+          "n": 26,
+          "meanTruth": 566.8214991538462,
+          "meanPredicted": 431.8776923076923,
+          "maePct": 29.15062294684643,
+          "biasPct": -23.80710806622519
+        }
+      ],
+      "cost": {
+        "perPhotoLive": 0.0048839775,
+        "perPhotoBatch": 0.00244198875,
+        "per1000PhotosLive": 4.8839775
+      },
+      "tokens": {
+        "inputMean": 1829.92,
+        "outputMean": 936.41
+      },
+      "latency": {
+        "p50Ms": 9196,
+        "p90Ms": 17059.90000000001,
+        "n": 100
+      },
+      "worst": [
+        {
+          "dishId": "dish_1568305257",
+          "trueKcal": 837,
+          "estimatedKcal": 397,
+          "errorKcal": -440,
+          "trueGrams": 420,
+          "estimatedGrams": 225,
+          "weighed": "turkey bacon 82 g, salt 0 g, bell peppers 15 g, mustard 1 g, olive oil 12 g, cucumbers 15 g",
+          "estimated": "scrambled eggs 130 g, turkey bacon, cooked 45 g, sauteed spinach and carrots 50 g"
+        },
+        {
+          "dishId": "dish_1562172643",
+          "trueKcal": 734,
+          "estimatedKcal": 381,
+          "errorKcal": -354,
+          "trueGrams": 457,
+          "estimatedGrams": 210,
+          "weighed": "egg whites 290 g, roasted potatoes 80 g, bacon 87 g",
+          "estimated": "scrambled egg whites 110 g, crispy cooked bacon 35 g, home fries potatoes 60 g, cooking oil 5 g"
+        },
+        {
+          "dishId": "dish_1566328805",
+          "trueKcal": 928,
+          "estimatedKcal": 648,
+          "errorKcal": -280,
+          "trueGrams": 488,
+          "estimatedGrams": 405,
+          "weighed": "cherry tomatoes 36 g, pizza 233 g, chicken 167 g, pineapple 52 g",
+          "estimated": "Hawaiian pizza squares 170 g, diced cooked chicken breast 110 g, fresh pineapple chunks 60 g, cherry tomatoes 65 g"
+        },
+        {
+          "dishId": "dish_1565898230",
+          "trueKcal": 780,
+          "estimatedKcal": 511,
+          "errorKcal": -269,
+          "trueGrams": 500,
+          "estimatedGrams": 372,
+          "weighed": "garlic 3 g, bell peppers 3 g, beef 177 g, cherry tomatoes 8 g, brown rice 19 g, ginger 0 g",
+          "estimated": "baked white fish fillet 110 g, stuffed beef roulade or sausage roll 100 g, cooked brown rice 50 g, sautéed green beans 70 g, mixed baby greens salad 35 g, olive oil dressing 7 g"
+        },
+        {
+          "dishId": "dish_1566849987",
+          "trueKcal": 563,
+          "estimatedKcal": 301,
+          "errorKcal": -262,
+          "trueGrams": 540,
+          "estimatedGrams": 290,
+          "weighed": "olives 67 g, carrot 86 g, chicken 252 g, cherry tomatoes 87 g, onions 48 g",
+          "estimated": "diced cooked chicken breast 160 g, cherry tomatoes 70 g, shredded raw carrot 45 g, sliced red onion 15 g"
+        }
+      ]
+    },
+    {
+      "name": "google_gemini-3.1-flash-lite-medium",
+      "model": "google/gemini-3.1-flash-lite",
+      "servedBy": [
+        "google/gemini-3.1-flash-lite"
+      ],
+      "effort": "medium",
+      "mode": "live",
+      "dishes": 507,
+      "answered": 507,
+      "notFood": 1,
+      "errors": {},
+      "calories": {
+        "mae": 81.20219113609464,
+        "maePct": 31.785778615781194,
+        "biasPct": -1.5843161018396923,
+        "n": 507,
+        "medianAbsPctError": 28.05638811231482,
+        "within20Pct": 34.73684210526316,
+        "within30Pct": 52.8421052631579,
+        "ci95": [
+          29.409866039781853,
+          34.31466744025056
+        ],
+        "correlation": 0.8289324286352125
+      },
+      "fields": {
+        "kcal": {
+          "mae": 81.20219113609464,
+          "maePct": 31.785778615781194,
+          "biasPct": -1.5843161018396923
+        },
+        "massG": {
+          "mae": 53.57988165680474,
+          "maePct": 26.99117682127102,
+          "biasPct": -6.262668415404794
+        },
+        "fatG": {
+          "mae": 6.539112447731758,
+          "maePct": 50.96473330749211,
+          "biasPct": 0.2634866080894463
+        },
+        "carbsG": {
+          "mae": 6.724224522682441,
+          "maePct": 34.16156657096607,
+          "biasPct": 1.480608653413838
+        },
+        "proteinG": {
+          "mae": 5.849176236686394,
+          "maePct": 33.464681707079016,
+          "biasPct": -15.377668190226183
+        }
+      },
+      "baseline": {
+        "mae": 167.0901314127493,
+        "maePct": 65.40574646644774
+      },
+      "bySize": [
+        {
+          "label": "Under 150 calories",
+          "n": 205,
+          "meanTruth": 64.53050572682925,
+          "meanPredicted": 77.88609756097563,
+          "maePct": 53.54541613335661,
+          "biasPct": 20.696555348075638
+        },
+        {
+          "label": "150 to 400 calories",
+          "n": 191,
+          "meanTruth": 275.83490973298416,
+          "meanPredicted": 308.0270157068064,
+          "maePct": 32.91404814474518,
+          "biasPct": 11.67078743041802
+        },
+        {
+          "label": "Over 400 calories",
+          "n": 111,
+          "meanTruth": 573.0502091441442,
+          "meanPredicted": 474.50405405405417,
+          "maePct": 26.32589880989676,
+          "biasPct": -17.196774997651545
+        }
+      ],
+      "cost": {
+        "perPhotoLive": 0.0014590138067061135,
+        "perPhotoBatch": 0.0007295069033530567,
+        "per1000PhotosLive": 1.4590138067061136
+      },
+      "tokens": {
+        "inputMean": 1880.36291913215,
+        "outputMean": 659.2820512820513
+      },
+      "latency": {
+        "p50Ms": 2556,
+        "p90Ms": 4180.8,
+        "n": 507
+      },
+      "worst": [
+        {
+          "dishId": "dish_1565811139",
+          "trueKcal": 902,
+          "estimatedKcal": 398,
+          "errorKcal": -504,
+          "trueGrams": 416,
+          "estimatedGrams": 340,
+          "weighed": "carrot 47 g, goat cheese 47 g, olive oil 45 g, broccoli 52 g, spinach (raw) 20 g, chicken 205 g",
+          "estimated": "fresh baby spinach 60 g, steamed broccoli florets 80 g, shredded carrots 60 g, grilled chicken breast, cubed 100 g, crumbled feta cheese 30 g, olive oil dressing 10 g"
+        },
+        {
+          "dishId": "dish_1558720236",
+          "trueKcal": 888,
+          "estimatedKcal": 411,
+          "errorKcal": -477,
+          "trueGrams": 407,
+          "estimatedGrams": 340,
+          "weighed": "apple 143 g, carrot 74 g, cauliflower 57 g, almonds 133 g",
+          "estimated": "steamed carrot slices 80 g, raw cauliflower florets 60 g, raw almonds 50 g, medium apple 150 g"
+        },
+        {
+          "dishId": "dish_1563478751",
+          "trueKcal": 950,
+          "estimatedKcal": 509,
+          "errorKcal": -442,
+          "trueGrams": 545,
+          "estimatedGrams": 275,
+          "weighed": "cream 10 g, mushroom 36 g, spinach (raw) 24 g, olive oil 2 g, pasta 191 g, beef 239 g",
+          "estimated": "penne pasta, cooked 150 g, chicken breast, cooked 80 g, spinach, cooked 30 g, olive oil based sauce/sauté 15 g"
+        },
+        {
+          "dishId": "dish_1560975628",
+          "trueKcal": 348,
+          "estimatedKcal": 775,
+          "errorKcal": 427,
+          "trueGrams": 296,
+          "estimatedGrams": 440,
+          "weighed": "broccoli 13 g, hominy 5 g, olive oil 0 g, bell peppers 1 g, garlic 0 g, parsley 0 g",
+          "estimated": "Caesar salad 120 g, Cheese pizza slice 80 g, Roasted chicken pieces 100 g, Steamed broccoli 60 g, Rice and vegetable stir fry 80 g"
+        },
+        {
+          "dishId": "dish_1566414412",
+          "trueKcal": 920,
+          "estimatedKcal": 494,
+          "errorKcal": -426,
+          "trueGrams": 658,
+          "estimatedGrams": 350,
+          "weighed": "shallots 1 g, olive oil 5 g, garlic 2 g, lemon juice 1 g, basil 1 g, cream 10 g",
+          "estimated": "roasted potatoes 100 g, mixed green salad 50 g, creamy shredded chicken 120 g, couscous with vegetables 80 g"
+        }
+      ]
+    },
+    {
+      "name": "qwen_qwen3.8-flash-default",
+      "model": "qwen/qwen3.8-flash",
+      "servedBy": [
+        "qwen/qwen3.8-flash"
+      ],
+      "effort": "default",
+      "mode": "live",
+      "dishes": 507,
+      "answered": 485,
+      "notFood": 1,
+      "errors": {
+        "bad_output": 15,
+        "TimeoutError": 6,
+        "truncated": 1
+      },
+      "calories": {
+        "mae": 82.00993569896909,
+        "maePct": 32.73174563455831,
+        "biasPct": -9.617523985033218,
+        "n": 485,
+        "medianAbsPctError": 30.142291623685487,
+        "within20Pct": 34.437086092715234,
+        "within30Pct": 49.88962472406181,
+        "ci95": [
+          30.528947601675984,
+          35.05703180676106
+        ],
+        "correlation": 0.8260766566541294
+      },
+      "fields": {
+        "kcal": {
+          "mae": 82.00993569896909,
+          "maePct": 32.73174563455831,
+          "biasPct": -9.617523985033218
+        },
+        "massG": {
+          "mae": 60.07422680412371,
+          "maePct": 31.012570650033528,
+          "biasPct": -0.7770173179065238
+        },
+        "fatG": {
+          "mae": 6.442554665979392,
+          "maePct": 51.29857714862547,
+          "biasPct": -19.561564970691073
+        },
+        "carbsG": {
+          "mae": 7.756690696907217,
+          "maePct": 40.299004770917264,
+          "biasPct": 6.176369593768909
+        },
+        "proteinG": {
+          "mae": 6.431213583505155,
+          "maePct": 37.58727024487775,
+          "biasPct": -17.28728931961201
+        }
+      },
+      "baseline": {
+        "mae": 166.26938155708612,
+        "maePct": 66.3613141207508
+      },
+      "bySize": [
+        {
+          "label": "Under 150 calories",
+          "n": 202,
+          "meanTruth": 64.19510625742572,
+          "meanPredicted": 67.03014851485149,
+          "maePct": 48.22511044213444,
+          "biasPct": 4.4162903104437214
+        },
+        {
+          "label": "150 to 400 calories",
+          "n": 183,
+          "meanTruth": 274.2908943060108,
+          "meanPredicted": 279.3484153005463,
+          "maePct": 30.497235678392393,
+          "biasPct": 1.8438530405216915
+        },
+        {
+          "label": "Over 400 calories",
+          "n": 100,
+          "meanTruth": 583.5491540800001,
+          "meanPredicted": 451.69730000000004,
+          "maePct": 31.210929668322542,
+          "biasPct": -22.594815390979754
+        }
+      ],
+      "cost": {
+        "perPhotoLive": 0.0009528631463917525,
+        "perPhotoBatch": 0.00047643157319587627,
+        "per1000PhotosLive": 0.9528631463917525
+      },
+      "tokens": {
+        "inputMean": 1070,
+        "outputMean": 1760.521649484536
+      },
+      "latency": {
+        "p50Ms": 21548,
+        "p90Ms": 52035.4,
+        "n": 485
+      },
+      "worst": [
+        {
+          "dishId": "dish_1565811139",
+          "trueKcal": 902,
+          "estimatedKcal": 351,
+          "errorKcal": -551,
+          "trueGrams": 416,
+          "estimatedGrams": 345,
+          "weighed": "carrot 47 g, goat cheese 47 g, olive oil 45 g, broccoli 52 g, spinach (raw) 20 g, chicken 205 g",
+          "estimated": "Spinach 120 g, Broccoli 100 g, Carrots 60 g, Feta cheese 50 g, Olive oil 15 g"
+        },
+        {
+          "dishId": "dish_1558719994",
+          "trueKcal": 769,
+          "estimatedKcal": 232,
+          "errorKcal": -537,
+          "trueGrams": 133,
+          "estimatedGrams": 40,
+          "weighed": "almonds 133 g",
+          "estimated": "Almonds, roasted 40 g"
+        },
+        {
+          "dishId": "dish_1558630207",
+          "trueKcal": 671,
+          "estimatedKcal": 203,
+          "errorKcal": -468,
+          "trueGrams": 116,
+          "estimatedGrams": 35,
+          "weighed": "almonds 116 g",
+          "estimated": "roasted almonds 35 g"
+        },
+        {
+          "dishId": "dish_1558373159",
+          "trueKcal": 1013,
+          "estimatedKcal": 586,
+          "errorKcal": -428,
+          "trueGrams": 334,
+          "estimatedGrams": 290,
+          "weighed": "sausage 73 g, deprecated 142 g, almonds 119 g",
+          "estimated": "apple (raw) 160 g, smoked sausage 90 g, almonds (dry roasted) 40 g"
+        },
+        {
+          "dishId": "dish_1558375886",
+          "trueKcal": 1051,
+          "estimatedKcal": 627,
+          "errorKcal": -424,
+          "trueGrams": 277,
+          "estimatedGrams": 235,
+          "weighed": "almonds 119 g, sausage 92 g, grapes 66 g",
+          "estimated": "sliced smoked sausage 130 g, red and green grapes 60 g, whole almonds 45 g"
+        }
+      ]
+    },
+    {
+      "name": "openai_gpt-6-luna-medium",
+      "model": "openai/gpt-6-luna",
+      "servedBy": [
+        "openai/gpt-6-luna"
+      ],
+      "effort": "medium",
+      "mode": "live",
+      "dishes": 507,
+      "answered": 507,
+      "notFood": 1,
+      "errors": {},
+      "calories": {
+        "mae": 88.65146669822481,
+        "maePct": 34.70172239208859,
+        "biasPct": 3.774488583397262,
+        "n": 507,
+        "medianAbsPctError": 29.635071944180904,
+        "within20Pct": 34.31578947368421,
+        "within30Pct": 50.526315789473685,
+        "ci95": [
+          31.79055452399965,
+          37.671787752931934
+        ],
+        "correlation": 0.8145161783381211
+      },
+      "fields": {
+        "kcal": {
+          "mae": 88.65146669822481,
+          "maePct": 34.70172239208859,
+          "biasPct": 3.774488583397262
+        },
+        "massG": {
+          "mae": 62.3629191321499,
+          "maePct": 31.41568300147053,
+          "biasPct": 9.983704940185207
+        },
+        "fatG": {
+          "mae": 6.443889895463509,
+          "maePct": 50.22258488597453,
+          "biasPct": -6.058387445304604
+        },
+        "carbsG": {
+          "mae": 9.644297591715974,
+          "maePct": 48.99662601958782,
+          "biasPct": 22.278493041293213
+        },
+        "proteinG": {
+          "mae": 7.7504508757396495,
+          "maePct": 44.34237594282376,
+          "biasPct": -7.395795046919261
+        }
+      },
+      "baseline": {
+        "mae": 167.0901314127493,
+        "maePct": 65.40574646644774
+      },
+      "bySize": [
+        {
+          "label": "Under 150 calories",
+          "n": 205,
+          "meanTruth": 64.53050572682925,
+          "meanPredicted": 77.95951219512199,
+          "maePct": 55.24908415495537,
+          "biasPct": 20.81032267923082
+        },
+        {
+          "label": "150 to 400 calories",
+          "n": 191,
+          "meanTruth": 275.8349097329842,
+          "meanPredicted": 316.4015183246073,
+          "maePct": 34.753454355382,
+          "biasPct": 14.706843535828233
+        },
+        {
+          "label": "Over 400 calories",
+          "n": 111,
+          "meanTruth": 573.0502091441442,
+          "meanPredicted": 522.4881981981982,
+          "maePct": 30.385614602092907,
+          "biasPct": -8.823312536864922
+        }
+      ],
+      "cost": {
+        "perPhotoLive": 0.0003832437869822487,
+        "perPhotoBatch": 0.00019162189349112435,
+        "per1000PhotosLive": 0.3832437869822487
+      },
+      "tokens": {
+        "inputMean": 908,
+        "outputMean": 584.887573964497
+      },
+      "latency": {
+        "p50Ms": 4422,
+        "p90Ms": 6818.800000000002,
+        "n": 507
+      },
+      "worst": [
+        {
+          "dishId": "dish_1565811139",
+          "trueKcal": 902,
+          "estimatedKcal": 211,
+          "errorKcal": -691,
+          "trueGrams": 416,
+          "estimatedGrams": 255,
+          "weighed": "carrot 47 g, goat cheese 47 g, olive oil 45 g, broccoli 52 g, spinach (raw) 20 g, chicken 205 g",
+          "estimated": "raw spinach leaves 55 g, broccoli florets 100 g, raw shredded carrot 45 g, feta cheese crumbles 55 g"
+        },
+        {
+          "dishId": "dish_1560975628",
+          "trueKcal": 348,
+          "estimatedKcal": 907,
+          "errorKcal": 558,
+          "trueGrams": 296,
+          "estimatedGrams": 545,
+          "weighed": "broccoli 13 g, hominy 5 g, olive oil 0 g, bell peppers 1 g, garlic 0 g, parsley 0 g",
+          "estimated": "lettuce salad with creamy dressing 140 g, cheese pizza squares 135 g, chicken pieces in tomato sauce 140 g, rice with mixed vegetables 85 g, cooked broccoli 45 g"
+        },
+        {
+          "dishId": "dish_1561667238",
+          "trueKcal": 269,
+          "estimatedKcal": 712,
+          "errorKcal": 443,
+          "trueGrams": 165,
+          "estimatedGrams": 405,
+          "weighed": "caesar salad 44 g, salt 1 g, sugar 9 g, garlic 3 g, soy sauce 5 g, bok choy 12 g",
+          "estimated": "cooked white rice 145 g, roasted chicken thigh with skin 130 g, lettuce salad 80 g, creamy salad dressing 20 g, croutons 30 g"
+        },
+        {
+          "dishId": "dish_1563389626",
+          "trueKcal": 499,
+          "estimatedKcal": 69,
+          "errorKcal": -430,
+          "trueGrams": 360,
+          "estimatedGrams": 205,
+          "weighed": "salt 0 g, pepper 0 g, grilled chicken 194 g, carrot 95 g, olive oil 1 g, cherry tomatoes 70 g",
+          "estimated": "shredded raw carrot 130 g, raw cabbage 35 g, raw tomato 25 g, raw cucumber 15 g"
+        },
+        {
+          "dishId": "dish_1565123881",
+          "trueKcal": 407,
+          "estimatedKcal": 824,
+          "errorKcal": 417,
+          "trueGrams": 515,
+          "estimatedGrams": 505,
+          "weighed": "caesar salad 314 g, olive oil 0 g, onions 2 g, cheese pizza 35 g, zucchini 46 g, spinach (cooked) 2 g",
+          "estimated": "creamy potato and lettuce salad 230 g, thin-crust cheese pizza 75 g, roasted pork 90 g, roasted zucchini and potato with oil 110 g"
+        }
+      ]
+    },
+    {
+      "name": "anthropic_claude-opus-5.5-medium",
+      "model": "anthropic/claude-opus-5.5",
+      "servedBy": [
+        "anthropic/claude-opus-5.5"
+      ],
+      "effort": "medium",
+      "mode": "live",
+      "dishes": 100,
+      "answered": 100,
+      "notFood": 0,
+      "errors": {},
+      "calories": {
+        "mae": 103.8584968,
+        "maePct": 37.948190048508216,
+        "biasPct": 16.767678883506083,
+        "n": 100,
+        "medianAbsPctError": 37.012570040921865,
+        "within20Pct": 27.083333333333332,
+        "within30Pct": 40.625,
+        "ci95": [
+          32.26729529849761,
+          44.614953762273196
+        ],
+        "correlation": 0.8439084086974303
+      },
+      "fields": {
+        "kcal": {
+          "mae": 103.8584968,
+          "maePct": 37.948190048508216,
+          "biasPct": 16.767678883506083
+        },
+        "massG": {
+          "mae": 72.4,
+          "maePct": 33.98422831393166,
+          "biasPct": 20.784829140067593
+        },
+        "fatG": {
+          "mae": 6.237148109999995,
+          "maePct": 45.86391016204419,
+          "biasPct": 12.482888735515896
+        },
+        "carbsG": {
+          "mae": 8.791141340000003,
+          "maePct": 42.1983901062751,
+          "biasPct": 24.78656794891153
+        },
+        "proteinG": {
+          "mae": 6.952773550000002,
+          "maePct": 36.42220641058051,
+          "biasPct": 8.430077415110663
+        }
+      },
+      "baseline": {
+        "mae": 176.34055935077103,
+        "maePct": 64.43194601968572
+      },
+      "bySize": [
+        {
+          "label": "Under 150 calories",
+          "n": 38,
+          "meanTruth": 62.141508421052606,
+          "meanPredicted": 93.63973684210526,
+          "maePct": 72.04406435139306,
+          "biasPct": 50.68790446416249
+        },
+        {
+          "label": "150 to 400 calories",
+          "n": 36,
+          "meanTruth": 285.27116172222225,
+          "meanPredicted": 357.6755555555556,
+          "maePct": 34.76342970634475,
+          "biasPct": 25.3809019447384
+        },
+        {
+          "label": "Over 400 calories",
+          "n": 26,
+          "meanTruth": 566.8214991538463,
+          "meanPredicted": 597.0357692307692,
+          "maePct": 34.70429172306208,
+          "biasPct": 5.330473548026512
+        }
+      ],
+      "cost": {
+        "perPhotoLive": 0.014413200000000006,
+        "perPhotoBatch": 0.007206600000000003,
+        "per1000PhotosLive": 14.413200000000007
+      },
+      "tokens": {
+        "inputMean": 1612,
+        "outputMean": 398.26
+      },
+      "latency": {
+        "p50Ms": 5752,
+        "p90Ms": 8286.400000000001,
+        "n": 100
+      },
+      "worst": [
+        {
+          "dishId": "dish_1566851704",
+          "trueKcal": 461,
+          "estimatedKcal": 917,
+          "errorKcal": 456,
+          "trueGrams": 348,
+          "estimatedGrams": 480,
+          "weighed": "quinoa 41 g, cabbage 5 g, pork 38 g, lemon juice 1 g, thyme 0 g, broccoli 25 g",
+          "estimated": "Caesar salad with dressing, croutons and parmesan 150 g, cheese pizza slice (square) 110 g, roasted seasoned chicken thigh pieces 150 g, steamed broccoli 70 g"
+        },
+        {
+          "dishId": "dish_1562963325",
+          "trueKcal": 760,
+          "estimatedKcal": 1212,
+          "errorKcal": 451,
+          "trueGrams": 379,
+          "estimatedGrams": 620,
+          "weighed": "sugar 14 g, garlic 5 g, pepper 0 g, white rice 19 g, bok choy 19 g, pork 133 g",
+          "estimated": "steamed white rice 180 g, orange/sweet and sour fried chicken 110 g, creamy Caesar-style salad with dressing 90 g, creamy pasta coleslaw salad 70 g, cheese flatbread pizza 170 g"
+        },
+        {
+          "dishId": "dish_1565117463",
+          "trueKcal": 435,
+          "estimatedKcal": 884,
+          "errorKcal": 448,
+          "trueGrams": 248,
+          "estimatedGrams": 413,
+          "weighed": "caesar salad 101 g, cheese pizza 147 g",
+          "estimated": "cheese pizza slices 240 g, romaine lettuce 130 g, Caesar dressing 35 g, grated parmesan 8 g"
+        },
+        {
+          "dishId": "dish_1566851584",
+          "trueKcal": 286,
+          "estimatedKcal": 620,
+          "errorKcal": 333,
+          "trueGrams": 222,
+          "estimatedGrams": 293,
+          "weighed": "caesar salad 137 g, cheese pizza 85 g",
+          "estimated": "cheese pizza slice (square/Sicilian style) 130 g, romaine lettuce 110 g, Caesar dressing 30 g, croutons 15 g, shaved parmesan cheese 8 g"
+        },
+        {
+          "dishId": "dish_1565811091",
+          "trueKcal": 504,
+          "estimatedKcal": 173,
+          "errorKcal": -332,
+          "trueGrams": 371,
+          "estimatedGrams": 215,
+          "weighed": "broccoli 52 g, spinach (raw) 20 g, carrot 47 g, chicken 205 g, goat cheese 47 g",
+          "estimated": "raw baby spinach 60 g, broccoli florets (raw or steamed) 70 g, shredded raw carrot 40 g, crumbled feta cheese 45 g"
+        }
+      ]
+    },
+    {
+      "name": "mistralai_mistral-5-flash-high",
+      "model": "mistralai/mistral-5-flash",
+      "servedBy": [
+        "mistralai/mistral-5-flash"
+      ],
+      "effort": "high",
+      "mode": "live",
+      "dishes": 507,
+      "answered": 507,
+      "notFood": 1,
+      "errors": {},
+      "calories": {
+        "mae": 103.39780406706102,
+        "maePct": 40.474027405556384,
+        "biasPct": 22.267739132539393,
+        "n": 507,
+        "medianAbsPctError": 33.14712318583436,
+        "within20Pct": 33.26315789473684,
+        "within30Pct": 46.73684210526316,
+        "ci95": [
+          36.81980231029175,
+          44.166573749946586
+        ],
+        "correlation": 0.8134574022729868
+      },
+      "fields": {
+        "kcal": {
+          "mae": 103.39780406706102,
+          "maePct": 40.474027405556384,
+          "biasPct": 22.267739132539393
+        },
+        "massG": {
+          "mae": 78.64497041420118,
+          "maePct": 39.61786097531895,
+          "biasPct": 23.31286514844402
+        },
+        "fatG": {
+          "mae": 6.949521986193296,
+          "maePct": 54.16339563999237,
+          "biasPct": 14.652848268312825
+        },
+        "carbsG": {
+          "mae": 11.208041023668638,
+          "maePct": 56.94102543254072,
+          "biasPct": 40.92547188941197
+        },
+        "proteinG": {
+          "mae": 8.077474800788961,
+          "maePct": 46.21336616769252,
+          "biasPct": 2.1175645631213427
+        }
+      },
+      "baseline": {
+        "mae": 167.09013141274932,
+        "maePct": 65.40574646644775
+      },
+      "bySize": [
+        {
+          "label": "Under 150 calories",
+          "n": 205,
+          "meanTruth": 64.53050572682925,
+          "meanPredicted": 102.46717073170738,
+          "maePct": 72.88761455246379,
+          "biasPct": 58.78873034944384
+        },
+        {
+          "label": "150 to 400 calories",
+          "n": 191,
+          "meanTruth": 275.8349097329842,
+          "meanPredicted": 371.97769633507846,
+          "maePct": 46.51940774862105,
+          "biasPct": 34.85519171418988
+        },
+        {
+          "label": "Over 400 calories",
+          "n": 111,
+          "meanTruth": 573.0502091441442,
+          "meanPredicted": 597.386126126126,
+          "maePct": 28.72578392104406,
+          "biasPct": 4.246733810345849
+        }
+      ],
+      "cost": {
+        "perPhotoLive": 0.0009651197041420117,
+        "perPhotoBatch": 0.00048255985207100585,
+        "per1000PhotosLive": 0.9651197041420116
+      },
+      "tokens": {
+        "inputMean": 1114,
+        "outputMean": 2827.165680473373
+      },
+      "latency": {
+        "p50Ms": 9614,
+        "p90Ms": 17584.800000000003,
+        "n": 507
+      },
+      "worst": [
+        {
+          "dishId": "dish_1565811139",
+          "trueKcal": 902,
+          "estimatedKcal": 222,
+          "errorKcal": -681,
+          "trueGrams": 416,
+          "estimatedGrams": 300,
+          "weighed": "carrot 47 g, goat cheese 47 g, olive oil 45 g, broccoli 52 g, spinach (raw) 20 g, chicken 205 g",
+          "estimated": "raw baby spinach 120 g, raw broccoli florets 95 g, raw shredded carrots 35 g, crumbled feta cheese 50 g"
+        },
+        {
+          "dishId": "dish_1565123881",
+          "trueKcal": 407,
+          "estimatedKcal": 1016,
+          "errorKcal": 609,
+          "trueGrams": 515,
+          "estimatedGrams": 578,
+          "weighed": "caesar salad 314 g, olive oil 0 g, onions 2 g, cheese pizza 35 g, zucchini 46 g, spinach (cooked) 2 g",
+          "estimated": "chopped lettuce with croutons 200 g, creamy salad dressing 50 g, cheese and tomato pizza 85 g, sliced roast beef 90 g, cooked potato wedges 100 g, charred grilled zucchini 45 g"
+        },
+        {
+          "dishId": "dish_1566328776",
+          "trueKcal": 902,
+          "estimatedKcal": 1507,
+          "errorKcal": 605,
+          "trueGrams": 436,
+          "estimatedGrams": 700,
+          "weighed": "chicken 167 g, cherry tomatoes 36 g, pizza 233 g",
+          "estimated": "ham, pineapple and onion pizza 450 g, grilled chicken breast chunks 180 g, raw cherry tomatoes 70 g"
+        },
+        {
+          "dishId": "dish_1563984199",
+          "trueKcal": 323,
+          "estimatedKcal": 882,
+          "errorKcal": 560,
+          "trueGrams": 670,
+          "estimatedGrams": 280,
+          "weighed": "egg whites 472 g, cantaloupe 136 g, pineapple 62 g",
+          "estimated": "crumbled feta cheese 140 g, sliced whole-milk mozzarella 50 g, cheddar-style cheese chunks 90 g"
+        },
+        {
+          "dishId": "dish_1566851677",
+          "trueKcal": 355,
+          "estimatedKcal": 854,
+          "errorKcal": 499,
+          "trueGrams": 296,
+          "estimatedGrams": 505,
+          "weighed": "quinoa 41 g, broccoli 25 g, salt 0 g, arugula 4 g, parsley 1 g, lemon juice 0 g",
+          "estimated": "cheese pizza slice 180 g, grilled chicken breast strips 90 g, steamed broccoli florets 75 g, salad greens with croutons 135 g, Caesar dressing 25 g"
+        }
+      ]
+    },
+    {
+      "name": "anthropic_claude-haiku-5.5-medium",
+      "model": "anthropic/claude-haiku-5.5",
+      "servedBy": [
+        "anthropic/claude-haiku-5.5"
+      ],
+      "effort": "medium",
+      "mode": "live",
+      "dishes": 507,
+      "answered": 507,
+      "notFood": 1,
+      "errors": {},
+      "calories": {
+        "mae": 120.82519930177514,
+        "maePct": 47.295805476199035,
+        "biasPct": 29.525120043254848,
+        "n": 507,
+        "medianAbsPctError": 45.240850240243084,
+        "within20Pct": 25.473684210526315,
+        "within30Pct": 36.21052631578947,
+        "ci95": [
+          43.45846015976049,
+          51.33395037760449
+        ],
+        "correlation": 0.800764289739111
+      },
+      "fields": {
+        "kcal": {
+          "mae": 120.82519930177514,
+          "maePct": 47.295805476199035,
+          "biasPct": 29.525120043254848
+        },
+        "massG": {
+          "mae": 98.30571992110454,
+          "maePct": 49.52207781884663,
+          "biasPct": 34.600174873812655
+        },
+        "fatG": {
+          "mae": 7.595432818540427,
+          "maePct": 59.19751511325672,
+          "biasPct": 20.101335235132908
+        },
+        "carbsG": {
+          "mae": 12.609604692307691,
+          "maePct": 64.06149120642304,
+          "biasPct": 50.79524617239074
+        },
+        "proteinG": {
+          "mae": 8.55517486390532,
+          "maePct": 48.94641436401372,
+          "biasPct": 14.33139917076151
+        }
+      },
+      "baseline": {
+        "mae": 167.0901314127493,
+        "maePct": 65.40574646644775
+      },
+      "bySize": [
+        {
+          "label": "Under 150 calories",
+          "n": 205,
+          "meanTruth": 64.53050572682925,
+          "meanPredicted": 113.20721951219514,
+          "maePct": 88.01365760467328,
+          "biasPct": 75.43209717187757
+        },
+        {
+          "label": "150 to 400 calories",
+          "n": 191,
+          "meanTruth": 275.8349097329843,
+          "meanPredicted": 400.4012041884815,
+          "maePct": 54.15608273299099,
+          "biasPct": 45.15972781548243
+        },
+        {
+          "label": "Over 400 calories",
+          "n": 111,
+          "meanTruth": 573.0502091441442,
+          "meanPredicted": 613.3256756756756,
+          "maePct": 33.145566814927655,
+          "biasPct": 7.028261378995627
+        }
+      ],
+      "cost": {
+        "perPhotoLive": 0.0006180431952662729,
+        "perPhotoBatch": 0.00030902159763313643,
+        "per1000PhotosLive": 0.6180431952662728
+      },
+      "tokens": {
+        "inputMean": 1612,
+        "outputMean": 913.6863905325444
+      },
+      "latency": {
+        "p50Ms": 4487,
+        "p90Ms": 6964.4,
+        "n": 507
+      },
+      "worst": [
+        {
+          "dishId": "dish_1565811139",
+          "trueKcal": 902,
+          "estimatedKcal": 291,
+          "errorKcal": -611,
+          "trueGrams": 416,
+          "estimatedGrams": 325,
+          "weighed": "carrot 47 g, goat cheese 47 g, olive oil 45 g, broccoli 52 g, spinach (raw) 20 g, chicken 205 g",
+          "estimated": "raw spinach leaves 80 g, raw shredded carrot 60 g, broccoli florets, raw 70 g, grilled chicken breast, cubed 80 g, crumbled feta cheese 35 g"
+        },
+        {
+          "dishId": "dish_1563305513",
+          "trueKcal": 606,
+          "estimatedKcal": 1197,
+          "errorKcal": 591,
+          "trueGrams": 228,
+          "estimatedGrams": 450,
+          "weighed": "cheese pizza 228 g",
+          "estimated": "cheese pizza slices, baked 450 g"
+        },
+        {
+          "dishId": "dish_1566851677",
+          "trueKcal": 355,
+          "estimatedKcal": 925,
+          "errorKcal": 570,
+          "trueGrams": 296,
+          "estimatedGrams": 530,
+          "weighed": "quinoa 41 g, broccoli 25 g, salt 0 g, arugula 4 g, parsley 1 g, lemon juice 0 g",
+          "estimated": "Caesar salad greens with dressing 130 g, croutons 25 g, shaved parmesan 15 g, steamed broccoli 90 g, grilled chicken breast 120 g, cheese pizza slice 150 g"
+        },
+        {
+          "dishId": "dish_1560975628",
+          "trueKcal": 348,
+          "estimatedKcal": 897,
+          "errorKcal": 549,
+          "trueGrams": 296,
+          "estimatedGrams": 755,
+          "weighed": "broccoli 13 g, hominy 5 g, olive oil 0 g, bell peppers 1 g, garlic 0 g, parsley 0 g",
+          "estimated": "Caesar salad with dressing 150 g, baked lasagna with melted cheese 150 g, chicken in tomato sauce 140 g, steamed broccoli 110 g, beef and pepper stir-fry with broccoli 110 g, brown rice 60 g"
+        },
+        {
+          "dishId": "dish_1560801883",
+          "trueKcal": 512,
+          "estimatedKcal": 1030,
+          "errorKcal": 518,
+          "trueGrams": 315,
+          "estimatedGrams": 615,
+          "weighed": "arugula 2 g, chicken breast 44 g, cherry tomatoes 2 g, spinach (raw) 1 g, squash 41 g, wheat berry 4 g",
+          "estimated": "pepperoni pizza slice 150 g, roasted potato chunks 80 g, roasted cauliflower florets 80 g, breaded chicken breast 100 g, roasted chicken thigh 60 g, roasted pork or chicken slices 90 g"
+        }
+      ]
+    }
+  ]
+}

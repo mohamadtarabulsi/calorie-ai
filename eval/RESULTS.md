@@ -10,6 +10,7 @@ The app's photo analysis, run on the overhead photos of the Nutrition5k test spl
 | google/gemini-3.1-flash-lite, effort medium | 507 | 81.2 kcal | 31.8% (29.4 to 34.3) | 28.1% | 35% | -1.6% | 53.6 g (27.0%) | $0.0015 | 2.6 s |
 | qwen/qwen3.8-flash, effort default | 485 | 82.0 kcal | 32.7% (30.5 to 35.1) | 30.1% | 34% | -9.6% | 60.1 g (31.0%) | $0.0010 | 21.5 s |
 | openai/gpt-6-luna, effort medium | 507 | 88.7 kcal | 34.7% (31.8 to 37.7) | 29.6% | 34% | +3.8% | 62.4 g (31.4%) | $0.0004 | 4.4 s |
+| anthropic/claude-opus-5.5, effort medium | 100 | 103.9 kcal | 37.9% (32.3 to 44.6) | 37.0% | 27% | +16.8% | 72.4 g (34.0%) | $0.014 | 5.8 s |
 | mistralai/mistral-5-flash, effort high | 507 | 103.4 kcal | 40.5% (36.8 to 44.2) | 33.1% | 33% | +22.3% | 78.6 g (39.6%) | $0.0010 | 9.6 s |
 | anthropic/claude-haiku-5.5, effort medium | 507 | 120.8 kcal | 47.3% (43.5 to 51.3) | 45.2% | 25% | +29.5% | 98.3 g (49.5%) | $0.0006 | 4.5 s |
 | Paper: guess the mean | test split | 150.8 kcal | 60.2% | | | | 124.6 g (58.5%) | | |
@@ -24,6 +25,7 @@ The app's photo analysis, run on the overhead photos of the Nutrition5k test spl
 | google/gemini-3.1-flash-lite, effort medium | 6.5 g (51.0%) | 6.7 g (34.2%) | 5.8 g (33.5%) |
 | qwen/qwen3.8-flash, effort default | 6.4 g (51.3%) | 7.8 g (40.3%) | 6.4 g (37.6%) |
 | openai/gpt-6-luna, effort medium | 6.4 g (50.2%) | 9.6 g (49.0%) | 7.8 g (44.3%) |
+| anthropic/claude-opus-5.5, effort medium | 6.2 g (45.9%) | 8.8 g (42.2%) | 7.0 g (36.4%) |
 | mistralai/mistral-5-flash, effort high | 6.9 g (54.2%) | 11.2 g (56.9%) | 8.1 g (46.2%) |
 | anthropic/claude-haiku-5.5, effort medium | 7.6 g (59.2%) | 12.6 g (64.1%) | 8.6 g (48.9%) |
 | Paper: guess the mean | 8.2 g (67.6%) | 12.5 g (62.1%) | 10.5 g (62.1%) |
@@ -48,6 +50,9 @@ Signed error shows whether estimates drift toward a "typical" plate: too high fo
 | openai/gpt-6-luna | Under 150 calories | 205 | 65 | 78 | 55.2% | +20.8% |
 | openai/gpt-6-luna | 150 to 400 calories | 191 | 276 | 316 | 34.8% | +14.7% |
 | openai/gpt-6-luna | Over 400 calories | 111 | 573 | 522 | 30.4% | -8.8% |
+| anthropic/claude-opus-5.5 | Under 150 calories | 38 | 62 | 94 | 72.0% | +50.7% |
+| anthropic/claude-opus-5.5 | 150 to 400 calories | 36 | 285 | 358 | 34.8% | +25.4% |
+| anthropic/claude-opus-5.5 | Over 400 calories | 26 | 567 | 597 | 34.7% | +5.3% |
 | mistralai/mistral-5-flash | Under 150 calories | 205 | 65 | 102 | 72.9% | +58.8% |
 | mistralai/mistral-5-flash | 150 to 400 calories | 191 | 276 | 372 | 46.5% | +34.9% |
 | mistralai/mistral-5-flash | Over 400 calories | 111 | 573 | 597 | 28.7% | +4.2% |
@@ -96,6 +101,16 @@ Signed error shows whether estimates drift toward a "typical" plate: too high fo
 | dish_1561667238 | 269 kcal, 165 g | 712 kcal, 405 g | caesar salad 44 g, salt 1 g, sugar 9 g, garlic 3 g, soy sauce 5 g, bok choy 12 g | cooked white rice 145 g, roasted chicken thigh with skin 130 g, lettuce salad 80 g, creamy salad dressing 20 g, croutons 30 g |
 | dish_1563389626 | 499 kcal, 360 g | 69 kcal, 205 g | salt 0 g, pepper 0 g, grilled chicken 194 g, carrot 95 g, olive oil 1 g, cherry tomatoes 70 g | shredded raw carrot 130 g, raw cabbage 35 g, raw tomato 25 g, raw cucumber 15 g |
 | dish_1565123881 | 407 kcal, 515 g | 824 kcal, 505 g | caesar salad 314 g, olive oil 0 g, onions 2 g, cheese pizza 35 g, zucchini 46 g, spinach (cooked) 2 g | creamy potato and lettuce salad 230 g, thin-crust cheese pizza 75 g, roasted pork 90 g, roasted zucchini and potato with oil 110 g |
+
+### anthropic/claude-opus-5.5, effort medium
+
+| Dish | True | Estimate | Weighed | Estimated |
+| --- | ---: | ---: | --- | --- |
+| dish_1566851704 | 461 kcal, 348 g | 917 kcal, 480 g | quinoa 41 g, cabbage 5 g, pork 38 g, lemon juice 1 g, thyme 0 g, broccoli 25 g | Caesar salad with dressing, croutons and parmesan 150 g, cheese pizza slice (square) 110 g, roasted seasoned chicken thigh pieces 150 g, steamed broccoli 70 g |
+| dish_1562963325 | 760 kcal, 379 g | 1212 kcal, 620 g | sugar 14 g, garlic 5 g, pepper 0 g, white rice 19 g, bok choy 19 g, pork 133 g | steamed white rice 180 g, orange/sweet and sour fried chicken 110 g, creamy Caesar-style salad with dressing 90 g, creamy pasta coleslaw salad 70 g, cheese flatbread pizza 170 g |
+| dish_1565117463 | 435 kcal, 248 g | 884 kcal, 413 g | caesar salad 101 g, cheese pizza 147 g | cheese pizza slices 240 g, romaine lettuce 130 g, Caesar dressing 35 g, grated parmesan 8 g |
+| dish_1566851584 | 286 kcal, 222 g | 620 kcal, 293 g | caesar salad 137 g, cheese pizza 85 g | cheese pizza slice (square/Sicilian style) 130 g, romaine lettuce 110 g, Caesar dressing 30 g, croutons 15 g, shaved parmesan cheese 8 g |
+| dish_1565811091 | 504 kcal, 371 g | 173 kcal, 215 g | broccoli 52 g, spinach (raw) 20 g, carrot 47 g, chicken 205 g, goat cheese 47 g | raw baby spinach 60 g, broccoli florets (raw or steamed) 70 g, shredded raw carrot 40 g, crumbled feta cheese 45 g |
 
 ### mistralai/mistral-5-flash, effort high
 
