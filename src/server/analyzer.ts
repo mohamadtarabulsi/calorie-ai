@@ -1,6 +1,6 @@
 import Anthropic from '@anthropic-ai/sdk';
 
-import { DEFAULT_EFFORT, type Effort, type MealInput } from '../core/analysis';
+import { DEFAULT_EFFORT, defaultEffort, type Effort, type MealInput } from '../core/analysis';
 import { analyzeMeal, type AnalyzeOutcome } from './analyze';
 import { analyzeWithOpenRouter } from './openrouter';
 
@@ -30,7 +30,7 @@ export function resolveModel(
 
 export type AnalyzerConfig = {
   model: string;
-  /** For Claude ids the app's default applies when this is left out; other models use their own. */
+  /** Left out, defaultEffort() decides: medium for the default model and Claude, else the model's own. */
   effort?: Effort;
   anthropicKey?: string;
   openrouterKey?: string;
@@ -50,8 +50,7 @@ export type Analyzer = {
 export function createAnalyzer(config: AnalyzerConfig): Analyzer | null {
   const target = resolveModel(config.model, { anthropic: config.anthropicKey, openrouter: config.openrouterKey });
   if (!target) return null;
-  const isClaude = config.model.startsWith('claude-');
-  const effort = config.effort ?? (isClaude ? DEFAULT_EFFORT : undefined);
+  const effort = config.effort ?? defaultEffort(config.model);
 
   if (target.provider === 'anthropic') {
     const client = new Anthropic({ apiKey: config.anthropicKey, maxRetries: config.maxRetries });

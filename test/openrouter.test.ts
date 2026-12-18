@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { AnalysisError } from '../src/server/analyze';
-import { resolveModel, toOpenRouterId } from '../src/server/analyzer';
+import { DEFAULT_MODEL, defaultEffort } from '../src/core/analysis';
+import { createAnalyzer, resolveModel, toOpenRouterId } from '../src/server/analyzer';
 import { createHandler } from '../src/server/handler';
 import { DailyBudget, WindowLimiter } from '../src/server/limits';
 import {
@@ -134,6 +135,22 @@ describe('resolveModel', () => {
     expect(resolveModel('claude-haiku-5-5', { anthropic: 'a', openrouter: 'o' })).toEqual({ provider: 'anthropic', model: 'claude-haiku-5-5' });
     expect(resolveModel('claude-haiku-5-5', { openrouter: 'o' })).toEqual({ provider: 'openrouter', model: 'anthropic/claude-haiku-5.5' });
     expect(resolveModel('claude-haiku-5-5', {})).toBeNull();
+  });
+});
+
+describe('default effort', () => {
+  it('sends medium for the default model and Claude, and nothing for other models', () => {
+    expect(defaultEffort(DEFAULT_MODEL)).toBe('medium');
+    expect(defaultEffort('claude-haiku-5-5')).toBe('medium');
+    expect(defaultEffort('anthropic/claude-haiku-5.5')).toBe('medium');
+    expect(defaultEffort('openai/gpt-6-luna')).toBeUndefined();
+  });
+
+  it('lets ANALYZE_EFFORT win over the default', () => {
+    const base = { openrouterKey: 'k', timeoutMs: 1000, maxRetries: 0, makeId: () => 'id' };
+    expect(createAnalyzer({ ...base, model: DEFAULT_MODEL })?.effort).toBe('medium');
+    expect(createAnalyzer({ ...base, model: DEFAULT_MODEL, effort: 'low' })?.effort).toBe('low');
+    expect(createAnalyzer({ ...base, model: 'mistralai/mistral-5-flash' })?.effort).toBeUndefined();
   });
 });
 

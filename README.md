@@ -2,7 +2,7 @@
 
 Take a photo of a meal, or describe it, and get calories, protein, carbs and fat for each food on the plate. Every food comes back with an estimated weight in grams, so you can fix a portion and the totals update without asking the model again.
 
-How close the estimates are is measured, not assumed: the same code that serves the app runs on 507 weighed dishes from the Nutrition5k dataset. See [Accuracy](#accuracy).
+How close the estimates are is measured, not assumed: the same code that serves the app runs on 507 weighed dishes from the Nutrition5k dataset. With the default model, Gemini 3.1 Flash Lite, an estimate is off by 81 kcal on an average dish (31.8 percent of the mean) and costs about $0.0015 a photo. See [Accuracy](#accuracy).
 
 ![Today, an estimate from a photo, its foods, history and dark mode](docs/screens.webp)
 
@@ -31,7 +31,30 @@ The test uses the overhead photos of the Nutrition5k test split: 507 dishes, eac
 
 The report gives mean absolute error (MAE) for calories, mass and each macro, MAE as a percent of the mean true value (the measure in Table 3 of the Nutrition5k paper), the share of dishes within 20 percent, signed bias by dish size, the biggest misses, cost per photo and response time. For reference, the paper's models, which were trained on Nutrition5k's own training dishes, reach a calorie MAE of 70.6 kcal (26.1 percent of the mean) from a single photo and 47.6 kcal (18.8 percent) with a depth camera. Always guessing the mean scores 150.8 kcal (60.2 percent).
 
-Results: [eval/RESULTS.md](eval/RESULTS.md).
+### Results (December 17, 2026)
+
+Six vision models through OpenRouter, $2.71 in total. Every model ran at effort medium, or the nearest level it accepts. Full tables, results by dish size and each model's biggest misses: [eval/RESULTS.md](eval/RESULTS.md). Same-dish comparisons: [eval/results/extras/compare.txt](eval/results/extras/compare.txt).
+
+| Model | Dishes | Calorie error | % of mean (95% CI) | Within 20% | Bias | Cost per photo | Median time |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **Gemini 3.1 Flash Lite (default)** | 507 | 81.2 kcal | 31.8% (29.4 to 34.3) | 35% | -1.6% | $0.0015 | 2.6 s |
+| Gemini 3.8 Flash | 100 | 76.0 kcal | 27.8% (24.0 to 31.6) | 38% | -14.9% | $0.0049 | 9.2 s |
+| Qwen3.8 Flash | 485 of 507 | 82.0 kcal | 32.7% (30.5 to 35.1) | 34% | -9.6% | $0.0010 | 21.5 s |
+| GPT-6 Luna | 507 | 88.7 kcal | 34.7% (31.8 to 37.7) | 34% | +3.8% | $0.0004 | 4.4 s |
+| Mistral 5 Flash (effort high) | 507 | 103.4 kcal | 40.5% (36.8 to 44.2) | 33% | +22.3% | $0.0010 | 9.6 s |
+| Claude Haiku 5.5 | 507 | 120.8 kcal | 47.3% (43.5 to 51.3) | 25% | +29.5% | $0.0006 | 4.5 s |
+| Paper: one photo, trained on Nutrition5k | test split | 70.6 kcal | 26.1% | | | | |
+| Paper: photo and depth camera, trained on Nutrition5k | test split | 47.6 kcal | 18.8% | | | | |
+| Always guess the training mean | 507 | 176.3 kcal | 64.4% | | | | |
+
+What the numbers show:
+
+- **Gemini 3.1 Flash Lite is the default.** It is the most accurate of the full runs, has almost no overall bias and answers fastest. Gemini 3.8 Flash scores better on its 100 dishes, but on the 93 dishes every model answered the gap is 28.4 against 30.3 percent, at three times the cost and three and a half times the wait.
+- **Qwen3.8 Flash ties Flash Lite on accuracy but isn't reliable enough.** It failed 22 of 507 photos (15 answers that broke the schema, 6 timeouts, 1 cut off) and took 21.5 seconds a photo.
+- **Claude Haiku 5.5 and Mistral 5 Flash overestimate, most on small plates.** Under 150 kcal, Haiku comes out 75 percent high and Mistral 59 percent.
+- **Flash Lite pulls toward a typical plate.** It is 21 percent high on dishes under 150 kcal and 17 percent low on dishes over 400 kcal.
+- **Oil you can't see is the shared weak spot.** For five of the six models the biggest miss was the same salad: 902 kcal, 45 g of it olive oil, estimated at 211 to 398 kcal.
+- **Training still wins.** The paper's models learned from Nutrition5k's own training dishes; these models saw none of them. The paper's single-photo model was tested on frames from side-angle videos, so it is a reference point, not a head-to-head.
 
 Run it yourself:
 
@@ -55,8 +78,8 @@ npm test                       # unit tests
 npm run typecheck
 npm run build:web              # static web app in dist/
 npm run serve -- --fake        # app and API on http://localhost:8787 with canned answers, no key needed
-ANTHROPIC_API_KEY=... npm run serve    # the same with a real model
-OPENROUTER_API_KEY=... ANALYZE_MODEL=google/gemini-3.1-flash-lite npm run serve
+OPENROUTER_API_KEY=... npm run serve   # the same with the default model
+ANTHROPIC_API_KEY=... ANALYZE_MODEL=claude-haiku-5-5 npm run serve   # a Claude model through the Claude API
 npm start                      # Expo dev server for iOS and Android
 ```
 
@@ -68,9 +91,10 @@ Import the repository into Vercel. [`vercel.json`](vercel.json) sets the build, 
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `ANTHROPIC_API_KEY` or `OPENROUTER_API_KEY` | none | One is required. Without a key the API answers 503 and the app says analysis is off. |
-| `ANALYZE_MODEL` | `claude-opus-5-5` | Model for estimates: a Claude id such as `claude-haiku-5-5`, or any OpenRouter id such as `google/gemini-3.1-flash-lite`. Claude ids use the Claude API when `ANTHROPIC_API_KEY` is set and OpenRouter otherwise. |
-| `ANALYZE_EFFORT` | `medium` for Claude, the model's own default otherwise | `low`, `medium`, `high`, `xhigh` or `max`. |
+| `OPENROUTER_API_KEY` | none | Needed for the default model and any OpenRouter model. Without a usable key the API answers 503 and the app says analysis is off. |
+| `ANTHROPIC_API_KEY` | none | Optional. With it, Claude ids in `ANALYZE_MODEL` go straight to the Claude API. |
+| `ANALYZE_MODEL` | `google/gemini-3.1-flash-lite` | Model for estimates: any OpenRouter id, or a Claude id such as `claude-haiku-5-5`. Claude ids use the Claude API when `ANTHROPIC_API_KEY` is set and OpenRouter otherwise. |
+| `ANALYZE_EFFORT` | `medium` for the default model and Claude, the model's own default otherwise | `low`, `medium`, `high`, `xhigh` or `max`. For another model, use the effort its row in the results was measured at. |
 | `ANALYZE_PER_VISITOR` | `10` | Meals per visitor per 10 minutes. |
 | `ANALYZE_DAILY_LIMIT` | `300` | Meals per server instance per day. |
 | `ANALYZE_ENABLED` | on | Set to `0` to switch analysis off. |
@@ -89,7 +113,7 @@ eval/                 Nutrition5k download, test runner, metrics, report
 test/                 unit tests
 ```
 
-Built with Expo SDK 58, React Native, TypeScript, the Anthropic TypeScript SDK and zod.
+Built with Expo SDK 58, React Native, TypeScript, zod, OpenRouter and the Anthropic TypeScript SDK.
 
 ## Data
 

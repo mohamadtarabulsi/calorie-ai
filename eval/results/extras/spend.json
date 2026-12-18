@@ -1,0 +1,83 @@
+{
+  "note": "OpenRouter cost reported per request, summed. Includes the 40-dish pilots, which the full runs reused.",
+  "smokeUsd": 0.0044,
+  "totalSpentUsd": 2.7126,
+  "runs": [
+    {
+      "name": "anthropic_claude-haiku-5.5-medium",
+      "dishes": 507,
+      "ok": 507,
+      "fail": 0,
+      "errors": {},
+      "perDishUsd": 0.000618,
+      "spentUsd": 0.3133,
+      "meanInputTokens": 1612,
+      "meanOutputTokens": 914,
+      "effort": "medium"
+    },
+    {
+      "name": "google_gemini-3.1-flash-lite-medium",
+      "dishes": 507,
+      "ok": 507,
+      "fail": 0,
+      "errors": {},
+      "perDishUsd": 0.001459,
+      "spentUsd": 0.7397,
+      "meanInputTokens": 1880,
+      "meanOutputTokens": 659,
+      "effort": "medium"
+    },
+    {
+      "name": "google_gemini-3.8-flash-medium",
+      "dishes": 100,
+      "ok": 100,
+      "fail": 0,
+      "errors": {},
+      "perDishUsd": 0.004884,
+      "spentUsd": 0.4884,
+      "meanInputTokens": 1830,
+      "meanOutputTokens": 936,
+      "effort": "medium"
+    },
+    {
+      "name": "mistralai_mistral-5-flash-high",
+      "dishes": 507,
+      "ok": 507,
+      "fail": 0,
+      "errors": {},
+      "perDishUsd": 0.000965,
+      "spentUsd": 0.4893,
+      "meanInputTokens": 1114,
+      "meanOutputTokens": 2827,
+      "effort": "high"
+    },
+    {
+      "name": "openai_gpt-6-luna-medium",
+      "dishes": 507,
+      "ok": 507,
+      "fail": 0,
+      "errors": {},
+      "perDishUsd": 0.000383,
+      "spentUsd": 0.1943,
+      "meanInputTokens": 908,
+      "meanOutputTokens": 585,
+      "effort": "medium"
+    },
+    {
+      "name": "qwen_qwen3.8-flash-default",
+      "dishes": 507,
+      "ok": 485,
+      "fail": 22,
+      "errors": {
+        "bad_output": 15,
+        "TimeoutError": 6,
+        "truncated": 1
+      },
+      "perDishUsd": 0.000953,
+      "spentUsd": 0.4831,
+      "meanInputTokens": 1070,
+      "meanOutputTokens": 1761,
+      "effort": "default"
+    }
+  ]
+}

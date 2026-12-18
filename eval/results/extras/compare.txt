@@ -1,0 +1,23 @@
+
+(a) Each run on all its own dishes (should match RESULTS.md) (507 dishes)
+  google_gemini-3.8-flash-medium         n=100  MAE     76 kcal   27.8% of mean  bias -14.9%  within20 38%
+  google_gemini-3.1-flash-lite-medium    n=507  MAE   81.2 kcal   31.8% of mean  bias -1.6%  within20 35%
+  qwen_qwen3.8-flash-default             n=485  MAE     82 kcal   32.7% of mean  bias -9.6%  within20 34%
+  openai_gpt-6-luna-medium               n=507  MAE   88.7 kcal   34.7% of mean  bias +3.8%  within20 34%
+  mistralai_mistral-5-flash-high         n=507  MAE  103.4 kcal   40.5% of mean  bias +22.3%  within20 33%
+  anthropic_claude-haiku-5.5-medium      n=507  MAE  120.8 kcal   47.3% of mean  bias +29.5%  within20 25%
+
+(b) Same 100 dishes as Gemini 3.8 Flash, answered by all 6 (93 dishes)
+  google_gemini-3.8-flash-medium         n= 93  MAE   75.9 kcal   28.4% of mean  bias -15.5%  within20 37%
+  qwen_qwen3.8-flash-default             n= 93  MAE   76.9 kcal   28.8% of mean  bias -9.4%  within20 31%
+  google_gemini-3.1-flash-lite-medium    n= 93  MAE   81.1 kcal   30.3% of mean  bias -2.9%  within20 31%
+  openai_gpt-6-luna-medium               n= 93  MAE   91.6 kcal   34.3% of mean  bias +9.2%  within20 31%
+  mistralai_mistral-5-flash-high         n= 93  MAE  104.8 kcal   39.2% of mean  bias +23.5%  within20 31%
+  anthropic_claude-haiku-5.5-medium      n= 93  MAE  124.1 kcal   46.4% of mean  bias +34.8%  within20 25%
+
+(c) 507-dish runs, on dishes all 5 answered (485 dishes)
+  google_gemini-3.1-flash-lite-medium    n=485  MAE   80.9 kcal   32.3% of mean  bias -1.8%  within20 34%
+  qwen_qwen3.8-flash-default             n=485  MAE     82 kcal   32.7% of mean  bias -9.6%  within20 34%
+  openai_gpt-6-luna-medium               n=485  MAE   88.1 kcal   35.2% of mean  bias +4.4%  within20 34%
+  mistralai_mistral-5-flash-high         n=485  MAE  102.3 kcal   40.8% of mean  bias +22.2%  within20 33%
+  anthropic_claude-haiku-5.5-medium      n=485  MAE  120.2 kcal     48% of mean  bias +29.6%  within20 25%

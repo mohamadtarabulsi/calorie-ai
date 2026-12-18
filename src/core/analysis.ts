@@ -61,8 +61,22 @@ export type AnalysisOptions = {
   maxTokens?: number;
 };
 
-export const DEFAULT_MODEL = 'claude-opus-5-5';
+/**
+ * The model the app uses unless ANALYZE_MODEL says otherwise. Chosen by the accuracy test
+ * (eval/RESULTS.md): the most accurate of the full 507-dish runs, at $0.0015 a photo.
+ */
+export const DEFAULT_MODEL = 'google/gemini-3.1-flash-lite';
 export const DEFAULT_EFFORT: Effort = 'medium';
+
+/**
+ * The effort sent when ANALYZE_EFFORT is not set: medium for the default model and for Claude
+ * models, which is how the accuracy test measured them. Other models get their own default
+ * unless ANALYZE_EFFORT is set; the test's results name the effort each model was run at.
+ */
+export function defaultEffort(model: string): Effort | undefined {
+  if (model === DEFAULT_MODEL || model.startsWith('claude-') || model.startsWith('anthropic/')) return DEFAULT_EFFORT;
+  return undefined;
+}
 
 /** JSON Schema for structured outputs, built from the zod schema so the two can't drift apart. */
 export const OUTPUT_JSON_SCHEMA = zodOutputFormat(ModelAnalysisSchema).schema;

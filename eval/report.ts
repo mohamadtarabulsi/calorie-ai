@@ -197,7 +197,7 @@ function markdown(runs: Summary[], testDishes: number, trainMeans: Totals): stri
   for (const r of runs) {
     const errs = Object.entries(r.errors).map(([k, v]) => `${v} ${k}`).join(', ');
     if (errs || r.notFood) {
-      lines.push(`- ${r.model}: ${errs || 'no API errors'}${r.notFood ? `; ${r.notFood} photos judged "not food" and counted as 0 kcal` : ''}.`);
+      lines.push(`- ${r.model}: ${errs || 'no API errors'}${r.notFood ? `; ${r.notFood} photo${r.notFood === 1 ? '' : 's'} judged "not food" and counted as 0 kcal` : ''}.`);
     }
   }
   lines.push('');
