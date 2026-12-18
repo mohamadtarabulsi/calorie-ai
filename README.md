@@ -4,6 +4,8 @@ Take a photo of a meal, or describe it, and get calories, protein, carbs and fat
 
 How close the estimates are is measured, not assumed: the same code that serves the app runs on 507 weighed dishes from the Nutrition5k dataset. See [Accuracy](#accuracy).
 
+![Today, an estimate from a photo, its foods, history and dark mode](docs/screens.webp)
+
 ## What it does
 
 - **Photo or text in.** Take a photo, pick one from your library, or type "two eggs, toast with butter, black coffee". You can add what the photo can't show, such as "cooked in olive oil".

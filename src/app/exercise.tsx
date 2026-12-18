@@ -3,7 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { Button, Field, Line, Row, Screen, Section, T } from '@/components/ui';
+import { Button, Card, Field, Line, Row, Screen, Section, T } from '@/components/ui';
 import { dayKey } from '@/core/dates';
 import { ACTIVITIES, exerciseKcal } from '@/core/exercise';
 import { DEFAULT_PROFILE } from '@/core/targets';
@@ -51,18 +51,22 @@ export default function ExerciseScreen() {
       </T>
 
       <Section title="Activity">
-        {ACTIVITIES.map((a, i) => {
-          const on = a.id === activityId;
-          return (
-            <View key={a.id}>
-              {i > 0 ? <Line /> : null}
-              <Row onPress={() => setActivityId(a.id)} accessibilityLabel={a.name}>
-                <T style={{ flex: 1, fontWeight: on ? '600' : '400' }}>{a.name}</T>
-                {on ? <Ionicons name="checkmark" size={20} color={c.text} /> : null}
-              </Row>
-            </View>
-          );
-        })}
+        <Card style={{ paddingHorizontal: space.lg }}>
+          {ACTIVITIES.map((a, i) => {
+            const on = a.id === activityId;
+            return (
+              <View key={a.id}>
+                {i > 0 ? <Line /> : null}
+                <Row onPress={() => setActivityId(a.id)} accessibilityLabel={a.name}>
+                  <T v={on ? 'label' : 'body'} style={{ flex: 1, color: on ? c.primary : c.text }}>
+                    {a.name}
+                  </T>
+                  {on ? <Ionicons name="checkmark-circle" size={22} color={c.primary} /> : null}
+                </Row>
+              </View>
+            );
+          })}
+        </Card>
       </Section>
     </Screen>
   );

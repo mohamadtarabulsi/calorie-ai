@@ -5,7 +5,7 @@ import * as ImagePicker from 'expo-image-picker';
 /** Long edge sent to the model. Enough detail to tell foods apart, about 1,000 image tokens. */
 export const ANALYSIS_EDGE = 1024;
 /** Long edge of the thumbnail kept in the log. */
-export const THUMB_EDGE = 144;
+export const THUMB_EDGE = 240;
 
 export type PreparedPhoto = {
   /** For showing the photo on screen. */

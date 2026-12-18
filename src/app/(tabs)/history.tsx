@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Line, Row, Screen, Section, Segmented, T } from '@/components/ui';
+import { Bar, Card, Screen, Section, Segmented, T } from '@/components/ui';
 import { dayKey, dayLabel, lastDays, shortWeekday } from '@/core/dates';
 import { dailyKcalTarget } from '@/core/targets';
 import { kcal } from '@/lib/format';
@@ -33,66 +33,80 @@ export default function HistoryScreen() {
   const chartHeight = 140;
 
   return (
-    <Screen>
-      <T v="title" accessibilityRole="header" style={{ paddingVertical: space.lg }}>
+    <Screen bottomSpace={48}>
+      <T v="title" accessibilityRole="header" style={{ paddingTop: space.md, paddingBottom: space.lg }}>
         History
       </T>
       <Segmented options={RANGES} value={range} onChange={setRange} />
 
-      <View style={styles.stats}>
+      <Card style={styles.stats}>
         <Stat label="Average a day" value={logged.length ? kcal(avg((d) => d.food)) : '-'} />
-        <Stat label="Days within 10%" value={logged.length ? `${onTarget} of ${logged.length}` : '-'} />
+        <Stat label="Within 10% of goal" value={logged.length ? `${onTarget} of ${logged.length}` : '-'} />
         <Stat label="Protein a day" value={logged.length ? `${Math.round(avg((d) => d.protein))} g` : '-'} />
-      </View>
+      </Card>
 
-      <View
-        style={[styles.chart, { height: chartHeight }]}
-        accessibilityLabel={`Calories eaten for each of the last ${range} days, against a goal of ${kcal(goal)}`}>
-        <View style={[styles.goalLine, { bottom: (goal / peak) * chartHeight, borderColor: c.muted }]} />
-        {days.map((d) => (
-          <Pressable
-            key={d.date}
-            onPress={() => router.navigate({ pathname: '/', params: d.date === today ? {} : { date: d.date } })}
-            accessibilityRole="button"
-            accessibilityLabel={`${dayLabel(d.date, today)}: ${kcal(d.food)} calories`}
-            style={styles.barSlot}>
-            <View
-              style={{
-                height: Math.max(d.logged ? 2 : 0, (d.food / peak) * chartHeight),
-                backgroundColor: d.food > goal + d.burned ? c.over : c.primary,
-                borderRadius: 3,
-              }}
-            />
-          </Pressable>
-        ))}
-      </View>
-      {range === '7' ? (
-        <View style={styles.labels}>
+      <Card style={{ marginTop: 10, padding: space.lg }}>
+        <View
+          style={[styles.chart, { height: chartHeight }]}
+          accessibilityLabel={`Calories eaten for each of the last ${range} days, against a goal of ${kcal(goal)}`}>
+          <View style={[styles.goalLine, { bottom: (goal / peak) * chartHeight, borderColor: c.faint }]} />
           {days.map((d) => (
-            <T key={d.date} v="small" muted style={{ flex: 1, textAlign: 'center' }}>
-              {shortWeekday(d.date)}
-            </T>
+            <Pressable
+              key={d.date}
+              onPress={() => router.navigate({ pathname: '/', params: d.date === today ? {} : { date: d.date } })}
+              accessibilityRole="button"
+              accessibilityLabel={`${dayLabel(d.date, today)}: ${kcal(d.food)} calories`}
+              style={styles.barSlot}>
+              <View
+                style={{
+                  height: Math.max(d.logged ? 3 : 0, (d.food / peak) * chartHeight),
+                  backgroundColor: d.food > goal + d.burned ? c.over : c.primary,
+                  borderRadius: range === '7' ? 8 : 3,
+                }}
+              />
+            </Pressable>
           ))}
         </View>
-      ) : null}
-      <T v="small" muted style={{ marginTop: space.sm }}>
-        The dashed line is your goal of {kcal(goal)} calories.
-      </T>
+        {range === '7' ? (
+          <View style={styles.labels}>
+            {days.map((d) => (
+              <T key={d.date} v="small" style={{ flex: 1, textAlign: 'center', color: c.faint }}>
+                {shortWeekday(d.date)}
+              </T>
+            ))}
+          </View>
+        ) : null}
+        <T v="small" muted style={{ marginTop: space.md }}>
+          The dashed line is your goal of {kcal(goal)} calories. Red days went over.
+        </T>
+      </Card>
 
       <Section title="Days">
-        {logged.length === 0 ? <T muted>No meals logged in this range yet.</T> : null}
-        {[...logged].reverse().map((d, i) => (
-          <View key={d.date}>
-            {i > 0 ? <Line /> : null}
-            <Row onPress={() => router.navigate({ pathname: '/', params: d.date === today ? {} : { date: d.date } })}>
-              <T style={{ flex: 1 }}>{dayLabel(d.date, today)}</T>
-              <T muted style={{ fontVariant: ['tabular-nums'] }}>
-                {kcal(d.food)} eaten
-                {d.burned ? `, ${kcal(d.burned)} burned` : ''}
-              </T>
-            </Row>
-          </View>
-        ))}
+        {logged.length === 0 ? <T v="small" muted>No meals logged in this range yet.</T> : null}
+        <View style={{ gap: 8 }}>
+          {[...logged].reverse().map((d) => {
+            const allowance = goal + d.burned;
+            return (
+              <Pressable
+                key={d.date}
+                accessibilityRole="button"
+                onPress={() => router.navigate({ pathname: '/', params: d.date === today ? {} : { date: d.date } })}
+                style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
+                <Card style={styles.dayRow}>
+                  <View style={{ flex: 1, gap: 6 }}>
+                    <View style={styles.dayHead}>
+                      <T v="label">{dayLabel(d.date, today)}</T>
+                      <T v="small" muted>
+                        {kcal(d.food)} eaten{d.burned ? `, ${kcal(d.burned)} burned` : ''}
+                      </T>
+                    </View>
+                    <Bar value={d.food} max={allowance} height={7} />
+                  </View>
+                </Card>
+              </Pressable>
+            );
+          })}
+        </View>
       </Section>
     </Screen>
   );
@@ -101,7 +115,7 @@ export default function HistoryScreen() {
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <View style={{ flex: 1 }}>
-      <T v="heading" style={{ fontVariant: ['tabular-nums'] }}>
+      <T v="number" style={{ fontSize: 20 }}>
         {value}
       </T>
       <T v="small" muted>
@@ -112,9 +126,11 @@ function Stat({ label, value }: { label: string; value: string }) {
 }
 
 const styles = StyleSheet.create({
-  stats: { flexDirection: 'row', gap: space.md, marginTop: space.xl },
-  chart: { flexDirection: 'row', alignItems: 'flex-end', gap: 3, marginTop: space.xl },
+  stats: { flexDirection: 'row', gap: space.md, marginTop: space.lg, padding: space.lg },
+  chart: { flexDirection: 'row', alignItems: 'flex-end', gap: 4 },
   goalLine: { position: 'absolute', left: 0, right: 0, borderTopWidth: 1, borderStyle: 'dashed' },
   barSlot: { flex: 1, height: '100%', justifyContent: 'flex-end' },
-  labels: { flexDirection: 'row', gap: 3, marginTop: space.xs },
+  labels: { flexDirection: 'row', gap: 4, marginTop: space.xs },
+  dayRow: { paddingHorizontal: 14, paddingVertical: 12 },
+  dayHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
 });

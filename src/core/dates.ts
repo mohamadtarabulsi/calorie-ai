@@ -52,3 +52,22 @@ export function dayLabel(key: string, today: string = dayKey()): string {
 export function shortWeekday(key: string): string {
   return WEEKDAYS[parseDayKey(key).getDay()].slice(0, 1);
 }
+
+const LONG_WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+/** "Friday, Dec 18". */
+export function longDate(key: string): string {
+  const d = parseDayKey(key);
+  return `${LONG_WEEKDAYS[d.getDay()]}, ${MONTHS[d.getMonth()]} ${d.getDate()}`;
+}
+
+/** The seven days, Monday first, of the week that holds `key`. */
+export function weekOf(key: string): string[] {
+  const offset = (parseDayKey(key).getDay() + 6) % 7;
+  return Array.from({ length: 7 }, (_, i) => addDays(key, i - offset));
+}
+
+/** Day of the month, "18". */
+export function dayOfMonth(key: string): string {
+  return String(parseDayKey(key).getDate());
+}

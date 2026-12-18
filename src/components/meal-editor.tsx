@@ -1,17 +1,17 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useState } from 'react';
-import { Image, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { SLOT_LABELS } from '@/core/dates';
 import { itemNutrients, sumItems, totalGrams } from '@/core/nutrition';
-import type { FoodItem, MealSlot } from '@/core/types';
+import type { Confidence, FoodItem, MealSlot } from '@/core/types';
 import { analyze, ApiError } from '@/lib/api';
 import { grams, kcal } from '@/lib/format';
 import { MAX_TEXT } from '@/lib/limits';
 import type { Sample } from '@/lib/samples';
-import { space, type, useColors } from '@/lib/theme';
+import { font, space, type, useColors } from '@/lib/theme';
 
-import { Button, Field, Line, Section, Segmented, T } from './ui';
+import { Button, Dot, Field, Segmented, T } from './ui';
 
 export type Draft = {
   title: string;
@@ -23,46 +23,30 @@ export type Draft = {
 
 const SLOTS = (Object.keys(SLOT_LABELS) as MealSlot[]).map((value) => ({ value, label: SLOT_LABELS[value] }));
 
-export function MealEditor({
-  draft,
-  onChange,
-  photoUri,
-  sample,
-}: {
-  draft: Draft;
-  onChange: (d: Draft) => void;
-  photoUri?: string;
-  sample?: Sample;
-}) {
+/** The body of the estimate and meal screens: name, totals, macro split, foods with portions. */
+export function MealEditor({ draft, onChange, sample }: { draft: Draft; onChange: (d: Draft) => void; sample?: Sample }) {
   const c = useColors();
   const total = sumItems(draft.items);
   const setItems = (items: FoodItem[]) => onChange({ ...draft, items });
 
   return (
     <View>
-      {photoUri ? <Image source={{ uri: photoUri }} style={styles.photo} accessibilityIgnoresInvertColors /> : null}
-
       <TextInput
         value={draft.title}
         onChangeText={(title) => onChange({ ...draft, title })}
-        style={[type.title, styles.title, { color: c.text }]}
+        style={[styles.title, { color: c.text }]}
         accessibilityLabel="Meal name"
         maxLength={80}
       />
 
-      <View style={styles.totals}>
-        <View style={{ flex: 1.4 }}>
-          <T v="display" style={{ fontSize: 36 }}>
-            {kcal(total.kcal)}
-          </T>
-          <T v="small" muted>
-            calories
-          </T>
-        </View>
-        <Macro label="Protein" value={total.protein} />
-        <Macro label="Carbs" value={total.carbs} />
-        <Macro label="Fat" value={total.fat} />
+      <View style={styles.total} accessible accessibilityLabel={`${kcal(total.kcal)} calories`}>
+        <T v="display">{kcal(total.kcal)}</T>
+        <T v="label" muted>
+          kcal
+        </T>
       </View>
+
+      <MacroSplit protein={total.protein} carbs={total.carbs} fat={total.fat} />
 
       {sample ? <SampleTruth sample={sample} estimate={total.kcal} estimateGrams={totalGrams(draft.items)} /> : null}
 
@@ -70,20 +54,24 @@ export function MealEditor({
         <Segmented options={SLOTS} value={draft.slot} onChange={(slot) => onChange({ ...draft, slot })} />
       </View>
 
-      <Section title="What's on the plate">
-        {draft.items.length === 0 ? <T muted>No items. Add one below.</T> : null}
+      <View style={{ marginTop: space.md }}>
+        {draft.items.length === 0 ? (
+          <T muted style={{ paddingVertical: space.md }}>
+            No foods left. Add one below.
+          </T>
+        ) : null}
         {draft.items.map((item, i) => (
-          <View key={item.id}>
-            {i > 0 ? <Line /> : null}
-            <ItemRow
-              item={item}
-              onGrams={(g) => setItems(draft.items.map((x) => (x.id === item.id ? { ...x, grams: g } : x)))}
-              onRemove={() => setItems(draft.items.filter((x) => x.id !== item.id))}
-            />
-          </View>
+          <ItemRow
+            key={item.id}
+            item={item}
+            last={i === draft.items.length - 1}
+            onGrams={(g) => setItems(draft.items.map((x) => (x.id === item.id ? { ...x, grams: g } : x)))}
+            onRemove={() => setItems(draft.items.filter((x) => x.id !== item.id))}
+          />
         ))}
-        <AddMissing onAdd={(items) => setItems([...draft.items, ...items])} />
-      </Section>
+      </View>
+
+      <AddMissing onAdd={(items) => setItems([...draft.items, ...items])} />
 
       {draft.notes ? (
         <T v="small" muted style={{ marginTop: space.lg }}>
@@ -100,15 +88,34 @@ export function MealEditor({
   );
 }
 
-function Macro({ label, value }: { label: string; value: number }) {
+/** One bar split by where the calories come from, with grams underneath. */
+function MacroSplit({ protein, carbs, fat }: { protein: number; carbs: number; fat: number }) {
+  const c = useColors();
+  const parts = [
+    { key: 'protein', label: 'Protein', g: protein, kcal: protein * 4, color: c.protein },
+    { key: 'carbs', label: 'Carbs', g: carbs, kcal: carbs * 4, color: c.carbs },
+    { key: 'fat', label: 'Fat', g: fat, kcal: fat * 9, color: c.fat },
+  ];
+  const sum = parts.reduce((s, p) => s + p.kcal, 0);
   return (
-    <View style={{ flex: 1 }}>
-      <T v="heading" style={{ fontVariant: ['tabular-nums'] }}>
-        {grams(value)} g
-      </T>
-      <T v="small" muted>
-        {label}
-      </T>
+    <View>
+      <View style={[styles.split, sum === 0 && { backgroundColor: c.track }]}>
+        {sum > 0
+          ? parts
+              .filter((p) => p.kcal > 0)
+              .map((p) => <View key={p.key} style={{ flex: p.kcal / sum, backgroundColor: p.color, borderRadius: 3 }} />)
+          : null}
+      </View>
+      <View style={styles.legend}>
+        {parts.map((p) => (
+          <View key={p.key} style={styles.legendItem}>
+            <Dot color={p.color} />
+            <T v="small" style={{ color: c.muted }}>
+              {p.label} <T v="small">{grams(p.g)} g</T>
+            </T>
+          </View>
+        ))}
+      </View>
     </View>
   );
 }
@@ -118,22 +125,34 @@ function SampleTruth({ sample, estimate, estimateGrams }: { sample: Sample; esti
   const diff = estimate - sample.truth.kcal;
   const pct = Math.round((Math.abs(diff) / sample.truth.kcal) * 100);
   return (
-    <View style={[styles.truth, { backgroundColor: c.surface }]}>
-      <T v="small">
-        Weighed in the Nutrition5k study: {kcal(sample.truth.kcal)} calories in {kcal(sample.truth.grams)} g of food.
-      </T>
-      <T v="small" muted>
-        This estimate is {pct === 0 ? 'right on' : `${pct}% ${diff > 0 ? 'high' : 'low'}`}, with {kcal(estimateGrams)} g estimated.
+    <View style={[styles.truth, { backgroundColor: c.primarySoft }]}>
+      <T v="small" style={{ color: c.primaryText, fontSize: 14, lineHeight: 19 }}>
+        This dish was weighed in a lab for the Nutrition5k study: {kcal(sample.truth.kcal)} kcal in {kcal(sample.truth.grams)} g.
+        The estimate is {pct === 0 ? 'right on' : `${pct}% ${diff > 0 ? 'over' : 'under'}`}, with {kcal(estimateGrams)} g of food.
       </T>
     </View>
   );
 }
 
-function ItemRow({ item, onGrams, onRemove }: { item: FoodItem; onGrams: (g: number) => void; onRemove: () => void }) {
+const CONFIDENCE: Record<Confidence, string> = { high: 'Sure', medium: 'Fairly sure', low: 'Unsure, check the amount' };
+
+function ItemRow({
+  item,
+  last,
+  onGrams,
+  onRemove,
+}: {
+  item: FoodItem;
+  last: boolean;
+  onGrams: (g: number) => void;
+  onRemove: () => void;
+}) {
   const c = useColors();
   const [text, setText] = useState(String(item.grams));
+  useEffect(() => setText(String(item.grams)), [item.grams]);
   const n = itemNutrients(item);
-  const step = Math.max(5, Math.round(item.grams * 0.1 / 5) * 5);
+  const step = Math.max(5, Math.round((item.grams * 0.1) / 5) * 5);
+  const dot = item.confidence === 'high' ? c.primary : item.confidence === 'medium' ? c.carbs : c.faint;
 
   const commit = (value: number) => {
     const g = Math.max(1, Math.min(5000, Math.round(value)));
@@ -142,33 +161,46 @@ function ItemRow({ item, onGrams, onRemove }: { item: FoodItem; onGrams: (g: num
   };
 
   return (
-    <View style={styles.item}>
-      <View style={styles.itemHead}>
-        <View style={{ flex: 1 }}>
-          <T>{item.name}</T>
-          <T v="small" muted>
-            {kcal(n.kcal)} cal, {grams(n.protein)} g protein{item.confidence === 'low' ? ', unsure, check the amount' : ''}
-          </T>
-        </View>
-        <Pressable accessibilityRole="button" accessibilityLabel={`Remove ${item.name}`} onPress={onRemove} hitSlop={10}>
-          <Ionicons name="close" size={20} color={c.muted} />
-        </Pressable>
-      </View>
-      <View style={styles.stepper}>
-        <StepButton icon="remove" label={`Less ${item.name}`} onPress={() => commit(item.grams - step)} />
-        <TextInput
-          value={text}
-          onChangeText={(t) => setText(t.replace(/[^0-9]/g, ''))}
-          onEndEditing={() => commit(Number(text) || item.grams)}
-          onBlur={() => commit(Number(text) || item.grams)}
-          keyboardType="number-pad"
-          accessibilityLabel={`${item.name} grams`}
-          style={[type.body, styles.gramsInput, { color: c.text, borderColor: c.line }]}
-        />
-        <T v="small" muted>
-          g
+    <View style={[styles.item, !last && { borderBottomColor: c.line, borderBottomWidth: StyleSheet.hairlineWidth }]}>
+      <View style={styles.itemTop}>
+        <T v="label" style={{ flex: 1 }}>
+          {item.name}
         </T>
-        <StepButton icon="add" label={`More ${item.name}`} onPress={() => commit(item.grams + step)} />
+        <T v="number" style={styles.itemKcal}>
+          {kcal(n.kcal)}
+          <T v="small" muted>
+            {' kcal'}
+          </T>
+        </T>
+      </View>
+      <View style={styles.itemBottom}>
+        <View style={styles.meta}>
+          <Dot color={dot} size={7} />
+          <T v="small" muted numberOfLines={1}>
+            {CONFIDENCE[item.confidence]}
+          </T>
+          <Pressable accessibilityRole="button" accessibilityLabel={`Remove ${item.name}`} onPress={onRemove} hitSlop={8}>
+            <T v="small" style={{ color: c.faint, marginLeft: space.sm }}>
+              Remove
+            </T>
+          </Pressable>
+        </View>
+        <View style={[styles.stepper, { backgroundColor: c.surface }]}>
+          <StepButton icon="remove" label={`Less ${item.name}`} onPress={() => commit(item.grams - step)} />
+          <TextInput
+            value={text}
+            onChangeText={(t) => setText(t.replace(/[^0-9]/g, ''))}
+            onEndEditing={() => commit(Number(text) || item.grams)}
+            onBlur={() => commit(Number(text) || item.grams)}
+            keyboardType="number-pad"
+            accessibilityLabel={`${item.name} grams`}
+            style={[styles.gramsInput, { color: c.text }]}
+          />
+          <T v="small" style={{ fontFamily: font.extra, marginRight: 2 }}>
+            g
+          </T>
+          <StepButton icon="add" label={`More ${item.name}`} onPress={() => commit(item.grams + step)} />
+        </View>
       </View>
     </View>
   );
@@ -181,8 +213,9 @@ function StepButton({ icon, label, onPress }: { icon: 'add' | 'remove'; label: s
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
-      style={({ pressed }) => [styles.step, { backgroundColor: c.surface, opacity: pressed ? 0.6 : 1 }]}>
-      <Ionicons name={icon} size={18} color={c.text} />
+      hitSlop={4}
+      style={({ pressed }) => [styles.step, { opacity: pressed ? 0.5 : 1 }]}>
+      <Ionicons name={icon} size={17} color={c.text} />
     </Pressable>
   );
 }
@@ -214,29 +247,40 @@ function AddMissing({ onAdd }: { onAdd: (items: FoodItem[]) => void }) {
 
   return (
     <View style={{ marginTop: space.lg, gap: space.sm }}>
-      <Field
-        label="Missed something?"
-        placeholder="A can of Coke, a tablespoon of ranch..."
-        value={text}
-        onChangeText={setText}
-        maxLength={MAX_TEXT}
-        onSubmitEditing={submit}
-        returnKeyType="done"
-      />
-      <Button title="Add it" kind="secondary" onPress={submit} loading={busy} disabled={text.trim().length < 2} />
-      {error ? <T style={{ color: c.over }}>{error}</T> : null}
+      <View style={styles.addRow}>
+        <View style={{ flex: 1 }}>
+          <Field
+            label="Missed something?"
+            placeholder="A can of Coke, a spoon of ranch..."
+            value={text}
+            onChangeText={setText}
+            maxLength={MAX_TEXT}
+            onSubmitEditing={submit}
+            returnKeyType="done"
+          />
+        </View>
+        <Button title="Add" kind="secondary" onPress={submit} loading={busy} disabled={text.trim().length < 2} style={styles.addButton} />
+      </View>
+      {error ? <T v="small" style={{ color: c.over }}>{error}</T> : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  photo: { width: '100%', aspectRatio: 4 / 3, borderRadius: 14, marginTop: space.md },
-  title: { marginTop: space.lg, paddingVertical: 4 },
-  totals: { flexDirection: 'row', alignItems: 'flex-end', gap: space.md, marginTop: space.md },
-  truth: { marginTop: space.lg, padding: space.md, borderRadius: 10, gap: 2 },
-  item: { paddingVertical: space.md, gap: space.sm },
-  itemHead: { flexDirection: 'row', gap: space.md, alignItems: 'flex-start' },
-  stepper: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  step: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-  gramsInput: { width: 72, textAlign: 'center', borderWidth: 1, borderRadius: 8, paddingVertical: 6 },
+  title: { ...type.title, fontSize: 24, lineHeight: 30, letterSpacing: -0.3, paddingVertical: 2 },
+  total: { flexDirection: 'row', alignItems: 'baseline', gap: 6, marginTop: space.sm },
+  split: { flexDirection: 'row', height: 10, borderRadius: 5, overflow: 'hidden', gap: 3, marginTop: space.md },
+  legend: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, marginTop: space.sm },
+  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  truth: { marginTop: space.lg, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 14 },
+  item: { paddingVertical: 12, gap: 8 },
+  itemTop: { flexDirection: 'row', alignItems: 'baseline', gap: 10 },
+  itemBottom: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  meta: { flexDirection: 'row', alignItems: 'center', gap: 5, flexShrink: 1 },
+  stepper: { flexDirection: 'row', alignItems: 'center', borderRadius: 12, height: 36 },
+  step: { width: 30, height: 36, alignItems: 'center', justifyContent: 'center' },
+  gramsInput: { ...type.label, width: 40, textAlign: 'right', paddingVertical: 0, paddingRight: 2 },
+  itemKcal: { textAlign: 'right', fontSize: 16 },
+  addRow: { flexDirection: 'row', alignItems: 'flex-end', gap: space.sm },
+  addButton: { minHeight: 48, borderRadius: 14, paddingHorizontal: 18 },
 });

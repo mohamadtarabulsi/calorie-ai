@@ -4,7 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Image, Platform, Pressable, StyleSheet, View } from 'react-native';
 
-import { Button, Field, Line, Row, Screen, Section, T } from '@/components/ui';
+import { Button, Card, Field, Screen, Section, T } from '@/components/ui';
 import { MAX_TEXT } from '@/lib/limits';
 import { pickPhoto, prepareAsset, preparePhoto } from '@/lib/image';
 import { putPending, type PendingInput } from '@/lib/pending';
@@ -55,37 +55,37 @@ export default function AddScreen() {
 
   return (
     <Screen edges={['left', 'right', 'bottom']}>
-      <View style={{ gap: space.sm, marginTop: space.lg }}>
-        <Option
-          icon="camera-outline"
+      <View style={styles.tiles}>
+        <Tile
+          icon="camera"
           title="Take a photo"
-          detail={Platform.OS === 'web' ? 'Opens the camera on phones' : 'Best from above, with the whole plate in view'}
+          detail={Platform.OS === 'web' ? 'Opens the camera on phones' : 'From above, whole plate in view'}
+          primary
           loading={busy === 'camera'}
           onPress={() => choose('camera')}
         />
-        <Line />
-        <Option icon="images-outline" title="Choose a photo" loading={busy === 'library'} onPress={() => choose('library')} />
+        <Tile icon="images" title="Choose a photo" detail="From your library" loading={busy === 'library'} onPress={() => choose('library')} />
       </View>
 
       <Section title="Or describe it">
-        <View style={{ gap: space.md }}>
+        <Card style={{ padding: space.md, gap: space.md }}>
           <Field
             placeholder="2 scrambled eggs, a slice of sourdough with butter, black coffee"
             value={text}
             onChangeText={setText}
             multiline
             maxLength={MAX_TEXT}
-            style={{ minHeight: 88, textAlignVertical: 'top' }}
+            style={{ minHeight: 88, textAlignVertical: 'top', backgroundColor: c.surface, borderColor: c.surface }}
             accessibilityLabel="Describe the meal"
             onSubmitEditing={describe}
           />
           <Button title="Estimate" onPress={describe} disabled={text.trim().length < 2} />
-        </View>
+        </Card>
       </Section>
 
       <Section title="Try a sample meal">
         <T v="small" muted style={{ marginBottom: space.md }}>
-          These dishes were weighed for the Nutrition5k study, so you can see the estimate next to the measured answer.
+          These dishes were weighed in a lab for the Nutrition5k study, so you can see the estimate next to the real answer.
         </T>
         <View style={styles.samples}>
           {SAMPLES.map((s) => (
@@ -108,7 +108,7 @@ export default function AddScreen() {
       </Section>
 
       {error ? (
-        <T style={{ color: c.over, marginTop: space.lg }} accessibilityRole="text">
+        <T v="small" style={{ color: c.over, marginTop: space.lg }} accessibilityRole="text">
           {error}
         </T>
       ) : null}
@@ -116,41 +116,50 @@ export default function AddScreen() {
   );
 }
 
-function Option({
+function Tile({
   icon,
   title,
   detail,
   onPress,
   loading,
+  primary,
 }: {
   icon: keyof typeof Ionicons.glyphMap;
   title: string;
-  detail?: string;
+  detail: string;
   onPress: () => void;
   loading?: boolean;
+  primary?: boolean;
 }) {
   const c = useColors();
   return (
-    <Row onPress={onPress} accessibilityLabel={title} style={{ opacity: loading ? 0.5 : 1 }}>
-      <View style={[styles.icon, { backgroundColor: c.surface }]}>
-        <Ionicons name={icon} size={22} color={c.text} />
-      </View>
-      <View style={{ flex: 1 }}>
-        <T v="label">{title}</T>
-        {detail ? (
-          <T v="small" muted>
-            {detail}
-          </T>
-        ) : null}
-      </View>
-      <Ionicons name="chevron-forward" size={18} color={c.muted} />
-    </Row>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      onPress={onPress}
+      disabled={loading}
+      style={({ pressed }) => [styles.tile, { flex: 1, opacity: pressed || loading ? 0.6 : 1 }]}>
+      <Card style={[styles.tileCard, primary && { backgroundColor: c.primary, borderColor: c.primary }]}>
+        <View style={[styles.tileIcon, { backgroundColor: primary ? 'rgba(255,255,255,0.2)' : c.primarySoft }]}>
+          <Ionicons name={icon} size={24} color={primary ? c.onPrimary : c.primary} />
+        </View>
+        <T v="label" style={{ marginTop: space.md, color: primary ? c.onPrimary : c.text }}>
+          {title}
+        </T>
+        <T v="small" style={{ color: primary ? 'rgba(255,255,255,0.85)' : c.muted }}>
+          {detail}
+        </T>
+      </Card>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  icon: { width: 44, height: 44, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  samples: { flexDirection: 'row', gap: space.md },
-  sample: { flex: 1, gap: space.xs },
-  sampleImage: { width: '100%', aspectRatio: 4 / 3, borderRadius: 10, overflow: 'hidden' },
+  tiles: { flexDirection: 'row', gap: 10, marginTop: space.lg },
+  tile: {},
+  tileCard: { padding: space.lg, minHeight: 150 },
+  tileIcon: { width: 46, height: 46, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  samples: { flexDirection: 'row', gap: 10 },
+  sample: { flex: 1, gap: 6 },
+  sampleImage: { width: '100%', aspectRatio: 1, borderRadius: 16, overflow: 'hidden' },
 });

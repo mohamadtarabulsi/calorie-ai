@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Linking, View } from 'react-native';
 
 import { ProfileForm } from '@/components/profile-form';
-import { Button, Field, Screen, Section, T } from '@/components/ui';
+import { Button, Card, Chip, Field, Screen, Section, T } from '@/components/ui';
 import { dailyKcalTarget, macroTargets, maintenanceKcal } from '@/core/targets';
 import { kcal } from '@/lib/format';
 import { useStore } from '@/lib/store';
@@ -21,16 +21,26 @@ export default function ProfileScreen() {
   const target = macroTargets(profile);
 
   return (
-    <Screen>
-      <T v="title" accessibilityRole="header" style={{ paddingVertical: space.lg }}>
+    <Screen bottomSpace={48}>
+      <T v="title" accessibilityRole="header" style={{ paddingTop: space.md, paddingBottom: space.lg }}>
         Profile
       </T>
 
-      <View style={{ gap: space.xs }}>
-        <T v="display">{kcal(dailyKcalTarget(profile))}</T>
-        <T muted>
-          calories a day{profile.kcalOverride ? ', set by you' : ''}. Protein {target.protein} g, carbs {target.carbs} g, fat {target.fat} g.
+      <Card style={{ padding: 18, gap: space.xs }}>
+        <T v="small" muted>
+          Daily goal{profile.kcalOverride ? ', set by you' : ''}
         </T>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
+          <T v="display">{kcal(dailyKcalTarget(profile))}</T>
+          <T v="label" muted>
+            kcal
+          </T>
+        </View>
+        <View style={{ flexDirection: 'row', gap: 6, marginTop: 2 }}>
+          <Chip label={`Protein ${target.protein} g`} color={c.proteinText} background={c.proteinSoft} />
+          <Chip label={`Carbs ${target.carbs} g`} color={c.carbsText} background={c.carbsSoft} />
+          <Chip label={`Fat ${target.fat} g`} color={c.fatText} background={c.fatSoft} />
+        </View>
         {!profile.kcalOverride ? (
           <T v="small" muted style={{ marginTop: space.sm }}>
             You burn about {kcal(maintenanceKcal(profile))} a day (Mifflin-St Jeor resting rate times your activity).
@@ -38,10 +48,12 @@ export default function ProfileScreen() {
             {profile.goal === 'gain' ? ' Eating 300 more is a slow, mostly lean gain.' : ''}
           </T>
         ) : null}
-      </View>
+      </Card>
 
       <Section title="About you">
-        <ProfileForm value={profile} onChange={(p) => dispatch({ type: 'setProfile', profile: p })} />
+        <Card style={{ padding: space.lg }}>
+          <ProfileForm value={profile} onChange={(p) => dispatch({ type: 'setProfile', profile: p })} />
+        </Card>
       </Section>
 
       <Section title="Your own target">

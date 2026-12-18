@@ -130,7 +130,7 @@ export function ProfileForm({ value, onChange }: { value: Profile; onChange: (p:
                   height: 18,
                   borderRadius: 9,
                   borderWidth: value.activity === a ? 6 : 1.5,
-                  borderColor: value.activity === a ? c.text : c.muted,
+                  borderColor: value.activity === a ? c.primary : c.faint,
                 }}
               />
               <T style={{ flex: 1 }}>{ACTIVITY_LABELS[a]}</T>

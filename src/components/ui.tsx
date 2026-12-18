@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ReactNode } from 'react';
 import {
   ActivityIndicator,
@@ -14,7 +15,7 @@ import {
 } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
-import { MAX_WIDTH, space, type, useColors } from '@/lib/theme';
+import { font, MAX_WIDTH, radius, space, type, useColors } from '@/lib/theme';
 
 type Variant = keyof typeof type;
 
@@ -47,30 +48,42 @@ export function Screen({
   scroll = true,
   edges = ['top', 'left', 'right'],
   footer,
+  padded = true,
+  bottomSpace = space.xxl,
 }: {
   children: ReactNode;
   scroll?: boolean;
   edges?: Edge[];
   footer?: ReactNode;
+  /** False for screens that draw edge to edge, such as a photo at the top. */
+  padded?: boolean;
+  /** Room under the content, for example for a floating button. */
+  bottomSpace?: number;
 }) {
   const c = useColors();
   const body = <View style={styles.column}>{children}</View>;
+  const pad = { paddingHorizontal: padded ? space.lg : 0, paddingBottom: bottomSpace };
   return (
     <SafeAreaView edges={edges} style={{ flex: 1, backgroundColor: c.bg }}>
       {scroll ? (
-        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={[styles.scroll, pad]} keyboardShouldPersistTaps="handled">
           {body}
         </ScrollView>
       ) : (
-        <View style={[styles.scroll, { flex: 1 }]}>{body}</View>
+        <View style={[styles.scroll, pad, { flex: 1 }]}>{body}</View>
       )}
       {footer ? (
-        <View style={[styles.footer, { borderTopColor: c.line, backgroundColor: c.bg }]}>
+        <View style={[styles.footer, { backgroundColor: c.bg }]}>
           <View style={styles.column}>{footer}</View>
         </View>
       ) : null}
     </SafeAreaView>
   );
+}
+
+export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  const c = useColors();
+  return <View style={[styles.card, { backgroundColor: c.card, borderColor: c.line }, style]}>{children}</View>;
 }
 
 export function Button({
@@ -80,6 +93,7 @@ export function Button({
   disabled,
   loading,
   style,
+  icon,
   accessibilityLabel,
 }: {
   title: string;
@@ -88,11 +102,12 @@ export function Button({
   disabled?: boolean;
   loading?: boolean;
   style?: StyleProp<ViewStyle>;
+  icon?: keyof typeof Ionicons.glyphMap;
   accessibilityLabel?: string;
 }) {
   const c = useColors();
   const filled = kind === 'primary';
-  const color = filled ? c.onPrimary : kind === 'danger' ? c.over : c.text;
+  const color = filled ? c.onPrimary : kind === 'danger' ? c.over : kind === 'plain' ? c.primary : c.text;
   return (
     <Pressable
       accessibilityRole="button"
@@ -104,16 +119,49 @@ export function Button({
         styles.button,
         kind === 'plain' && styles.plainButton,
         filled && { backgroundColor: c.primary },
-        (kind === 'secondary' || kind === 'danger') && { borderWidth: 1, borderColor: kind === 'danger' ? c.over : c.line },
-        (pressed || disabled) && { opacity: 0.55 },
+        kind === 'secondary' && { backgroundColor: c.card, borderWidth: 1, borderColor: c.line },
+        kind === 'danger' && { backgroundColor: c.overSoft },
+        (pressed || disabled) && { opacity: 0.5 },
         style,
       ]}>
-      {loading ? <ActivityIndicator color={color} /> : <Text style={[type.label, { color }]}>{title}</Text>}
+      {loading ? (
+        <ActivityIndicator color={color} />
+      ) : (
+        <View style={styles.buttonInner}>
+          {icon ? <Ionicons name={icon} size={20} color={color} /> : null}
+          <Text style={[styles.buttonText, { color }, kind === 'plain' && { fontSize: 15 }]}>{title}</Text>
+        </View>
+      )}
     </Pressable>
   );
 }
 
-export function Bar({ value, max, height = 8 }: { value: number; max: number; height?: number }) {
+/** A small round button with an icon, used over photos and in headers. */
+export function IconButton({
+  icon,
+  label,
+  onPress,
+  style,
+}: {
+  icon: keyof typeof Ionicons.glyphMap;
+  label: string;
+  onPress: () => void;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const c = useColors();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      hitSlop={8}
+      style={({ pressed }) => [styles.iconButton, { backgroundColor: c.card, opacity: pressed ? 0.7 : 1 }, style]}>
+      <Ionicons name={icon} size={20} color={c.text} />
+    </Pressable>
+  );
+}
+
+export function Bar({ value, max, height = 8, color }: { value: number; max: number; height?: number; color?: string }) {
   const c = useColors();
   const share = max > 0 ? value / max : 0;
   const over = share > 1;
@@ -124,7 +172,7 @@ export function Bar({ value, max, height = 8 }: { value: number; max: number; he
           width: `${Math.min(1, Math.max(0, share)) * 100}%`,
           height: '100%',
           borderRadius: height / 2,
-          backgroundColor: over ? c.over : c.primary,
+          backgroundColor: over ? c.over : (color ?? c.primary),
         }}
       />
     </View>
@@ -153,13 +201,13 @@ export function Section({ title, children, right }: { title: string; children: R
 export function Field({ label, style, ...props }: TextInputProps & { label?: string }) {
   const c = useColors();
   return (
-    <View style={{ gap: space.xs }}>
+    <View style={{ gap: 6 }}>
       {label ? <T v="small" muted>{label}</T> : null}
       <TextInput
-        placeholderTextColor={c.muted}
+        placeholderTextColor={c.faint}
         accessibilityLabel={label}
         {...props}
-        style={[styles.input, { borderColor: c.line, color: c.text, backgroundColor: c.bg }, style]}
+        style={[styles.input, { borderColor: c.line, color: c.text, backgroundColor: c.card }, style]}
       />
     </View>
   );
@@ -178,7 +226,7 @@ export function Segmented<V extends string>({
 }) {
   const c = useColors();
   return (
-    <View style={{ gap: space.xs }}>
+    <View style={{ gap: 6 }}>
       {label ? <T v="small" muted>{label}</T> : null}
       <View accessibilityRole="radiogroup" style={[styles.segmented, { backgroundColor: c.surface }]}>
         {options.map((o) => {
@@ -189,8 +237,8 @@ export function Segmented<V extends string>({
               accessibilityRole="radio"
               accessibilityState={{ selected: on }}
               onPress={() => onChange(o.value)}
-              style={[styles.segment, on && { backgroundColor: c.bg, borderColor: c.line, borderWidth: 1 }]}>
-              <Text style={[type.small, { color: on ? c.text : c.muted, fontWeight: on ? '600' : '400' }]}>{o.label}</Text>
+              style={[styles.segment, on && { backgroundColor: c.card, borderColor: c.line }]}>
+              <Text style={[type.small, { color: on ? c.text : c.muted, fontFamily: on ? font.extra : font.bold }]}>{o.label}</Text>
             </Pressable>
           );
         })}
@@ -222,15 +270,34 @@ export function Row({
   );
 }
 
+/** A colored pill such as "P 28". */
+export function Chip({ label, color, background }: { label: string; color: string; background: string }) {
+  return (
+    <View style={[styles.chip, { backgroundColor: background }]}>
+      <Text style={[styles.chipText, { color }]}>{label}</Text>
+    </View>
+  );
+}
+
+export function Dot({ color, size = 8 }: { color: string; size?: number }) {
+  return <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color }} />;
+}
+
 export const styles = StyleSheet.create({
-  scroll: { paddingHorizontal: space.lg, paddingBottom: space.xxl, alignItems: 'center' },
+  scroll: { alignItems: 'center' },
   column: { width: '100%', maxWidth: MAX_WIDTH },
-  footer: { paddingHorizontal: space.lg, paddingVertical: space.md, borderTopWidth: StyleSheet.hairlineWidth, alignItems: 'center' },
-  button: { minHeight: 48, borderRadius: 12, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.lg },
+  footer: { paddingHorizontal: space.lg, paddingTop: space.sm, paddingBottom: space.md, alignItems: 'center' },
+  card: { borderRadius: radius.card, borderWidth: 1 },
+  button: { minHeight: 54, borderRadius: 18, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.lg },
+  buttonInner: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  buttonText: { fontFamily: font.black, fontSize: 17 },
   plainButton: { minHeight: 40, paddingHorizontal: space.sm },
+  iconButton: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   sectionHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: space.sm },
-  input: { borderWidth: 1, borderRadius: 10, paddingHorizontal: space.md, paddingVertical: 10, fontSize: 16 },
-  segmented: { flexDirection: 'row', borderRadius: 10, padding: 3 },
-  segment: { flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: 8, borderWidth: 1, borderColor: 'transparent' },
+  input: { borderWidth: 1, borderRadius: radius.control, paddingHorizontal: 14, paddingVertical: 12, fontSize: 16, fontFamily: font.semibold },
+  segmented: { flexDirection: 'row', borderRadius: radius.control, padding: 3 },
+  segment: { flex: 1, alignItems: 'center', paddingVertical: 9, borderRadius: 11, borderWidth: 1, borderColor: 'transparent' },
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: space.md, gap: space.md },
+  chip: { paddingHorizontal: 7, paddingVertical: 1, borderRadius: radius.chip },
+  chipText: { fontFamily: font.extra, fontSize: 11.5, lineHeight: 17 },
 });

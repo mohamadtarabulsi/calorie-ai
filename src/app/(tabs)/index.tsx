@@ -3,15 +3,15 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 
 import { DaySummary } from '@/components/day-summary';
-import { Button, Line, Row, Screen, Section, T } from '@/components/ui';
-import { addDays, dayKey, dayLabel, SLOT_LABELS } from '@/core/dates';
+import { Card, Chip, Screen, Section, T } from '@/components/ui';
+import { dayKey, dayLabel, dayOfMonth, longDate, shortWeekday, SLOT_LABELS, weekOf } from '@/core/dates';
 import { findActivity } from '@/core/exercise';
 import { sumItems } from '@/core/nutrition';
 import { macroTargets } from '@/core/targets';
-import type { Meal } from '@/core/types';
-import { kcal, plural } from '@/lib/format';
+import type { Exercise, Meal } from '@/core/types';
+import { grams, kcal, plural, timeLabel } from '@/lib/format';
 import { dayTotals, useStore } from '@/lib/store';
-import { space, useColors } from '@/lib/theme';
+import { font, space, useColors } from '@/lib/theme';
 
 export default function TodayScreen() {
   const { state } = useStore();
@@ -24,100 +24,179 @@ export default function TodayScreen() {
 
   const target = macroTargets(state.profile);
   const { eaten, burned, meals, exercises } = dayTotals(state, date);
+  const loggedDays = new Set(state.meals.map((m) => m.date));
   const go = (d: string) => router.setParams({ date: d === today ? undefined : d });
 
   return (
-    <Screen>
+    <Screen bottomSpace={48}>
       <View style={styles.header}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Previous day" onPress={() => go(addDays(date, -1))} hitSlop={12}>
-          <Ionicons name="chevron-back" size={22} color={c.text} />
-        </Pressable>
         <T v="title" accessibilityRole="header">
-          {dayLabel(date, today)}
+          {date === today ? 'Today' : dayLabel(date, today)}
         </T>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Next day"
-          disabled={date >= today}
-          onPress={() => go(addDays(date, 1))}
-          hitSlop={12}
-          style={{ opacity: date >= today ? 0.25 : 1 }}>
-          <Ionicons name="chevron-forward" size={22} color={c.text} />
-        </Pressable>
+        <T v="small" muted style={{ fontSize: 15, marginBottom: 6 }}>
+          {longDate(date)}
+        </T>
+      </View>
+
+      <View style={styles.week} accessibilityRole="tablist">
+        {weekOf(date).map((d) => {
+          const selected = d === date;
+          const future = d > today;
+          const logged = loggedDays.has(d);
+          return (
+            <Pressable
+              key={d}
+              accessibilityRole="tab"
+              accessibilityState={{ selected, disabled: future }}
+              accessibilityLabel={`${dayLabel(d, today)}${logged ? ', meals logged' : ''}`}
+              disabled={future}
+              onPress={() => go(d)}
+              style={styles.day}>
+              <T v="small" style={{ color: c.faint, fontSize: 12 }}>
+                {shortWeekday(d)}
+              </T>
+              <View
+                style={[
+                  styles.dayCircle,
+                  { backgroundColor: c.card, borderColor: c.line },
+                  logged && { borderColor: c.primary },
+                  selected && { backgroundColor: c.ink, borderColor: c.ink },
+                ]}>
+                <T
+                  v="small"
+                  style={{ fontFamily: font.extra, fontSize: 14, color: selected ? c.onInk : future ? c.faint : c.text }}>
+                  {dayOfMonth(d)}
+                </T>
+              </View>
+            </Pressable>
+          );
+        })}
       </View>
 
       <DaySummary eaten={eaten} burned={burned} target={target} />
 
-      <View style={styles.actions}>
-        <Button title="Add a meal" onPress={() => router.push({ pathname: '/add', params: { date } })} style={{ flex: 1 }} />
-        <Button
-          title="Add exercise"
-          kind="secondary"
-          onPress={() => router.push({ pathname: '/exercise', params: { date } })}
-          style={{ flex: 1 }}
-        />
-      </View>
-
-      <Section title="Meals">
+      <Section title="Meals" right={meals.length ? <T v="small" muted>{plural(meals.length, 'logged', 'logged')}</T> : null}>
         {meals.length === 0 ? (
-          <T muted>Nothing logged{date === today ? ' yet today' : ''}. Take a photo of your next meal, or describe it.</T>
+          <View style={[styles.empty, { borderColor: c.line }]}>
+            <T v="label">Nothing logged{date === today ? ' yet today' : ''}</T>
+            <T v="small" muted style={{ marginTop: 2 }}>
+              Tap the green button to photograph or describe a meal.
+            </T>
+          </View>
         ) : (
-          meals.map((m, i) => (
-            <View key={m.id}>
-              {i > 0 ? <Line /> : null}
-              <MealRow meal={m} />
-            </View>
-          ))
+          <View style={{ gap: 8 }}>
+            {meals.map((m) => (
+              <MealCard key={m.id} meal={m} />
+            ))}
+          </View>
         )}
       </Section>
 
-      {exercises.length > 0 ? (
-        <Section title="Exercise">
-          {exercises.map((e, i) => (
-            <View key={e.id}>
-              {i > 0 ? <Line /> : null}
-              <Row>
-                <View style={{ flex: 1 }}>
-                  <T>{findActivity(e.activityId)?.name ?? 'Exercise'}</T>
-                  <T v="small" muted>
-                    {plural(e.minutes, 'minute')}
-                  </T>
-                </View>
-                <T style={{ fontVariant: ['tabular-nums'] }}>{kcal(e.kcal)}</T>
-              </Row>
-            </View>
-          ))}
-        </Section>
-      ) : null}
+      <Section
+        title="Exercise"
+        right={
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Add exercise"
+            hitSlop={10}
+            onPress={() => router.push({ pathname: '/exercise', params: { date } })}
+            style={styles.addLink}>
+            <Ionicons name="add" size={18} color={c.primary} />
+            <T v="small" style={{ color: c.primary, fontFamily: font.extra }}>
+              Add
+            </T>
+          </Pressable>
+        }>
+        {exercises.length === 0 ? (
+          <T v="small" muted>
+            Logged exercise raises the day's allowance.
+          </T>
+        ) : (
+          <View style={{ gap: 8 }}>
+            {exercises.map((e) => (
+              <ExerciseCard key={e.id} exercise={e} />
+            ))}
+          </View>
+        )}
+      </Section>
     </Screen>
   );
 }
 
-function MealRow({ meal }: { meal: Meal }) {
+function MealCard({ meal }: { meal: Meal }) {
   const c = useColors();
   const total = sumItems(meal.items);
   return (
-    <Row onPress={() => router.push(`/meal/${meal.id}`)} accessibilityLabel={`${meal.title}, ${kcal(total.kcal)} calories`}>
-      {meal.thumbnail ? (
-        <Image source={{ uri: meal.thumbnail }} style={styles.thumb} accessibilityIgnoresInvertColors />
-      ) : (
-        <View style={[styles.thumb, { backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center' }]}>
-          <Ionicons name="restaurant-outline" size={18} color={c.muted} />
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${meal.title}, ${SLOT_LABELS[meal.slot]}, ${kcal(total.kcal)} calories`}
+      onPress={() => router.push(`/meal/${meal.id}`)}
+      style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
+      <Card style={styles.meal}>
+        {meal.thumbnail ? (
+          <Image source={{ uri: meal.thumbnail }} style={styles.thumb} accessibilityIgnoresInvertColors />
+        ) : (
+          <View style={[styles.thumb, { backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center' }]}>
+            <Ionicons name="restaurant-outline" size={22} color={c.muted} />
+          </View>
+        )}
+        <View style={{ flex: 1 }}>
+          <T v="label" numberOfLines={1}>
+            {meal.title}
+          </T>
+          <T v="small" muted style={{ marginTop: 1 }}>
+            {SLOT_LABELS[meal.slot]}, {timeLabel(meal.loggedAt)}
+          </T>
+          <View style={styles.chips}>
+            <Chip label={`P ${grams(total.protein)}`} color={c.proteinText} background={c.proteinSoft} />
+            <Chip label={`C ${grams(total.carbs)}`} color={c.carbsText} background={c.carbsSoft} />
+            <Chip label={`F ${grams(total.fat)}`} color={c.fatText} background={c.fatSoft} />
+          </View>
         </View>
-      )}
+        <View style={{ alignItems: 'flex-end' }}>
+          <T v="number" style={{ fontSize: 17 }}>
+            {kcal(total.kcal)}
+          </T>
+          <T v="small" style={{ color: c.faint, fontSize: 12 }}>
+            kcal
+          </T>
+        </View>
+      </Card>
+    </Pressable>
+  );
+}
+
+function ExerciseCard({ exercise }: { exercise: Exercise }) {
+  const c = useColors();
+  return (
+    <Card style={styles.meal}>
+      <View style={[styles.exerciseIcon, { backgroundColor: c.primarySoft }]}>
+        <Ionicons name="flame-outline" size={22} color={c.primary} />
+      </View>
       <View style={{ flex: 1 }}>
-        <T numberOfLines={1}>{meal.title}</T>
+        <T v="label" numberOfLines={1}>
+          {findActivity(exercise.activityId)?.name ?? 'Exercise'}
+        </T>
         <T v="small" muted>
-          {SLOT_LABELS[meal.slot]}, {plural(meal.items.length, 'item')}
+          {plural(exercise.minutes, 'minute')}
         </T>
       </View>
-      <T style={{ fontVariant: ['tabular-nums'] }}>{kcal(total.kcal)}</T>
-    </Row>
+      <T v="number" style={{ fontSize: 17, color: c.primary }}>
+        +{kcal(exercise.kcal)}
+      </T>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: space.lg },
-  actions: { flexDirection: 'row', gap: space.md, marginTop: space.xl },
-  thumb: { width: 48, height: 48, borderRadius: 8 },
+  header: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', paddingTop: space.md },
+  week: { flexDirection: 'row', justifyContent: 'space-between', paddingTop: 14, paddingBottom: 14 },
+  day: { width: 42, alignItems: 'center', gap: 6 },
+  dayCircle: { width: 36, height: 36, borderRadius: 18, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  empty: { borderWidth: 1.5, borderStyle: 'dashed', borderRadius: 22, padding: space.lg },
+  meal: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10 },
+  thumb: { width: 58, height: 58, borderRadius: 14 },
+  exerciseIcon: { width: 58, height: 58, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  chips: { flexDirection: 'row', gap: 5, marginTop: 5 },
+  addLink: { flexDirection: 'row', alignItems: 'center', gap: 2 },
 });

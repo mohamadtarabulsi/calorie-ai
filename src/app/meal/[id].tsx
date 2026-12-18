@@ -3,8 +3,9 @@ import { useState } from 'react';
 import { Image, View } from 'react-native';
 
 import { MealEditor, type Draft } from '@/components/meal-editor';
-import { Button, Screen, T } from '@/components/ui';
+import { Button, Card, Screen, T } from '@/components/ui';
 import { dayLabel } from '@/core/dates';
+import { timeLabel } from '@/lib/format';
 import { useStore } from '@/lib/store';
 import { space } from '@/lib/theme';
 
@@ -46,16 +47,18 @@ export default function MealScreen() {
     <Screen
       edges={['left', 'right', 'bottom']}
       footer={<Button title={changed ? 'Save changes' : 'Done'} onPress={changed ? save : () => router.back()} disabled={draft.items.length === 0} />}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, marginTop: space.md }}>
-        {meal.thumbnail ? (
-          <Image source={{ uri: meal.thumbnail }} style={{ width: 72, height: 54, borderRadius: 8 }} accessibilityIgnoresInvertColors />
-        ) : null}
-        <T v="small" muted>
-          Logged {dayLabel(meal.date) === 'Today' ? 'today' : `on ${dayLabel(meal.date)}`}
-        </T>
-      </View>
-      <MealEditor draft={draft} onChange={setDraft} />
-      <View style={{ marginTop: space.xxl }}>
+      <Card style={{ marginTop: space.sm, padding: 20 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, marginBottom: space.md }}>
+          {meal.thumbnail ? (
+            <Image source={{ uri: meal.thumbnail }} style={{ width: 64, height: 64, borderRadius: 16 }} accessibilityIgnoresInvertColors />
+          ) : null}
+          <T v="small" muted>
+            Logged {dayLabel(meal.date) === 'Today' ? 'today' : `on ${dayLabel(meal.date)}`} at {timeLabel(meal.loggedAt)}
+          </T>
+        </View>
+        <MealEditor draft={draft} onChange={setDraft} />
+      </Card>
+      <View style={{ marginTop: space.xl }}>
         <Button title={confirmDelete ? 'Tap again to delete' : 'Delete meal'} kind="danger" onPress={remove} />
       </View>
     </Screen>
