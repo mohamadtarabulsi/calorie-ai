@@ -14,7 +14,8 @@
  *          plate, area and height, density, and typical cooking fat.
  *   refs   Same-kitchen references: three weighed training dishes that look like the same food
  *          (found from the foods a first answer named) are shown with their weights and
- *          calories before the photo. Only possible where reference photos from the same plates
+ *          calories before the photo. Dishes photographed within 30 minutes of the one being
+ *          estimated are left out, since they can be the same plate one ingredient apart. Only possible where reference photos from the same plates
  *          and camera exist, so it is an upper bound for a cafeteria, not for phone photos.
  */
 import { createHash } from 'node:crypto';
@@ -120,11 +121,21 @@ const words = (s: string) =>
     .map((w) => (w.length > 3 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w))
     .filter((w) => w.length > 2 && !STOP.has(w));
 
+/**
+ * Nutrition5k photographed many plates several times as they were built, one ingredient at a
+ * time, and each step has its own dish id (the id is the photo's Unix time). A reference taken
+ * within this window of the dish being estimated may be the same plate, so it is never used.
+ */
+export const SAME_PLATE_WINDOW_S = 30 * 60;
+export const photoTime = (id: string) => Number(id.replace(/^dish_/, ''));
+
 /** Training dishes with photos whose ingredients share the most words with the foods a first answer named. */
-async function pickRefs(firstItems: string[], pool: Dish[], k: number): Promise<Dish[]> {
+async function pickRefs(target: string, firstItems: string[], pool: Dish[], k: number): Promise<Dish[]> {
   const want = new Set(firstItems.flatMap(words));
   if (!want.size) return [];
-  const scored = pool.map((d) => {
+  const t = photoTime(target);
+  const allowed = pool.filter((d) => Math.abs(photoTime(d.id) - t) > SAME_PLATE_WINDOW_S);
+  const scored = allowed.map((d) => {
     const have = new Set(d.ingredients.filter((i) => i.grams >= 3).flatMap((i) => words(i.name)));
     let both = 0;
     for (const w of want) if (have.has(w)) both += 1;
@@ -225,7 +236,7 @@ async function main() {
 
   const dir = path.join(OUT, split);
   await mkdir(dir, { recursive: true });
-  const out = path.join(dir, `${variant}-${model.replace(/[^a-zA-Z0-9.-]+/g, '_')}${effort && effort !== 'medium' ? `-${effort}` : ''}-s${sample}.jsonl`);
+  const out = path.join(dir, `${variant}${variant === 'refs' ? '30m' : ''}-${model.replace(/[^a-zA-Z0-9.-]+/g, '_')}${effort && effort !== 'medium' ? `-${effort}` : ''}-s${sample}.jsonl`);
   const done = new Set<string>();
   if (existsSync(out)) for (const l of (await readFile(out, 'utf8')).split('\n')) if (l.trim()) done.add((JSON.parse(l) as Line).dishId);
   const todo = dishes.filter((d) => !done.has(d.id));
@@ -243,7 +254,7 @@ async function main() {
     let refs: Dish[] = [];
     if (variant === 'steps') body.messages[0].content = STEPS_PROMPT;
     if (variant === 'refs') {
-      refs = await pickRefs((first.get(dish.id)?.items ?? []).map((i) => i.name), pool, 3);
+      refs = await pickRefs(dish.id, (first.get(dish.id)?.items ?? []).map((i) => i.name), pool, 3);
       const refContent = [];
       for (const [i, r] of refs.entries()) {
         const rf = await imageFile(r.id);
