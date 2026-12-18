@@ -4,7 +4,7 @@ import { Platform } from 'react-native';
 import type { AnalysisResult } from '@/core/types';
 
 export type AnalyzeBody =
-  | { kind: 'photo'; image: string; mediaType: 'image/jpeg'; hint?: string }
+  | { kind: 'photo'; image: string; mediaType: 'image/jpeg'; hint?: string; check?: true }
   | { kind: 'text'; text: string };
 
 export type AnalyzeResponse = AnalysisResult & { ms: number };

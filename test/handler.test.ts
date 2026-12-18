@@ -109,6 +109,30 @@ describe('POST /api/analyze', () => {
     expect((await handler.post(post(body, { 'x-forwarded-for': '9.9.9.9' }))).status).toBe(429);
   });
 
+  it('sends checks to the second model under their own limits', async () => {
+    const checkOutcome = { ...outcome, servedBy: 'qwen/qwen3.8-flash' };
+    const second = vi.fn(async (_input: MealInput) => checkOutcome);
+    const { handler, analyze } = setup({
+      perVisitor: new WindowLimiter(1, 60_000),
+      check: { analyze: second, perVisitor: new WindowLimiter(1, 60_000), daily: new DailyBudget(100) },
+    });
+    const photo = { kind: 'photo', image: IMAGE, mediaType: 'image/jpeg' };
+    expect((await handler.post(post(photo))).status).toBe(200);
+    expect((await handler.post(post({ ...photo, check: true }))).status).toBe(200);
+    expect(analyze).toHaveBeenCalledTimes(1);
+    expect(second).toHaveBeenCalledTimes(1);
+    // Each kind has used its one request in this window.
+    expect((await handler.post(post({ ...photo, check: true }))).status).toBe(429);
+    expect((await handler.post(post(photo))).status).toBe(429);
+  });
+
+  it('answers 404 to a check when checks are off; a description ignores the flag', async () => {
+    const { handler, analyze } = setup();
+    expect((await handler.post(post({ kind: 'photo', image: IMAGE, mediaType: 'image/jpeg', check: true }))).status).toBe(404);
+    expect((await handler.post(post({ kind: 'text', text: 'banana', check: true }))).status).toBe(200);
+    expect(analyze).toHaveBeenCalledTimes(1);
+  });
+
   it('can be switched off', async () => {
     const { handler } = setup({ enabled: false });
     expect((await handler.post(post({ kind: 'text', text: 'banana' }))).status).toBe(503);

@@ -18,6 +18,8 @@ const BodySchema = z.discriminatedUnion('kind', [
     image: z.string().min(100).max(MAX_IMAGE_BASE64),
     mediaType: z.enum(['image/jpeg', 'image/png', 'image/webp']),
     hint: z.string().max(MAX_HINT_SENT).optional(),
+    /** Ask the second model instead of the first: the app blends its total with the first answer. */
+    check: z.literal(true).optional(),
   }),
   z.object({
     kind: z.literal('text'),
@@ -32,6 +34,15 @@ export type HandlerDeps = {
   enabled: boolean;
   perVisitor: WindowLimiter;
   daily: DailyBudget;
+  /**
+   * The second model for photo checks, with its own limits so a check never uses up a
+   * visitor's meals. Left out, checks answer 404 and the app keeps the first estimate.
+   */
+  check?: {
+    analyze: (input: MealInput) => Promise<AnalyzeOutcome>;
+    perVisitor: WindowLimiter;
+    daily: DailyBudget;
+  };
   /** Extra origins allowed to call from a browser, such as the Expo dev server. */
   allowedOrigins: readonly string[];
   log?: (entry: Record<string, unknown>) => void;
@@ -106,7 +117,11 @@ export function createHandler(deps: HandlerDeps) {
       return reply(400, { error: 'The photo could not be read.' });
     }
 
-    const visit = deps.perVisitor.take(visitorKey(request));
+    const isCheck = body.kind === 'photo' && body.check === true;
+    if (isCheck && !deps.check) return reply(404, { error: 'Second checks are off.' });
+    const limits = isCheck ? deps.check! : deps;
+
+    const visit = limits.perVisitor.take(visitorKey(request));
     if (!visit.ok) {
       return reply(
         429,
@@ -114,7 +129,7 @@ export function createHandler(deps: HandlerDeps) {
         { 'retry-after': String(visit.retryAfterSec) },
       );
     }
-    if (!deps.daily.take()) {
+    if (!limits.daily.take()) {
       return reply(429, { error: 'The demo has reached its limit for today. Try again tomorrow.' });
     }
 
@@ -124,9 +139,9 @@ export function createHandler(deps: HandlerDeps) {
         : { kind: 'text', text: body.text };
 
     try {
-      const outcome = await deps.analyze(input);
+      const outcome = await (isCheck ? deps.check!.analyze : deps.analyze)(input);
       log({
-        event: 'analyze',
+        event: isCheck ? 'check' : 'analyze',
         kind: input.kind,
         model: outcome.servedBy,
         ms: outcome.latencyMs,

@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { SLOT_LABELS } from '@/core/dates';
@@ -24,7 +24,18 @@ export type Draft = {
 const SLOTS = (Object.keys(SLOT_LABELS) as MealSlot[]).map((value) => ({ value, label: SLOT_LABELS[value] }));
 
 /** The body of the estimate and meal screens: name, totals, macro split, foods with portions. */
-export function MealEditor({ draft, onChange, sample }: { draft: Draft; onChange: (d: Draft) => void; sample?: Sample }) {
+export function MealEditor({
+  draft,
+  onChange,
+  sample,
+  note,
+}: {
+  draft: Draft;
+  onChange: (d: Draft) => void;
+  sample?: Sample;
+  /** Shown under the totals, such as the second model's check. */
+  note?: ReactNode;
+}) {
   const c = useColors();
   const total = sumItems(draft.items);
   const setItems = (items: FoodItem[]) => onChange({ ...draft, items });
@@ -49,6 +60,8 @@ export function MealEditor({ draft, onChange, sample }: { draft: Draft; onChange
       <MacroSplit protein={total.protein} carbs={total.carbs} fat={total.fat} />
 
       {sample ? <SampleTruth sample={sample} estimate={total.kcal} estimateGrams={totalGrams(draft.items)} /> : null}
+
+      {note}
 
       <View style={{ marginTop: space.lg }}>
         <Segmented options={SLOTS} value={draft.slot} onChange={(slot) => onChange({ ...draft, slot })} />

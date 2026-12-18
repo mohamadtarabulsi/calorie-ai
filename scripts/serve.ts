@@ -9,9 +9,9 @@ import { createServer } from 'node:http';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
-import { DEFAULT_MODEL, type MealInput } from '../src/core/analysis';
+import { CHECK_EFFORT, CHECK_MODEL, DEFAULT_MODEL, type MealInput } from '../src/core/analysis';
 import type { AnalyzeOutcome } from '../src/server/analyze';
-import { analyzerFromEnv } from '../src/server/analyzer';
+import { analyzerFromEnv, createAnalyzer } from '../src/server/analyzer';
 import { createHandler } from '../src/server/handler';
 import { DailyBudget, WindowLimiter } from '../src/server/limits';
 
@@ -32,7 +32,12 @@ const TYPES: Record<string, string> = {
   '.svg': 'image/svg+xml',
 };
 
-function fakeAnalyze(input: MealInput): Promise<AnalyzeOutcome> {
+/** The fake check answers later and a little higher, so the blend shows on screen. */
+function fakeCheck(input: MealInput): Promise<AnalyzeOutcome> {
+  return fakeAnalyze(input, 3 * Number(values.delay), 1.25);
+}
+
+function fakeAnalyze(input: MealInput, delay = Number(values.delay), more = 1): Promise<AnalyzeOutcome> {
   const items =
     input.kind === 'text'
       ? [{ name: input.text.slice(0, 40), grams: 150, per100g: { kcal: 180, protein: 8, carbs: 22, fat: 6 } }]
@@ -48,16 +53,16 @@ function fakeAnalyze(input: MealInput): Promise<AnalyzeOutcome> {
           result: {
             isFood: true,
             title: input.kind === 'text' ? 'Described meal' : 'Eggs, bacon and greens',
-            items: items.map((i) => ({ ...i, id: randomUUID(), confidence: 'medium' as const })),
+            items: items.map((i) => ({ ...i, grams: Math.round(i.grams * more), id: randomUUID(), confidence: 'medium' as const })),
             notes: 'Canned answer from the local fake server.',
             warnings: [],
             model: 'fake',
           },
           usage: { inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0 },
-          latencyMs: Number(values.delay),
-          servedBy: 'fake',
+          latencyMs: delay,
+          servedBy: more === 1 ? 'fake' : 'fake-check',
         }),
-      Number(values.delay),
+      delay,
     ),
   );
 }
@@ -69,12 +74,28 @@ if (!values.fake && !analyzer) {
   console.error('Set ANTHROPIC_API_KEY or OPENROUTER_API_KEY, or run with --fake.');
   process.exit(1);
 }
+const checker = values.fake
+  ? null
+  : createAnalyzer({
+      model: CHECK_MODEL,
+      effort: CHECK_EFFORT,
+      openrouterKey: process.env.OPENROUTER_API_KEY,
+      openrouterBaseURL: process.env.OPENROUTER_BASE_URL,
+      timeoutMs: 55_000,
+      maxRetries: 0,
+      makeId: randomUUID,
+    });
 if (analyzer) console.log(`model ${analyzer.model} via ${analyzer.provider}, effort ${analyzer.effort ?? 'model default'}`);
 const handler = createHandler({
   analyze: (input) => (analyzer ? analyzer.analyze(input) : fakeAnalyze(input)),
   enabled: true,
   perVisitor: new WindowLimiter(1000, 60_000),
   daily: new DailyBudget(10_000),
+  check: {
+    analyze: (input) => (checker ? checker.analyze(input) : fakeCheck(input)),
+    perVisitor: new WindowLimiter(1000, 60_000),
+    daily: new DailyBudget(10_000),
+  },
   allowedOrigins: [],
   log: (e) => console.log(JSON.stringify(e)),
 });

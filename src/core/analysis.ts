@@ -69,6 +69,15 @@ export const DEFAULT_MODEL = 'google/gemini-3.1-flash-lite';
 export const DEFAULT_EFFORT: Effort = 'medium';
 
 /**
+ * The second model asked about each photo once the first answer is on screen. Its total is
+ * blended with the first (src/core/blend.ts). Picked on training dishes, then measured once on
+ * the test dishes: Qwen alone was no better than Flash Lite, but the blend of the two was.
+ * It is slow (median 22 s), which is why the first answer is shown before it arrives.
+ */
+export const CHECK_MODEL = 'qwen/qwen3.8-flash';
+export const CHECK_EFFORT: Effort = 'low';
+
+/**
  * The effort sent when ANALYZE_EFFORT is not set: medium for the default model and for Claude
  * models, which is how the accuracy test measured them. Other models get their own default
  * unless ANALYZE_EFFORT is set; the test's results name the effort each model was run at.

@@ -7,7 +7,9 @@ import { MealEditor, type Draft } from '@/components/meal-editor';
 import { Button, Field, IconButton, Screen, T } from '@/components/ui';
 import { dayKey, slotForTime, SLOT_LABELS } from '@/core/dates';
 import { composeHint, parsePlateGrams, PLATE_GRAMS } from '@/core/hints';
-import type { Meal } from '@/core/types';
+import { applySecondOpinion } from '@/core/blend';
+import { sumItems } from '@/core/nutrition';
+import type { FoodItem, Meal } from '@/core/types';
 import { analyze, ApiError, type AnalyzeBody } from '@/lib/api';
 import { newId } from '@/lib/ids';
 import { MAX_HINT } from '@/lib/limits';
@@ -17,6 +19,17 @@ import { useStore } from '@/lib/store';
 import { space, useColors } from '@/lib/theme';
 
 type Status = { kind: 'loading'; started: number } | { kind: 'error'; message: string } | { kind: 'empty' } | { kind: 'ready' };
+
+/**
+ * The second model's check of a photo estimate. It starts once the first answer is on screen
+ * and takes about 20 seconds. When it lands on an estimate nobody has edited, the blended
+ * portions replace the first ones; after an edit it is offered instead of applied.
+ */
+type Check =
+  | { kind: 'off' }
+  | { kind: 'running' }
+  | { kind: 'applied'; before: number; after: number; model: string }
+  | { kind: 'offered'; items: FoodItem[]; after: number; model: string };
 
 async function body(input: PendingInput, hint?: string): Promise<AnalyzeBody> {
   if (input.kind === 'text') return { kind: 'text', text: input.text };
@@ -38,12 +51,48 @@ export default function ReviewScreen() {
   const [plate, setPlate] = useState('');
   const [thumbnail, setThumbnail] = useState<string | undefined>();
   const [elapsed, setElapsed] = useState(0);
+  const [check, setCheck] = useState<Check>({ kind: 'off' });
   const abort = useRef<AbortController | null>(null);
+  const checkAbort = useRef<AbortController | null>(null);
+  /** The first answer's items, to tell whether the person has edited them since. */
+  const firstItems = useRef<FoodItem[] | null>(null);
+  const draftRef = useRef<Draft | null>(null);
+  draftRef.current = draft;
+
+  const startCheck = useCallback(async (request: AnalyzeBody, first: FoodItem[]) => {
+    checkAbort.current?.abort();
+    const controller = new AbortController();
+    checkAbort.current = controller;
+    setCheck({ kind: 'running' });
+    try {
+      const second = await analyze({ ...request, check: true } as AnalyzeBody, controller.signal);
+      if (controller.signal.aborted) return;
+      if (!second.isFood || second.items.length === 0) {
+        setCheck({ kind: 'off' });
+        return;
+      }
+      const blended = applySecondOpinion(first, sumItems(second.items).kcal);
+      const before = Math.round(sumItems(first).kcal);
+      const after = Math.round(sumItems(blended).kcal);
+      if (draftRef.current?.items === first) {
+        firstItems.current = blended;
+        setDraft((prev) => (prev ? { ...prev, items: blended } : prev));
+        setCheck({ kind: 'applied', before, after, model: second.model });
+      } else {
+        setCheck({ kind: 'offered', items: blended, after, model: second.model });
+      }
+    } catch {
+      // The first estimate stands when the check fails or times out.
+      if (!controller.signal.aborted) setCheck({ kind: 'off' });
+    }
+  }, []);
 
   const run = useCallback(
     async (withHint?: string) => {
       if (!input) return;
       abort.current?.abort();
+      checkAbort.current?.abort();
+      setCheck({ kind: 'off' });
       const controller = new AbortController();
       abort.current = controller;
       setStatus({ kind: 'loading', started: Date.now() });
@@ -63,6 +112,7 @@ export default function ReviewScreen() {
           setStatus({ kind: 'empty' });
           return;
         }
+        firstItems.current = r.items;
         setDraft((prev) => ({
           title: r.title,
           slot: prev?.slot ?? slotForTime(new Date()),
@@ -71,17 +121,22 @@ export default function ReviewScreen() {
           warnings: r.warnings,
         }));
         setStatus({ kind: 'ready' });
+        // The blend was measured on photos with nothing typed, so only those get the check.
+        if (request.kind === 'photo' && !request.hint) startCheck(request, r.items);
       } catch (e) {
         if (controller.signal.aborted) return;
         setStatus({ kind: 'error', message: e instanceof ApiError ? e.message : 'Something went wrong. Please try again.' });
       }
     },
-    [input],
+    [input, startCheck],
   );
 
   useEffect(() => {
     run();
-    return () => abort.current?.abort();
+    return () => {
+      abort.current?.abort();
+      checkAbort.current?.abort();
+    };
   }, [run]);
 
   useEffect(() => {
@@ -117,7 +172,7 @@ export default function ReviewScreen() {
       source: sample ? 'sample' : input.kind,
       thumbnail,
       notes: draft.notes,
-      model,
+      model: check.kind === 'applied' ? `${model} + ${check.model}` : model,
     };
     dispatch({ type: 'saveMeal', meal });
     router.dismissTo({ pathname: '/', params: params.date && params.date !== dayKey(now) ? { date: params.date } : {} });
@@ -145,7 +200,22 @@ export default function ReviewScreen() {
       <View style={[styles.sheet, { backgroundColor: c.card }, photoUri ? styles.overlap : null]}>
         {ready ? (
           <>
-            <MealEditor draft={draft} onChange={setDraft} sample={sample} />
+            <MealEditor
+              draft={draft}
+              onChange={setDraft}
+              sample={sample}
+              note={
+                <CheckLine
+                  check={check}
+                  onUse={() => {
+                    if (check.kind !== 'offered') return;
+                    const before = Math.round(sumItems(draft.items).kcal);
+                    setDraft({ ...draft, items: check.items });
+                    setCheck({ kind: 'applied', before, after: check.after, model: check.model });
+                  }}
+                />
+              }
+            />
             {input.kind === 'photo' ? (
               <View style={{ marginTop: space.xl, gap: space.sm }}>
                 <Field
@@ -205,7 +275,36 @@ export default function ReviewScreen() {
   );
 }
 
+function CheckLine({ check, onUse }: { check: Check; onUse: () => void }) {
+  const c = useColors();
+  if (check.kind === 'off') return null;
+  return (
+    <View style={[styles.check, { backgroundColor: c.bg }]} accessibilityLiveRegion="polite">
+      {check.kind === 'running' ? (
+        <>
+          <ActivityIndicator color={c.primary} size="small" />
+          <T v="small" muted style={{ flex: 1 }}>
+            A second model is checking the total. You can add the meal now or wait.
+          </T>
+        </>
+      ) : check.kind === 'applied' ? (
+        <T v="small" muted style={{ flex: 1 }}>
+          Blended with a second model's estimate: {check.before} to {check.after} kcal. In testing, the blend cut the average error from 31.8% to 29.6% on 507 lab-weighed dishes.
+        </T>
+      ) : (
+        <>
+          <T v="small" muted style={{ flex: 1 }}>
+            A second model's check suggests {check.after} kcal for the foods as first estimated.
+          </T>
+          <Button title="Use it" kind="secondary" onPress={onUse} />
+        </>
+      )}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  check: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginTop: space.md, padding: space.md, borderRadius: 14 },
   photo: { width: '100%', height: 300 },
   close: { position: 'absolute', left: space.lg },
   sheet: { borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingHorizontal: 20, paddingTop: 22, paddingBottom: space.lg, minHeight: 420 },
