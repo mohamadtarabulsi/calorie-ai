@@ -16,6 +16,7 @@
     "eval:report": "tsx eval/report.ts",
     "eval:improve": "tsx eval/improve.ts",
     "eval:accuracy": "tsx eval/accuracy.ts",
+    "eval:photo": "tsx eval/photo.ts",
     "serve": "tsx scripts/serve.ts"
   },
   "dependencies": {

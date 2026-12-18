@@ -2,7 +2,7 @@
 
 Take a photo of a meal, or describe it, and get calories, protein, carbs and fat for each food on the plate. Every food comes back with an estimated weight in grams, so you can fix a portion and the totals update without asking the model again.
 
-How close the estimates are is measured, not assumed: the same code that serves the app runs on 507 weighed dishes from the Nutrition5k dataset. With the default model, Gemini 3.1 Flash Lite, an estimate is off by 81 kcal on an average dish (31.8 percent of the mean) and costs about $0.0015 a photo. Typing in the food's weight from a kitchen scale cuts that to 26.4 percent. See [Accuracy](#accuracy), and [eval/ACCURACY.md](eval/ACCURACY.md) for hit and miss rates, which way each model errs, how other apps compare and what was tried to lower the error.
+How close the estimates are is measured, not assumed: the same code that serves the app runs on 507 weighed dishes from the Nutrition5k dataset. With the default model, Gemini 3.1 Flash Lite, an estimate is off by 81 kcal on an average dish (31.8 percent of the mean) and costs about $0.0015 a photo. A second model's check, blended in the background, brings the photo-only error to 29.6 percent. Typing in the food's weight from a kitchen scale cuts that to 26.4 percent. See [Accuracy](#accuracy), and [eval/ACCURACY.md](eval/ACCURACY.md) for hit and miss rates, which way each model errs, how other apps compare and what was tried to lower the error.
 
 ![Today, an estimate from a photo, its foods, history and dark mode](docs/screens.webp)
 
@@ -22,6 +22,7 @@ How close the estimates are is measured, not assumed: the same code that serves 
 3. Structured outputs hold the answer to a JSON schema built from the same zod schema the server validates with: foods, grams, nutrition per 100 g, confidence. On OpenRouter the request asks for the same strict schema and is only routed to providers that support it.
 4. [`checkAnalysis`](src/core/analysis.ts) catches impossible answers. It caps grams and calories per 100 g, scales down macros that add up to more than 100 g per 100 g, and replaces calories that disagree with 4 × protein + 4 × carbs + 9 × fat by more than 30 percent. Each fix comes back as a warning the app shows.
 5. The app multiplies grams by the per-100 g values, so editing a portion rescales on the device.
+6. While the first estimate is on screen, the app sends the same photo again as a check, which goes to a second model (Qwen3.8 Flash). Every portion then moves by one factor to the geometric mean of the two totals. If the person has already changed the meal, the app offers the blended total instead of applying it. Photos sent with a note or a weight skip the check, since the blend was only tested on photos alone.
 
 Refusals, cut-off answers and malformed output each get their own error. The server logs one line per request with the model, time and token counts, and never logs the photo or the visitor's address.
 
@@ -78,6 +79,16 @@ The full write-up is [eval/ACCURACY.md](eval/ACCURACY.md). In short:
 
 Weighing the food was the biggest single gain, so the estimate screen now has a field for it. It sends the same sentence the test sent.
 
+- **From the photo alone.** Ideas were tried on 150 training dishes first, then the ones that helped ran once on the test dishes. Asking the same model three times and a stricter step-by-step prompt barely moved the error. A second model did:
+
+| Photo only | Dishes | Error (% of mean) | Within 20% | Gain (95% CI) |
+| --- | ---: | ---: | ---: | ---: |
+| Gemini 3.1 Flash Lite alone | 507 | 31.8% | 35% | |
+| **Flash Lite blended with Qwen3.8 Flash (the app now)** | 507 | **29.6%** | 37% | -2.2 points (-3.9 to -0.5) |
+| Three weighed meals from the same kitchen shown with the photo, grams only | 506 | 27.2% | 47% | -4.6 points (-6.9 to -2.3) |
+
+The app shows Flash Lite's estimate at once, asks Qwen3.8 Flash for its total in the background, and moves every portion to the geometric mean of the two. The reference-meal test drew on about 4,000 weighed dishes from the same cafeteria, so it is an upper bound for what a person's own few weighed meals could do. Details, and a leak the first reference run had: [eval/ACCURACY.md](eval/ACCURACY.md#photo-only-what-else-helps).
+
 Run it yourself:
 
 ```sh
@@ -121,8 +132,10 @@ Import the repository into Vercel. [`vercel.json`](vercel.json) sets the build, 
 | `ANTHROPIC_API_KEY` | none | Optional. With it, Claude ids in `ANALYZE_MODEL` go straight to the Claude API. |
 | `ANALYZE_MODEL` | `google/gemini-3.1-flash-lite` | Model for estimates: any OpenRouter id, or a Claude id such as `claude-haiku-5-5`. Claude ids use the Claude API when `ANTHROPIC_API_KEY` is set and OpenRouter otherwise. |
 | `ANALYZE_EFFORT` | `medium` for the default model and Claude, the model's own default otherwise | `low`, `medium`, `high`, `xhigh` or `max`. For another model, use the effort its row in the results was measured at. |
-| `ANALYZE_PER_VISITOR` | `10` | Meals per visitor per 10 minutes. |
-| `ANALYZE_DAILY_LIMIT` | `300` | Meals per server instance per day. |
+| `ANALYZE_CHECK_MODEL` | `qwen/qwen3.8-flash` | Second model that checks each photo's total; the app blends the two. Same id rules as `ANALYZE_MODEL`. Set to `off` to skip the check. |
+| `ANALYZE_CHECK_EFFORT` | `low` for the default check model | Effort for the check model. |
+| `ANALYZE_PER_VISITOR` | `10` | Meals per visitor per 10 minutes. Checks have their own limit of the same size. |
+| `ANALYZE_DAILY_LIMIT` | `300` | Meals per server instance per day, and the same again for checks. |
 | `ANALYZE_ENABLED` | on | Set to `0` to switch analysis off. |
 | `ALLOWED_ORIGINS` | `http://localhost:8081` | Other origins allowed to call the API from a browser. |
 

@@ -7,6 +7,7 @@ December 18, 2026. Every number here comes from the per-dish results saved in [`
 - **From a photo alone, the default model is off by 81 kcal on an average dish, 31.8 percent of the mean.** About a third of dishes (35 percent) land within 20 percent of the weighed truth, and 23 percent miss by more than half.
 - **The misses go both ways, but not at random.** Half the estimates are too low and half too high, so the overall bias is only -1.6 percent. Underneath, small dishes come out too high (+21 percent under 150 kcal) and big ones too low (-29 percent at 700 kcal and over, where 23 of 24 dishes were too low). Dishes with 10 g or more of oil, butter or dressing come out 23 percent low.
 - **A bigger model does not fix it.** Claude Opus 5.5 did worse than Flash Lite on the same 100 dishes, 37.9 against 29.6 percent, at ten times the cost per photo.
+- **From the photo alone, a second model helps a little.** Blending Flash Lite's total with Qwen3.8 Flash's cut the error from 31.8 to 29.6 percent on all 507 dishes. The app now does this in the background. Showing the model a few other meals from the same kitchen with their weighed grams did better, 27.2 percent, but needs meals someone weighed first. See [Photo only: what else helps](#photo-only-what-else-helps).
 - **The biggest gain comes from the person, not the model.** Telling the model what the food weighs cut the error to 26.4 percent and raised the share of dishes within 20 percent from 35 to 56 percent. The app now has a field for it.
 - **One percent is not reachable from a photo.** The reference values are grams times a food table, and only weighing every ingredient reproduces them (0.3 percent). Even a packaged food's label may legally understate calories by up to 20 percent.
 - **Other photo apps miss the same way.** In an NIH test, MyFitnessPal, Lose It!, Cal AI and Appediet all underestimated 102 weighed meals by about 250 to 345 kcal, roughly a third. On dishes of 400 kcal or more, Calorie AI's default comes out 17 percent low.
@@ -158,14 +159,59 @@ The "no photo" row borrows typical portions from Nutrition5k's training dishes, 
 | Weighs the food and lists the main ingredients | 12.9% | 78% | Computed |
 | Weighs every ingredient | 0.3% | 99% | How the labels were made |
 
+## Photo only: what else helps
+
+The question here: with nothing but the photo, how low can the error go? Ideas were tried first on 150 of Nutrition5k's training dishes, a fixed sample picked by hash. Only the ones that helped there were run on the 507 test dishes, once each. The runner is [`eval/photo.ts`](photo.ts) (`npm run eval:photo`). Gains come with paired bootstrap 95 percent intervals (4,000 resamples). These runs are not yet part of `npm run eval:accuracy`.
+
+### On the training dishes
+
+The training sample came out harder than the test split (40 percent against 32 for the same setup), so compare rows within this table only.
+
+| Idea | Error (% of mean) | Compared with |
+| --- | ---: | --- |
+| Flash Lite as the app runs it, three separate runs | 40.3%, 44.6%, 39.7% | |
+| Ask Flash Lite three times and average | 39.9% | 41.1% for one answer |
+| A stricter step-by-step portion method in the prompt | 40.2% | 40.3% |
+| GPT-6 Luna, two runs | 46.0%, 47.8% | |
+| Qwen3.8 Flash at effort low (148 of 150 answered) | 36.4% | |
+| Geometric mean of Flash Lite and Qwen (140 dishes both answered) | 35.3% | 39.6% Flash Lite, 36.5% Qwen |
+| Three other meals from the same kitchen, weighed, shown with the photo | 32.4% | 40.3% |
+
+Asking again and spelling out the method barely moved the error. A second model and reference meals did.
+
+### On the test dishes
+
+| Method | Dishes | Error (% of mean) | Within 20% | Off by over 50% | Bias | Gain over photo alone (95% CI) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Flash Lite alone (the app before) | 507 | 31.8% | 34.7% | 23.4% | -1.6% | |
+| **Flash Lite blended with Qwen3.8 Flash (the app now)** | 507 | **29.6%** | 37.1% | 22.3% | -7.0% | -2.2 points (-3.9 to -0.5) |
+| Reference meals shown with weight, calories and contents | 506 | 28.7% | 41.3% | 18.1% | -9.8% | -3.1 points (-5.5 to -0.8) |
+| Reference meals shown with weight only | 506 | 27.2% | 46.5% | 19.8% | -7.7% | -4.6 points (-6.9 to -2.3) |
+
+- **The blend.** After Flash Lite answers, Qwen3.8 Flash estimates the same photo at effort low, and the app moves every portion by one factor to the geometric mean of the two totals. Qwen failed on 18 of the 507 photos (14 broken answers, 3 timeouts, 1 "not food"); the 29.6 percent keeps Flash Lite's answer on those, as the app does. Qwen takes a median 22.5 seconds, so the first estimate shows at once and the blend lands later. If the person has already edited the meal, the app offers the blend instead of applying it.
+- **Reference meals.** The model gets three other Nutrition5k dishes, chosen by how many food words they share with Flash Lite's first answer, with their weighed grams. The photo to estimate comes last. These meals come from the same cafeteria and the same overhead camera, often on the same kind of plate.
+- **The weight is what helps.** Captions with only the weight did as well as captions with weight, calories and contents (a difference of -1.5 points, -3.3 to +0.3). The model uses the reference meals to judge how much food a given area of that plate holds.
+- **A leak, caught on the training dishes.** Nutrition5k photographed the same plate again after each ingredient went on, under a new dish id a few minutes later. The first reference run picked such near-copies for 49 of 150 training dishes and scored 29.0 percent, which measured the leak, not the method. Every reference since is at least 30 minutes from its dish (the closest used was 30.3 minutes). Without the leak, training error was 32.4 percent.
+- **What the reference test can't tell.** The references came from about 4,000 weighed dishes of the same cafeteria. A person's own library would be a dozen meals at most, on their own plates, so the gain may be smaller.
+- **Cost and time.** The reference run cost about $0.0020 a photo and took a median 1.8 seconds. The blend adds a second call per photo; Qwen3.8 Flash cost $0.0010 a photo at its default effort in the main test.
+
+### What did not help
+
+- **Asking the same model again.** Three Flash Lite answers averaged: 39.9 against 41.1 percent for one, on the training dishes.
+- **A stricter prompt.** Spelling out scale, area times height, densities and hidden fat step by step: 40.2 against 40.3 percent.
+- **Correcting the pull toward a typical plate.** A log-log correction fitted on held-out dishes made the test error worse (32.3 to 33.2 percent on the dishes every model answered). The pattern is mostly noise around a typical plate, so a fixed correction cannot undo it.
+- **Qwen alone.** On the 467 test dishes all four runs answered, Qwen at effort low scored 34.2 percent against 32.6 for Flash Lite. It only helps as a second opinion.
+- **A three-model blend.** Adding GPT-6 Luna to the blend scored 28.9 percent against 32.3 on 484 test dishes, but it was picked after looking at test answers and needs a third call, so it isn't used.
+
 ## What the app does with this
 
 - **Food weight.** The estimate screen has a field for the food's weight in grams, without the plate. It sends the same sentence the test sent, so the app ships what was measured.
 - **Anything the photo can't show.** The free-text field ("cooked in butter") is still there and goes with the weight.
 - **Weighing single foods.** Every food comes back with grams you can edit, and the totals follow. Weighing each food and typing its grams is the route toward the 0.3 percent row.
-- **The default model stays Gemini 3.1 Flash Lite.** It is the most accurate of the full runs, the least biased and the fastest. A larger model was worse, and averaging three models is a small gain for three times the calls.
+- **The default model stays Gemini 3.1 Flash Lite.** It is the most accurate of the full runs, the least biased and the fastest. A larger model was worse.
+- **A second opinion on every photo.** Qwen3.8 Flash checks the total in the background and the app blends the two (31.8 to 29.6 percent). The server setting `ANALYZE_CHECK_MODEL=off` turns it off.
 
-Not built yet: a single follow-up question about oil when the photo shows a salad or something fried, depth from a phone's depth sensor (the paper's trained depth model reached 18.8 percent), barcodes for packaged food, and a model trained on Nutrition5k's 4,059 training dishes.
+Not built yet: reference meals from the person's own weighed photos, a single follow-up question about oil when the photo shows a salad or something fried, depth from a phone's depth sensor (the paper's trained depth model reached 18.8 percent), barcodes for packaged food, and a model trained on Nutrition5k's 4,059 training dishes.
 
 ## Limits
 
@@ -173,7 +219,7 @@ Not built yet: a single follow-up question about oil when the photo shows a sala
 - The photos come from a fixed overhead camera. Phone photos vary in angle, light and distance.
 - The runs where the person "says" something use exact values, so they are best cases. A kitchen scale makes the weight close to exact; a guess about oil would not be.
 - The combinations are computed from saved answers, not run end to end.
-- Each model ran once. Opus 5.5 and Gemini 3.8 Flash ran on 100 dishes, so their numbers are less certain.
+- Each model ran once on the test dishes. The photo-only ideas were chosen on 150 training dishes, so a small part of each gain may be luck in that choice. Opus 5.5 and Gemini 3.8 Flash ran on 100 dishes, so their numbers are less certain.
 
 ## Sources
 
