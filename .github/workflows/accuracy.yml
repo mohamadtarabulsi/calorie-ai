@@ -1,16 +1,17 @@
 name: Accuracy test
 
 # Runs the app's photo analysis on the Nutrition5k test dishes and uploads the results.
-# Needs the ANTHROPIC_API_KEY repository secret. Batch mode bills half the live price.
+# Needs the OPENROUTER_API_KEY repository secret (any model) or ANTHROPIC_API_KEY (Claude ids).
+# Claude API runs can use batch mode at half price; OpenRouter models always run live.
 on:
   workflow_dispatch:
     inputs:
       models:
         description: Models to test, separated by spaces
-        default: claude-opus-5-5 claude-sonnet-5-5 claude-haiku-5-5
+        default: anthropic/claude-haiku-5.5 google/gemini-3.1-flash-lite openai/gpt-6-luna qwen/qwen3.8-flash mistralai/mistral-5-flash google/gemini-3.8-flash anthropic/claude-sonnet-5.5
       effort:
-        description: Effort level
-        default: medium
+        description: Effort level (empty for medium, or the nearest level each model accepts)
+        default: ''
       mode:
         description: batch (half price) or live (also measures response time)
         default: batch
@@ -27,6 +28,7 @@ jobs:
     timeout-minutes: 360
     env:
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
       MODELS: ${{ inputs.models }}
       EFFORT: ${{ inputs.effort }}
       MODE: ${{ inputs.mode }}
@@ -46,11 +48,12 @@ jobs:
         run: npm run eval:download
       - name: Run each model
         run: |
-          limit_args=()
-          if [ -n "$LIMIT" ]; then limit_args=(--limit "$LIMIT"); fi
+          extra=()
+          if [ -n "$LIMIT" ]; then extra+=(--limit "$LIMIT"); fi
+          if [ -n "$EFFORT" ]; then extra+=(--effort "$EFFORT"); fi
           pids=()
           for model in $MODELS; do
-            npm run eval:run -- --model "$model" --effort "$EFFORT" --mode "$MODE" "${limit_args[@]}" > "run-$model.log" 2>&1 &
+            npm run eval:run -- --model "$model" --mode "$MODE" "${extra[@]}" > "run-${model//\//_}.log" 2>&1 &
             pids+=($!)
           done
           status=0

@@ -62,7 +62,10 @@ function summarize(name: string, results: DishResult[], trainMeans: Totals) {
   const baseline = calorieStats(meanBaselineRows(rows, trainMeans));
   const fields = Object.fromEntries(FIELDS.map((f) => [f, fieldStats(rows, f)])) as Record<(typeof FIELDS)[number], ReturnType<typeof fieldStats>>;
 
-  const costs = answered.map((r) => (r.usage ? requestCost(r.servedBy ?? r.model, r.usage) : null)).filter((c): c is number => c !== null);
+  // OpenRouter reports what each request cost; for the Claude API the price table gives it.
+  const costs = answered
+    .map((r) => (r.usage ? (r.usage.costUsd ?? requestCost(r.servedBy ?? r.model, r.usage)) : null))
+    .filter((c): c is number => c !== null);
   const latencies = answered.map((r) => r.latencyMs).filter((x): x is number => x !== null);
   const errors = all.filter((r) => !r.ok).map((r) => r.error ?? 'unknown');
   const errorKinds: Record<string, number> = {};
@@ -185,7 +188,9 @@ function markdown(runs: Summary[], testDishes: number, trainMeans: Totals): stri
     `- Guessing the training set's mean (${f0(trainMeans.kcal)} kcal, ${f0(trainMeans.massG)} g) on the same dishes gives a calorie MAE of ${runs[0] ? `${f1(runs[0].baseline.mae)} kcal (${f1(runs[0].baseline.maePct)}%)` : 'n/a'}.`,
   );
   lines.push(`- "Median error per dish" and "Within 20%" leave out dishes under ${MIN_KCAL_FOR_PERCENT} kcal, where a percent error means little.`);
-  lines.push('- Cost per photo is at the live API price; the Message Batches API used for this test bills half.');
+  lines.push(
+    '- Cost per photo is at live prices. Claude API runs are priced from the published price list (the Message Batches API bills half of that); OpenRouter runs use the cost OpenRouter reported for each request.',
+  );
   lines.push(
     "- The paper's models were trained on Nutrition5k's training dishes; its 2D model was trained and tested on frames from side-angle videos, its depth models on the overhead RealSense photos used here. The comparison is a reference point, not a head-to-head.",
   );

@@ -21,6 +21,8 @@ export type Usage = {
   outputTokens: number;
   cacheReadTokens: number;
   cacheWriteTokens: number;
+  /** Dollars charged, when the provider reports it (OpenRouter does; the Claude API does not). */
+  costUsd?: number;
 };
 
 export type AnalyzeOutcome = {

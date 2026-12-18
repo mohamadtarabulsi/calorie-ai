@@ -16,8 +16,8 @@ How close the estimates are is measured, not assumed: the same code that serves 
 ## How an estimate is made
 
 1. The app shrinks the photo to 1024 px on the long edge and sends it as a JPEG.
-2. [`api/analyze.ts`](api/analyze.ts) checks the request (origin, size, a limit per visitor and a daily limit) and sends the photo to Claude with a prompt about portion size: plate and utensil scale, depth, piece counts, and oil, butter and sauces listed as foods of their own.
-3. Structured outputs hold the answer to a JSON schema built from the same zod schema the server validates with: foods, grams, nutrition per 100 g, confidence.
+2. [`api/analyze.ts`](api/analyze.ts) checks the request (origin, size, a limit per visitor and a daily limit) and sends the photo to the model with a prompt about portion size: plate and utensil scale, depth, piece counts, and oil, butter and sauces listed as foods of their own. The model is a setting: a Claude model through the Claude API, or any vision model on [OpenRouter](https://openrouter.ai) (Gemini, GPT, Qwen, Mistral and others) through [`src/server/openrouter.ts`](src/server/openrouter.ts).
+3. Structured outputs hold the answer to a JSON schema built from the same zod schema the server validates with: foods, grams, nutrition per 100 g, confidence. On OpenRouter the request asks for the same strict schema and is only routed to providers that support it.
 4. [`checkAnalysis`](src/core/analysis.ts) catches impossible answers. It caps grams and calories per 100 g, scales down macros that add up to more than 100 g per 100 g, and replaces calories that disagree with 4 × protein + 4 × carbs + 9 × fat by more than 30 percent. Each fix comes back as a warning the app shows.
 5. The app multiplies grams by the per-100 g values, so editing a portion rescales on the device.
 
@@ -37,10 +37,13 @@ Run it yourself:
 npm run eval:download                               # 507 photos and labels, about 200 MB
 npm run eval:run -- --model claude-opus-5-5         # Message Batches API, half price
 npm run eval:run -- --model claude-haiku-5-5 --mode live --limit 50   # live, with response times
+npm run eval:run -- --model google/gemini-3.1-flash-lite             # any OpenRouter vision model
 npm run eval:report                                 # writes eval/RESULTS.md
 ```
 
-The **Accuracy test** workflow in GitHub Actions does the same for several models at once and uploads the results. It needs an `ANTHROPIC_API_KEY` repository secret.
+Model ids with a slash run through OpenRouter and need `OPENROUTER_API_KEY`; Claude ids use `ANTHROPIC_API_KEY` when it is set and OpenRouter otherwise. For OpenRouter models the test reads the public model list first, refuses models that can't take a photo or return structured output, and sends the nearest effort level the model accepts. Cost per photo is what OpenRouter reports for each request.
+
+The **Accuracy test** workflow in GitHub Actions does the same for several models at once and uploads the results. It needs an `OPENROUTER_API_KEY` or `ANTHROPIC_API_KEY` repository secret.
 
 ## Run it
 
@@ -50,7 +53,8 @@ npm test                       # unit tests
 npm run typecheck
 npm run build:web              # static web app in dist/
 npm run serve -- --fake        # app and API on http://localhost:8787 with canned answers, no key needed
-ANTHROPIC_API_KEY=... npm run serve    # the same with the real model
+ANTHROPIC_API_KEY=... npm run serve    # the same with a real model
+OPENROUTER_API_KEY=... ANALYZE_MODEL=google/gemini-3.1-flash-lite npm run serve
 npm start                      # Expo dev server for iOS and Android
 ```
 
@@ -62,9 +66,9 @@ Import the repository into Vercel. [`vercel.json`](vercel.json) sets the build, 
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `ANTHROPIC_API_KEY` | none | Required. Without it the API answers 503 and the app says analysis is off. |
-| `ANALYZE_MODEL` | `claude-opus-5-5` | Model for estimates. |
-| `ANALYZE_EFFORT` | `medium` | `low`, `medium`, `high`, `xhigh` or `max`. |
+| `ANTHROPIC_API_KEY` or `OPENROUTER_API_KEY` | none | One is required. Without a key the API answers 503 and the app says analysis is off. |
+| `ANALYZE_MODEL` | `claude-opus-5-5` | Model for estimates: a Claude id such as `claude-haiku-5-5`, or any OpenRouter id such as `google/gemini-3.1-flash-lite`. Claude ids use the Claude API when `ANTHROPIC_API_KEY` is set and OpenRouter otherwise. |
+| `ANALYZE_EFFORT` | `medium` for Claude, the model's own default otherwise | `low`, `medium`, `high`, `xhigh` or `max`. |
 | `ANALYZE_PER_VISITOR` | `10` | Meals per visitor per 10 minutes. |
 | `ANALYZE_DAILY_LIMIT` | `300` | Meals per server instance per day. |
 | `ANALYZE_ENABLED` | on | Set to `0` to switch analysis off. |
@@ -77,7 +81,7 @@ api/analyze.ts        Vercel function: POST /api/analyze
 src/app/              screens (Expo Router)
 src/components/       day summary, meal editor, profile form, shared UI
 src/core/             nutrition math, targets, exercise, the model request and its checks
-src/server/           request handling, rate limits, the call to the model
+src/server/           request handling, rate limits, the calls to the Claude API and OpenRouter
 src/lib/              storage, API client, image resizing
 eval/                 Nutrition5k download, test runner, metrics, report
 test/                 unit tests

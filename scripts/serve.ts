@@ -1,17 +1,17 @@
 /**
  * Serves the exported web app and the /api/analyze endpoint on one port, the way Vercel does.
- *   npm run build:web && npm run serve           real model, needs ANTHROPIC_API_KEY
+ *   npm run build:web && npm run serve           real model, needs ANTHROPIC_API_KEY or OPENROUTER_API_KEY
  *   npm run build:web && npm run serve -- --fake  canned answers, no key, for UI work and tests
  */
-import Anthropic from '@anthropic-ai/sdk';
 import { randomUUID } from 'node:crypto';
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
-import { DEFAULT_EFFORT, DEFAULT_MODEL, type Effort, type MealInput } from '../src/core/analysis';
-import { analyzeMeal, type AnalyzeOutcome } from '../src/server/analyze';
+import { DEFAULT_MODEL, type MealInput } from '../src/core/analysis';
+import type { AnalyzeOutcome } from '../src/server/analyze';
+import { analyzerFromEnv } from '../src/server/analyzer';
 import { createHandler } from '../src/server/handler';
 import { DailyBudget, WindowLimiter } from '../src/server/limits';
 
@@ -62,12 +62,16 @@ function fakeAnalyze(input: MealInput): Promise<AnalyzeOutcome> {
   );
 }
 
-const client = values.fake ? null : new Anthropic();
+const analyzer = values.fake
+  ? null
+  : analyzerFromEnv(process.env, { model: DEFAULT_MODEL, timeoutMs: 60_000, maxRetries: 2, makeId: randomUUID });
+if (!values.fake && !analyzer) {
+  console.error('Set ANTHROPIC_API_KEY or OPENROUTER_API_KEY, or run with --fake.');
+  process.exit(1);
+}
+if (analyzer) console.log(`model ${analyzer.model} via ${analyzer.provider}, effort ${analyzer.effort ?? 'model default'}`);
 const handler = createHandler({
-  analyze: (input) =>
-    client
-      ? analyzeMeal(client, input, { model: process.env.ANALYZE_MODEL || DEFAULT_MODEL, effort: (process.env.ANALYZE_EFFORT as Effort) || DEFAULT_EFFORT }, randomUUID)
-      : fakeAnalyze(input),
+  analyze: (input) => (analyzer ? analyzer.analyze(input) : fakeAnalyze(input)),
   enabled: true,
   perVisitor: new WindowLimiter(1000, 60_000),
   daily: new DailyBudget(10_000),

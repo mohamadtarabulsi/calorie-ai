@@ -3,13 +3,17 @@
  *
  *   npm run eval:run -- --model claude-opus-5-5 --mode batch
  *   npm run eval:run -- --model claude-haiku-5-5 --mode live --limit 50
+ *   npm run eval:run -- --model google/gemini-3.1-flash-lite --limit 100
  *
+ * A model id with a slash runs through OpenRouter (OPENROUTER_API_KEY), so any of its vision
+ * models can be tested. Claude ids use ANTHROPIC_API_KEY when it is set, else OpenRouter.
  * Each photo is turned into the same JPEG the app uploads, and the request is built by the
  * same buildRequest() the server uses, so the test measures what ships.
  *
- * live:  one request per dish through analyzeMeal(), the server's own code path. Records latency.
- * batch: the Message Batches API at half price, no latency. A batch usually ends within an hour;
- *        if this process stops, rerun with --batch-id to collect the results.
+ * live:  one request per dish through the server's own code path. Records latency.
+ * batch: the Message Batches API at half price, no latency. Claude API only; OpenRouter models
+ *        always run live. A batch usually ends within an hour; if this process stops, rerun
+ *        with --batch-id to collect the results.
  *
  * Reruns skip dishes already saved in the output file.
  */
@@ -22,10 +26,12 @@ import { parseArgs } from 'node:util';
 import Anthropic from '@anthropic-ai/sdk';
 import sharp from 'sharp';
 
-import { buildRequest, DEFAULT_EFFORT, DEFAULT_MODEL, type Effort, type MealInput } from '../src/core/analysis';
+import { buildRequest, DEFAULT_MODEL, type Effort, type MealInput } from '../src/core/analysis';
 import { sumItems, totalGrams } from '../src/core/nutrition';
 import type { AnalysisResult } from '../src/core/types';
-import { AnalysisError, analyzeMeal, readMessage, type Usage } from '../src/server/analyze';
+import { AnalysisError, readMessage, type Usage } from '../src/server/analyze';
+import { createAnalyzer, resolveModel } from '../src/server/analyzer';
+import { OPENROUTER_BASE_URL, OpenRouterError } from '../src/server/openrouter';
 import type { Totals } from './metrics';
 import type { Dish } from './nutrition5k';
 
@@ -35,7 +41,7 @@ const RESULTS = path.resolve('eval/results');
 const { values: args } = parseArgs({
   options: {
     model: { type: 'string', default: DEFAULT_MODEL },
-    effort: { type: 'string', default: DEFAULT_EFFORT },
+    effort: { type: 'string' },
     mode: { type: 'string', default: 'batch' },
     limit: { type: 'string' },
     concurrency: { type: 'string', default: '4' },
@@ -135,16 +141,92 @@ function failure(dish: Dish, base: Pick<DishResult, 'model' | 'effort' | 'mode'>
 }
 
 const describe = (err: unknown) =>
-  err instanceof AnalysisError ? `${err.code}: ${err.message}` : err instanceof Error ? `${err.name}: ${err.message}` : String(err);
+  err instanceof AnalysisError
+    ? `${err.code}: ${err.message}`
+    : err instanceof OpenRouterError
+      ? `openrouter_${err.status}: ${err.message}`
+      : err instanceof Error
+        ? `${err.name}: ${err.message}`
+        : String(err);
+
+const EFFORTS: Effort[] = ['low', 'medium', 'high', 'xhigh', 'max'];
+
+type OpenRouterModel = {
+  id: string;
+  architecture?: { input_modalities?: string[] };
+  supported_parameters?: string[];
+  pricing?: { prompt?: string; completion?: string };
+  reasoning?: { supported_efforts?: string[] | null; default_effort?: string };
+};
+
+/** The public model list says whether a model takes images and structured output, and which efforts it accepts. */
+async function openRouterModel(id: string): Promise<OpenRouterModel | null> {
+  const base = process.env.OPENROUTER_BASE_URL || OPENROUTER_BASE_URL;
+  try {
+    const res = await fetch(`${base.replace(/\/$/, '')}/models`);
+    if (!res.ok) return null;
+    const { data } = (await res.json()) as { data: OpenRouterModel[] };
+    return data.find((m) => m.id === id) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The effort to send: the one asked for (medium when none was), or the nearest one the model
+ * accepts. Undefined means send none and let the model use its own default.
+ */
+function effortFor(info: OpenRouterModel | null, wanted: Effort | undefined): Effort | undefined {
+  const target = wanted ?? 'medium';
+  if (!info) return wanted;
+  if (!info.reasoning) return undefined;
+  const list = info.reasoning.supported_efforts;
+  if (list === null) return target;
+  if (!Array.isArray(list)) return undefined;
+  const usable = EFFORTS.filter((e) => list.includes(e));
+  if (!usable.length) return undefined;
+  if (usable.includes(target)) return target;
+  const want = EFFORTS.indexOf(target);
+  // Nearest level; on a tie, the higher one.
+  return [...usable].sort((a, b) => {
+    const da = Math.abs(EFFORTS.indexOf(a) - want);
+    const db = Math.abs(EFFORTS.indexOf(b) - want);
+    return da - db || EFFORTS.indexOf(b) - EFFORTS.indexOf(a);
+  })[0];
+}
 
 async function main() {
-  const mode = args.mode === 'live' ? 'live' : 'batch';
-  const model = args.model!;
-  const effort = args.effort as Effort;
-  const name = args.name ?? `${model}-${effort}`;
+  const requested = args.model!;
+  const keys = { anthropic: process.env.ANTHROPIC_API_KEY, openrouter: process.env.OPENROUTER_API_KEY };
+  const target = resolveModel(requested, keys);
+  if (!target) throw new Error(`No API key for ${requested}: set OPENROUTER_API_KEY${requested.includes('/') ? '' : ' or ANTHROPIC_API_KEY'}.`);
+  const model = target.model;
+
+  let effort = args.effort as Effort | undefined;
+  let mode: 'live' | 'batch' = args.mode === 'live' ? 'live' : 'batch';
+  let price: OpenRouterModel['pricing'] | undefined;
+  if (target.provider === 'openrouter') {
+    if (mode === 'batch') {
+      console.log('OpenRouter models run live (one request per dish).');
+      mode = 'live';
+    }
+    const info = await openRouterModel(model);
+    if (!info) console.log(`Could not read ${model} from the OpenRouter model list; sending effort ${effort ?? 'none'}.`);
+    if (info && !info.architecture?.input_modalities?.includes('image')) throw new Error(`${model} does not take images.`);
+    if (info && !info.supported_parameters?.some((p) => p === 'response_format' || p === 'structured_outputs')) {
+      throw new Error(`${model} does not support structured output.`);
+    }
+    effort = effortFor(info, effort ?? (model.startsWith('anthropic/') ? 'medium' : undefined));
+    price = info?.pricing;
+  } else {
+    effort = effort ?? 'medium';
+  }
+
+  const effortLabel = effort ?? 'default';
+  const name = args.name ?? `${model.replace(/[^a-zA-Z0-9.-]+/g, '_')}-${effortLabel}`;
   const out = path.join(RESULTS, `${name}.jsonl`);
   const metaFile = path.join(RESULTS, `${name}.meta.json`);
-  const base = { model, effort, mode } as const;
+  const base = { model, effort: effortLabel, mode } as const;
 
   if (!existsSync(path.join(DATA, 'test.json'))) throw new Error('Run npm run eval:download first.');
   const all: Dish[] = JSON.parse(await readFile(path.join(DATA, 'test.json'), 'utf8'));
@@ -159,19 +241,29 @@ async function main() {
     }
   }
   const todo = wanted.filter((d) => !done.has(d.id));
-  console.log(`${name}: ${wanted.length} dishes, ${done.size} already saved, ${todo.length} to run (${mode})`);
+  console.log(`${name}: ${model} via ${target.provider}, effort ${effortLabel}; ${wanted.length} dishes, ${done.size} already saved, ${todo.length} to run (${mode})`);
   if (!todo.length && !args['batch-id']) return;
 
-  const client = new Anthropic({ maxRetries: 4, timeout: 120_000 });
   const save = (r: DishResult) => appendFile(out, JSON.stringify(r) + '\n');
 
   if (mode === 'live') {
+    await writeFile(metaFile, JSON.stringify({ name, model, provider: target.provider, effort: effortLabel, mode, price, startedAt: new Date().toISOString() }, null, 2));
+    const analyzer = createAnalyzer({
+      model: requested,
+      effort,
+      anthropicKey: keys.anthropic,
+      openrouterKey: keys.openrouter,
+      openrouterBaseURL: process.env.OPENROUTER_BASE_URL,
+      timeoutMs: 120_000,
+      maxRetries: 4,
+      makeId,
+    })!;
     let finished = 0;
     const queue = [...todo];
     async function worker() {
       for (let dish = queue.shift(); dish; dish = queue.shift()) {
         try {
-          const outcome = await analyzeMeal(client, await photoInput(dish.id), { model, effort }, makeId);
+          const outcome = await analyzer.analyze(await photoInput(dish.id));
           await save(success(dish, base, outcome.result, { servedBy: outcome.servedBy, usage: outcome.usage, latencyMs: outcome.latencyMs }));
         } catch (err) {
           await save(failure(dish, base, describe(err)));
@@ -184,16 +276,17 @@ async function main() {
     return;
   }
 
+  const client = new Anthropic({ maxRetries: 4, timeout: 120_000 });
   // Batch mode.
   let batchId = args['batch-id'];
   if (!batchId) {
     const requests = [];
     for (const dish of todo) {
-      requests.push({ custom_id: dish.id, params: buildRequest(await photoInput(dish.id), { model, effort }) });
+      requests.push({ custom_id: dish.id, params: buildRequest(await photoInput(dish.id), { model, effort: effort! }) });
     }
     const batch = await client.messages.batches.create({ requests });
     batchId = batch.id;
-    await writeFile(metaFile, JSON.stringify({ name, model, effort, mode, batchId, dishes: todo.length, createdAt: new Date().toISOString() }, null, 2));
+    await writeFile(metaFile, JSON.stringify({ name, model, provider: target.provider, effort: effortLabel, mode, batchId, dishes: todo.length, createdAt: new Date().toISOString() }, null, 2));
     console.log(`created ${batchId} with ${requests.length} requests`);
   }
 

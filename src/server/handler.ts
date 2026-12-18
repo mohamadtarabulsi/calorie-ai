@@ -6,6 +6,7 @@ import { MAX_HINT, MAX_TEXT } from '../lib/limits';
 import type { AnalysisResult } from '../core/types';
 import { AnalysisError, type AnalyzeOutcome } from './analyze';
 import { DailyBudget, WindowLimiter } from './limits';
+import { OpenRouterError } from './openrouter';
 
 /** About 2.2 MB of image once decoded. The app sends a 1024 px JPEG, usually 100 to 250 KB. */
 export const MAX_IMAGE_BASE64 = 3_000_000;
@@ -153,6 +154,13 @@ function errorResponse(
     log({ event: 'analyze_failed', kind, reason: err.code });
     if (err.code === 'refusal') return [422, { error: 'This one could not be analyzed. Try a different photo.' }];
     return [502, { error: 'The estimate came back incomplete. Please try again.' }];
+  }
+  if (err instanceof OpenRouterError) {
+    log({ event: 'analyze_failed', kind, reason: 'openrouter', status: err.status });
+    if (err.status === 408) return [504, { error: 'That took too long. Please try again.' }];
+    if (err.status === 402) return [503, { error: 'Meal analysis is paused right now.' }];
+    if (err.status === 429 || err.status >= 500) return [503, { error: 'The model is busy. Please try again in a minute.' }];
+    return [502, { error: 'Something went wrong with the estimate. Please try again.' }];
   }
   if (err instanceof Anthropic.RateLimitError || err instanceof Anthropic.InternalServerError) {
     log({ event: 'analyze_failed', kind, reason: 'upstream_busy', status: err.status });

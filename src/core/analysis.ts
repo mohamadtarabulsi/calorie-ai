@@ -67,23 +67,28 @@ export const DEFAULT_EFFORT: Effort = 'medium';
 /** JSON Schema for structured outputs, built from the zod schema so the two can't drift apart. */
 export const OUTPUT_JSON_SCHEMA = zodOutputFormat(ModelAnalysisSchema).schema;
 
-export function userContent(input: MealInput) {
+/** The words that go with the photo or the description. Shared by every model provider. */
+export function promptText(input: MealInput): string {
   if (input.kind === 'photo') {
     const hint = input.hint?.trim();
+    return hint
+      ? `Estimate the nutrition of this meal. The person added: "${hint}"`
+      : 'Estimate the nutrition of this meal.';
+  }
+  return `Estimate the nutrition of this meal: "${input.text.trim()}"`;
+}
+
+export function userContent(input: MealInput) {
+  if (input.kind === 'photo') {
     return [
       {
         type: 'image' as const,
         source: { type: 'base64' as const, media_type: input.mediaType, data: input.imageBase64 },
       },
-      {
-        type: 'text' as const,
-        text: hint
-          ? `Estimate the nutrition of this meal. The person added: "${hint}"`
-          : 'Estimate the nutrition of this meal.',
-      },
+      { type: 'text' as const, text: promptText(input) },
     ];
   }
-  return [{ type: 'text' as const, text: `Estimate the nutrition of this meal: "${input.text.trim()}"` }];
+  return [{ type: 'text' as const, text: promptText(input) }];
 }
 
 /**
