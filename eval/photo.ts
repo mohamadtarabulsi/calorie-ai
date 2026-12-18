@@ -20,6 +20,11 @@
  *          and no ingredient amounts. This is what an app could keep from a person's own meals
  *          that they once weighed, so it tests "teach it your plates" for phone photos. Only possible where reference photos from the same plates
  *          and camera exist, so it is an upper bound for a cafeteria, not for phone photos.
+ *
+ * --library N    With a refs variant: draw references from a fixed set of only N training dishes
+ *                (picked by hash, the same set for every dish), as if a person had weighed N meals.
+ *                When fewer than three share a food word with the first answer, the rest of the
+ *                three are filled from the set, as the app would.
  */
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
@@ -50,6 +55,7 @@ const { values: args } = parseArgs({
     effort: { type: 'string' },
     sample: { type: 'string', default: '1' },
     limit: { type: 'string' },
+    library: { type: 'string' },
     concurrency: { type: 'string', default: '4' },
     'dry-run': { type: 'boolean', default: false },
   },
@@ -133,9 +139,9 @@ export const SAME_PLATE_WINDOW_S = 30 * 60;
 export const photoTime = (id: string) => Number(id.replace(/^dish_/, ''));
 
 /** Training dishes with photos whose ingredients share the most words with the foods a first answer named. */
-async function pickRefs(target: string, firstItems: string[], pool: Dish[], k: number): Promise<Dish[]> {
+async function pickRefs(target: string, firstItems: string[], pool: Dish[], k: number, fill = false): Promise<Dish[]> {
   const want = new Set(firstItems.flatMap(words));
-  if (!want.size) return [];
+  if (!want.size && !fill) return [];
   const t = photoTime(target);
   const allowed = pool.filter((d) => Math.abs(photoTime(d.id) - t) > SAME_PLATE_WINDOW_S);
   const scored = allowed.map((d) => {
@@ -148,7 +154,7 @@ async function pickRefs(target: string, firstItems: string[], pool: Dish[], k: n
   scored.sort((a, b) => b.score - a.score || order(a.d.id).localeCompare(order(b.d.id)));
   const out: Dish[] = [];
   for (const s of scored) {
-    if (out.length >= k || s.score <= 0) break;
+    if (out.length >= k || (s.score <= 0 && !fill)) break;
     if (await imageFile(s.d.id)) out.push(s.d);
   }
   return out;
@@ -227,7 +233,18 @@ async function main() {
 
   // References come from training dishes outside the tuning sample, so no dish sees itself.
   const tuningIds = new Set(tuning.map((d) => d.id));
-  const pool = train.filter((d) => !tuningIds.has(d.id));
+  let pool = train.filter((d) => !tuningIds.has(d.id));
+  const library = args.library ? Number(args.library) : 0;
+  if (library) {
+    if (!variant.startsWith('refs')) throw new Error('--library only goes with a refs variant');
+    const set: Dish[] = [];
+    for (const d of [...pool].sort((a, b) => order(`library:${a.id}`).localeCompare(order(`library:${b.id}`)))) {
+      if (set.length >= library) break;
+      if (await imageFile(d.id)) set.push(d);
+    }
+    pool = set;
+    console.log(`library: ${pool.length} dishes`);
+  }
   const first =
     variant.startsWith('refs')
       ? await readLines(
@@ -240,7 +257,7 @@ async function main() {
 
   const dir = path.join(OUT, split);
   await mkdir(dir, { recursive: true });
-  const out = path.join(dir, `${variant}${variant.startsWith('refs') ? '30m' : ''}-${model.replace(/[^a-zA-Z0-9.-]+/g, '_')}${effort && effort !== 'medium' ? `-${effort}` : ''}-s${sample}.jsonl`);
+  const out = path.join(dir, `${variant}${variant.startsWith('refs') ? '30m' : ''}${library ? `-lib${library}` : ''}-${model.replace(/[^a-zA-Z0-9.-]+/g, '_')}${effort && effort !== 'medium' ? `-${effort}` : ''}-s${sample}.jsonl`);
   const done = new Set<string>();
   if (existsSync(out)) for (const l of (await readFile(out, 'utf8')).split('\n')) if (l.trim()) done.add((JSON.parse(l) as Line).dishId);
   const todo = dishes.filter((d) => !done.has(d.id));
@@ -258,7 +275,7 @@ async function main() {
     let refs: Dish[] = [];
     if (variant === 'steps') body.messages[0].content = STEPS_PROMPT;
     if (variant.startsWith('refs')) {
-      refs = await pickRefs(dish.id, (first.get(dish.id)?.items ?? []).map((i) => i.name), pool, 3);
+      refs = await pickRefs(dish.id, (first.get(dish.id)?.items ?? []).map((i) => i.name), pool, 3, library > 0);
       const refContent = [];
       for (const [i, r] of refs.entries()) {
         const rf = await imageFile(r.id);
