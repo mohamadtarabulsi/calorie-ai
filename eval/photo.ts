@@ -15,7 +15,10 @@
  *   refs   Same-kitchen references: three weighed training dishes that look like the same food
  *          (found from the foods a first answer named) are shown with their weights and
  *          calories before the photo. Dishes photographed within 30 minutes of the one being
- *          estimated are left out, since they can be the same plate one ingredient apart. Only possible where reference photos from the same plates
+ *          estimated are left out, since they can be the same plate one ingredient apart.
+ *   refs-weight  As refs, but each reference shows only its weighed total in grams: no calories
+ *          and no ingredient amounts. This is what an app could keep from a person's own meals
+ *          that they once weighed, so it tests "teach it your plates" for phone photos. Only possible where reference photos from the same plates
  *          and camera exist, so it is an upper bound for a cafeteria, not for phone photos.
  */
 import { createHash } from 'node:crypto';
@@ -36,7 +39,7 @@ import { imageUrl, type Dish } from './nutrition5k';
 
 const DATA = path.resolve('eval/data');
 const OUT = path.resolve('eval/results/photo');
-const VARIANTS = ['app', 'steps', 'refs'] as const;
+const VARIANTS = ['app', 'steps', 'refs', 'refs-weight'] as const;
 type Variant = (typeof VARIANTS)[number];
 
 const { values: args } = parseArgs({
@@ -151,7 +154,8 @@ async function pickRefs(target: string, firstItems: string[], pool: Dish[], k: n
   return out;
 }
 
-function refCaption(d: Dish, i: number): string {
+function refCaption(d: Dish, i: number, weightOnly: boolean): string {
+  if (weightOnly) return `Reference ${i + 1}, weighed: ${Math.round(d.massG)} g of food in total.`;
   const parts = d.ingredients
     .filter((x) => x.grams >= 1)
     .sort((a, b) => b.grams - a.grams)
@@ -225,18 +229,18 @@ async function main() {
   const tuningIds = new Set(tuning.map((d) => d.id));
   const pool = train.filter((d) => !tuningIds.has(d.id));
   const first =
-    variant === 'refs'
+    variant.startsWith('refs')
       ? await readLines(
           split === 'test'
             ? path.resolve('eval/results/google_gemini-3.1-flash-lite-medium.jsonl')
             : path.join(OUT, 'train', 'app-google_gemini-3.1-flash-lite-s1.jsonl'),
         )
       : new Map<string, { items: { name: string }[] }>();
-  if (variant === 'refs' && !first.size) throw new Error('refs needs the first answers: run the app variant with Flash Lite first.');
+  if (variant.startsWith('refs') && !first.size) throw new Error('refs needs the first answers: run the app variant with Flash Lite first.');
 
   const dir = path.join(OUT, split);
   await mkdir(dir, { recursive: true });
-  const out = path.join(dir, `${variant}${variant === 'refs' ? '30m' : ''}-${model.replace(/[^a-zA-Z0-9.-]+/g, '_')}${effort && effort !== 'medium' ? `-${effort}` : ''}-s${sample}.jsonl`);
+  const out = path.join(dir, `${variant}${variant.startsWith('refs') ? '30m' : ''}-${model.replace(/[^a-zA-Z0-9.-]+/g, '_')}${effort && effort !== 'medium' ? `-${effort}` : ''}-s${sample}.jsonl`);
   const done = new Set<string>();
   if (existsSync(out)) for (const l of (await readFile(out, 'utf8')).split('\n')) if (l.trim()) done.add((JSON.parse(l) as Line).dishId);
   const todo = dishes.filter((d) => !done.has(d.id));
@@ -253,14 +257,14 @@ async function main() {
     const body = buildOpenRouterRequest(input, { model, effort }) as unknown as { messages: { role: string; content: unknown }[] };
     let refs: Dish[] = [];
     if (variant === 'steps') body.messages[0].content = STEPS_PROMPT;
-    if (variant === 'refs') {
+    if (variant.startsWith('refs')) {
       refs = await pickRefs(dish.id, (first.get(dish.id)?.items ?? []).map((i) => i.name), pool, 3);
       const refContent = [];
       for (const [i, r] of refs.entries()) {
         const rf = await imageFile(r.id);
         if (!rf) continue;
         refContent.push({ type: 'image_url', image_url: { url: `data:image/jpeg;base64,${await jpeg(rf)}` } });
-        refContent.push({ type: 'text', text: refCaption(r, i) });
+        refContent.push({ type: 'text', text: refCaption(r, i, variant === 'refs-weight') });
       }
       body.messages[0].content = SYSTEM_PROMPT + REFS_NOTE;
       const user = body.messages[1].content as unknown[];
