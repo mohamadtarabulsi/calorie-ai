@@ -2,18 +2,24 @@
 
 Take a photo of a meal, or describe it, and get calories, protein, carbs and fat for each food on the plate. Every food comes back with an estimated weight in grams, so you can fix a portion and the totals update without asking the model again.
 
-How close the estimates are is measured, not assumed: the same code that serves the app runs on 507 weighed dishes from the Nutrition5k dataset. With the default model, Gemini 3.1 Flash Lite, an estimate is off by 81 kcal on an average dish (31.8 percent of the mean) and costs about $0.0015 a photo. A second model's check, blended in the background, brings the photo-only error to 29.6 percent. Typing in the food's weight from a kitchen scale cuts that to 26.4 percent. See [Accuracy](#accuracy), and [eval/ACCURACY.md](eval/ACCURACY.md) for hit and miss rates, which way each model errs, how other apps compare and what was tried to lower the error.
+How close the estimates are is measured, not assumed: the same code that serves the app runs on 507 weighed dishes from the Nutrition5k dataset. With the default model, Gemini 3.1 Flash Lite, an estimate is off by 81 kcal on an average dish (31.8 percent of the mean) and costs about $0.0015 a photo. A second model's check, blended in the background, brings the photo-only error to 29.6 percent. Typing in the food's weight from a kitchen scale cuts that to 26.4 percent. The app shows the doubt too: each photo estimate comes with a likely range, fitted to those same results. See [Accuracy](#accuracy), and [eval/ACCURACY.md](eval/ACCURACY.md) for hit and miss rates, which way each model errs, how other apps compare and what was tried to lower the error.
 
 ![Today, an estimate from a photo, its foods, history and dark mode](docs/screens.webp)
+
+![An estimate with its likely range, the Add screen with barcodes and meals to log again, a scanned product, and weigh-ins with the daily burn they imply](docs/screens-2.webp)
 
 ## What it does
 
 - **Photo or text in.** Take a photo, pick one from your library, or type "two eggs, toast with butter, black coffee". You can add what the photo can't show, such as "cooked in olive oil", and the food's weight if you put it on a scale.
 - **Foods with grams out.** Each food has a weight, nutrition per 100 g and a confidence level. Change the grams with the minus and plus buttons or type a number. Remove a food or add one the photo missed.
+- **A likely range.** A photo estimate of 640 kcal reads "Likely 350 to 910". On the 507 weighed dishes, ranges like this held the real number about 8 times in 10. The range goes away once you fix a portion, since it was measured on untouched estimates.
+- **Barcodes.** Scan a package, or type its number, and the label's nutrition comes from [Open Food Facts](https://world.openfoodfacts.org). No model is involved, and only the number leaves the device.
+- **Log again.** Meals you eat often come back with one tap, with the portions as you last fixed them.
 - **A daily target.** Resting energy from the Mifflin-St Jeor equation, an activity factor and a goal (lose, maintain or gain) give a calorie target and protein, carb and fat targets. You can set your own number instead.
+- **A target that learns.** After two weeks of weigh-ins and logged meals, the app works out what you really burn and offers to use it. See [below](#a-target-from-your-own-log).
 - **Exercise.** 23 activities with MET values from the 2024 Adult Compendium of Physical Activities. Only the energy above resting counts, (MET − 1) × kg × hours, because the daily target already includes resting burn.
 - **History.** Seven and 30 day charts against your goal.
-- **No account.** The log stays on your device. Photos go to the server only to be analyzed and are not stored.
+- **No account.** The log stays on your device. Photos go to the server only to be analyzed and are not stored. A backup saves everything to one file, and restoring it adds what's missing without removing anything.
 
 ## How an estimate is made
 
@@ -24,11 +30,23 @@ How close the estimates are is measured, not assumed: the same code that serves 
 5. The app multiplies grams by the per-100 g values, so editing a portion rescales on the device.
 6. While the first estimate is on screen, the app sends the same photo again as a check, which goes to a second model (Qwen3.8 Flash). Every portion then moves by one factor to the geometric mean of the two totals. If the person has already changed the meal, the app offers the blended total instead of applying it. Photos sent with a note or a weight skip the check, since the blend was only tested on photos alone.
 
+7. Under the total, the app shows a likely range from [`src/core/range.ts`](src/core/range.ts), based on how far estimates of that size were from the truth in the accuracy test.
+
 Refusals, cut-off answers and malformed output each get their own error. The server logs one line per request with the model, time and token counts, and never logs the photo or the visitor's address.
+
+## A target from your own log
+
+Formulas like Mifflin-St Jeor give an average for people of your size, and an activity level is a guess. Your own log says more. If you ate 2,000 kcal a day for four weeks and lost a kilogram and a half, you burned about 2,400 a day, because a kilogram of body weight holds about 7,700 kcal.
+
+[`src/core/weight.ts`](src/core/weight.ts) does this over the last 28 days. It fits a line through the weigh-ins, so one salty dinner doesn't move the answer. It leaves out today and days that look half logged, and takes out exercise the app already counts. Then it averages the result with the formula's, each weighted by how certain it is. It needs five weigh-ins over at least two weeks, with food logged on three days out of four, and says what is missing until then.
+
+This also takes some of the sting out of photo error. The burn is measured in your logged calories. If your estimates run 10 percent low every day, so does the burn, and a target built on it still works. Misses that go both ways partly even out over a month.
+
+The unit tests check it on simulated people: with weights that jump half a kilogram from day to day and a formula up to 500 kcal off, the answer lands within two of its own standard errors at least 93 percent of the time. It has not been tested on real people.
 
 ## Accuracy
 
-The test uses the overhead photos of the Nutrition5k test split: 507 dishes, each built on a scale one ingredient at a time, with nutrition from the USDA Food and Nutrient Database. Each photo goes through the app's resize, prompt and checks, and the estimate is compared with the weighed truth. Nothing is trained or tuned on these dishes. Nutrition5k is public, though, so a model may have seen some of its photos during its own training.
+The test uses the overhead photos of the Nutrition5k test split: 507 dishes, each built on a scale one ingredient at a time, with nutrition from the USDA Food and Nutrient Database. Each photo goes through the app's resize, prompt and checks, and the estimate is compared with the weighed truth. No estimate is trained or tuned on these dishes. (The likely range is fitted to these results, and checked on dishes left out of the fit.) Nutrition5k is public, though, so a model may have seen some of its photos during its own training.
 
 The report gives mean absolute error (MAE) for calories, mass and each macro, MAE as a percent of the mean true value (the measure in Table 3 of the Nutrition5k paper), the share of dishes within 20 percent, signed bias by dish size, the biggest misses, cost per photo and response time. For reference, the paper's models, which were trained on Nutrition5k's own training dishes, reach a calorie MAE of 70.6 kcal (26.1 percent of the mean) from a single photo and 47.6 kcal (18.8 percent) with a depth camera. Always guessing the mean scores 150.8 kcal (60.2 percent).
 
@@ -67,6 +85,7 @@ The full write-up is [eval/ACCURACY.md](eval/ACCURACY.md). In short:
 - **Which way.** Half the estimates are too low and half too high, but not at random. Dishes under 150 kcal come out 21 percent high, and dishes of 700 kcal and over 29 percent low (23 of 24 too low). Dishes with 10 g or more of oil, butter or dressing come out 23 percent low.
 - **Other apps.** In an NIH test of MyFitnessPal, Lose It!, Cal AI and Appediet on 102 weighed meals, all four underestimated by about 250 to 345 kcal, roughly a third ([press release](https://www.eurekalert.org/news-releases/1136415), not yet peer reviewed). Cal AI's own FAQ says it is "about 80% accurate", with no method published.
 - **Why.** The truth is weighed grams times a food table, and a photo shows area, not weight. Flash Lite's weights are off by 27 percent and its calories per gram by 22 percent; fixing either alone still leaves about 26 percent. Only weighing every ingredient reproduces the labels (0.3 percent), so 1 percent is out of reach from a photo.
+- **A food table doesn't fix it.** Several open-source calorie apps take only the food's name and weight from the model and look the calories up. With the dataset's own USDA table, which is the best case, that moved the error from 31.8 to 31.2 percent, too little to tell from chance.
 - **What helps.** Four more runs on all 507 dishes ($3.33) tested what the person could add:
 
 | The person | Error (% of mean) | Dishes within 20% | How it was measured |
@@ -98,7 +117,9 @@ npm run eval:run -- --model claude-haiku-5-5 --mode live --limit 50   # live, wi
 npm run eval:run -- --model google/gemini-3.1-flash-lite             # any OpenRouter vision model
 npm run eval:report                                 # writes eval/RESULTS.md
 npm run eval:improve -- --mode told-weight          # one experiment: table, told-fats, told-weight or told-ingredients
-npm run eval:accuracy                               # every table in eval/ACCURACY.md, from the saved results, no model calls
+npm run eval:accuracy                               # the tables in eval/ACCURACY.md, from the saved results, no model calls
+npm run eval:range                                  # the likely range and how often it holds, no model calls
+npm run eval:lookup                                 # calories from a food table instead of the model, no model calls
 ```
 
 The per-dish results of every run above are saved in [`eval/results`](eval/results), so the tables can be checked without spending anything.
@@ -145,9 +166,9 @@ Import the repository into Vercel. [`vercel.json`](vercel.json) sets the build, 
 api/analyze.ts        Vercel function: POST /api/analyze
 src/app/              screens (Expo Router)
 src/components/       day summary, meal editor, profile form, shared UI
-src/core/             nutrition math, targets, exercise, the model request and its checks
+src/core/             nutrition math, targets, exercise, ranges, barcodes, weigh-ins, backups, the model request and its checks
 src/server/           request handling, rate limits, the calls to the Claude API and OpenRouter
-src/lib/              storage, API client, image resizing
+src/lib/              storage, API client, Open Food Facts client, image resizing, files
 eval/                 Nutrition5k download, test runner, experiments, metrics, reports and saved results
 test/                 unit tests
 ```
@@ -157,6 +178,8 @@ Built with Expo SDK 58, React Native, TypeScript, zod, OpenRouter and the Anthro
 ## Data
 
 Nutrition5k: Thames, Q., Karpur, A., Norris, W., Xia, F., Panait, L., Weyand, T. and Sim, J. "Nutrition5k: Towards Automatic Nutritional Understanding of Generic Food." CVPR 2021. [doi:10.1109/CVPR46437.2021.00879](https://doi.org/10.1109/CVPR46437.2021.00879). The dataset is released under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); the three sample photos in `assets/samples/` come from its test split.
+
+Packaged food: [Open Food Facts](https://world.openfoodfacts.org), made available under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). Volunteers type the entries in, so check anything that looks off against the label. The app looks products up one at a time and ships none of the data, apart from two trimmed entries in the unit tests.
 
 MET values: Herrmann, S. D. et al. "2024 Adult Compendium of Physical Activities." [pacompendium.com](https://pacompendium.com).
 

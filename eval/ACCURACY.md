@@ -1,6 +1,6 @@
 # How accurate Calorie AI is, and what makes it better
 
-December 18, 2026. Every number here comes from the per-dish results saved in [`eval/results`](results). `npm run eval:accuracy` recomputes all of them, with no model calls, into [`eval/results/accuracy.md`](results/accuracy.md), which also has the full tables.
+December 18, 2026. The likely range and the second food-table test were added on December 21. Every number here comes from the per-dish results saved in [`eval/results`](results). `npm run eval:accuracy` recomputes them, with no model calls, into [`eval/results/accuracy.md`](results/accuracy.md), which also has the full tables. The two December 21 additions come from `npm run eval:range` and `npm run eval:lookup`.
 
 ## Short answer
 
@@ -9,12 +9,13 @@ December 18, 2026. Every number here comes from the per-dish results saved in [`
 - **A bigger model does not fix it.** Claude Opus 5.5 did worse than Flash Lite on the same 100 dishes, 37.9 against 29.6 percent, at ten times the cost per photo.
 - **From the photo alone, a second model helps a little.** Blending Flash Lite's total with Qwen3.8 Flash's cut the error from 31.8 to 29.6 percent on all 507 dishes. The app now does this in the background. Showing the model a few other meals from the same kitchen with their weighed grams did better, 27.2 percent, but needs meals someone weighed first. See [Photo only: what else helps](#photo-only-what-else-helps).
 - **The biggest gain comes from the person, not the model.** Telling the model what the food weighs cut the error to 26.4 percent and raised the share of dishes within 20 percent from 35 to 56 percent. The app now has a field for it.
+- **The app now says how unsure it is.** Each photo estimate shows a likely range that held the truth for 78 percent of dishes left out of its fit. It is wide: 0.55 to 1.42 times the estimate on a full plate. See [How wide the doubt is](#how-wide-the-doubt-is).
 - **One percent is not reachable from a photo.** The reference values are grams times a food table, and only weighing every ingredient reproduces them (0.3 percent). Even a packaged food's label may legally understate calories by up to 20 percent.
 - **Other photo apps miss the same way.** In an NIH test, MyFitnessPal, Lose It!, Cal AI and Appediet all underestimated 102 weighed meals by about 250 to 345 kcal, roughly a third. On dishes of 400 kcal or more, Calorie AI's default comes out 17 percent low.
 
 ## How the test works
 
-The test uses the overhead photos of the [Nutrition5k](https://doi.org/10.1109/CVPR46437.2021.00879) test split: 507 dishes from a cafeteria, each built on a scale one ingredient at a time, with calories and macros from USDA values. Each photo goes through the app's own resize, prompt and checks. Nothing is trained or tuned on these dishes. Nutrition5k is public, though, so a model may have seen some of its photos during its own training. The average dish is 255 kcal and 199 g, smaller than a full meal.
+The test uses the overhead photos of the [Nutrition5k](https://doi.org/10.1109/CVPR46437.2021.00879) test split: 507 dishes from a cafeteria, each built on a scale one ingredient at a time, with calories and macros from USDA values. Each photo goes through the app's own resize, prompt and checks. No estimate is trained or tuned on these dishes; only the likely range is fitted to their results. Nutrition5k is public, though, so a model may have seen some of its photos during its own training. The average dish is 255 kcal and 199 g, smaller than a full meal.
 
 | Measure | What it means |
 | --- | --- |
@@ -115,7 +116,35 @@ The studies above report mean absolute percent error, the average of each dish's
 6. **A stronger model reads the same pixels.** Opus 5.5 cost ten times as much per photo and did worse. The missing information is not in the photo, so more reasoning about the photo does not bring it back.
 7. **Real food has no exact answer either.** Under [21 CFR 101.9(g)(5)](https://www.ecfr.gov/current/title-21/section-101.9) a packaged food's calories may be up to 20 percent above the label. USDA values are averages, and two servings of the same dish differ. A 1 percent target would be stricter than the labels people already trust.
 
-Looking foods up in a table did not help on its own (31.8 percent before and after). Once the model has named the foods, the calories per gram are mostly right; the grams are what it gets wrong.
+### A food table doesn't fix it
+
+Many calorie apps take only the food's name and weight from the model and look the calories up in a database. Two tests say that doesn't help much here.
+
+- **The model picks from the table.** Asked to name foods straight from Nutrition5k's own USDA table, with the table supplying the calories, the error was 31.8 percent before and after.
+- **The table replaces the model's calories.** This keeps the foods and grams the model already gave and swaps in the table's calories per gram where the name matches. It is the best case for a lookup, since the reference values come from the same table.
+
+| Calories per gram from | Foods matched | Share of calories | Error (% of mean) | Change (95% CI) |
+| --- | ---: | ---: | ---: | ---: |
+| The model | | | 31.8% | |
+| The table, where the name matches exactly | 189 of 1,436 | 14% | 31.2% | -0.5 points (-1.1 to 0.0) |
+| The table, where the name matches exactly or closely | 571 of 1,436 | 41% | 31.3% | -0.5 points (-1.4 to +0.5) |
+
+Half a point is too little to tell from chance. The model already knows roughly what a gram of rice or chicken holds. How many grams are on the plate is the harder part, and the table can't say. Packaged food is different: a barcode names the exact product, so the app reads those from Open Food Facts.
+
+## How wide the doubt is
+
+An average error says little about the plate in front of you, so the app shows a range. The model's own confidence isn't used, and neither is the gap between the two models. That gap says little about the error (rank correlation 0.15). The range comes from the saved results: true calories divided by the estimate, 10th to 90th percentile, for three sizes of estimate. Between the three points the app interpolates.
+
+| Estimate | Range on a photo alone | Range with the food's weight |
+| --- | ---: | ---: |
+| Under 150 kcal (at about 60) | 0.42 to 2.29 times | 0.71 to 2.21 times |
+| 150 to 400 kcal (at about 270) | 0.65 to 1.63 times | 0.65 to 1.52 times |
+| 400 kcal and over (at about 513 and 581) | 0.55 to 1.42 times | 0.50 to 1.13 times |
+| Dishes inside the range when left out of the fit | 78.4% | 80.0% |
+
+The aim was 80 percent. Nutrition5k photographed some plates twice within minutes, so the check leaves out whole photo sessions (30 minutes apart) instead of single dishes. For the blend the app shows, the photo-only range held 81.4 percent of the 484 dishes that both Flash Lite and Qwen3.8 Flash answered, with Qwen at its default effort. Full table: [`eval/results/range.md`](results/range.md).
+
+Two things stand out. Small plates are wrong by the largest factors. And with the weight given, big estimates tend to be too high, so their range (0.50 to 1.13) sits mostly below the number shown.
 
 ## What was tried
 
@@ -209,13 +238,16 @@ Asking again and spelling out the method barely moved the error. A second model 
 - **Anything the photo can't show.** The free-text field ("cooked in butter") is still there and goes with the weight.
 - **Weighing single foods.** Every food comes back with grams you can edit, and the totals follow. Weighing each food and typing its grams is the route toward the 0.3 percent row.
 - **The default model stays Gemini 3.1 Flash Lite.** It is the most accurate of the full runs, the least biased and the fastest. A larger model was worse.
+- **A likely range.** Every photo estimate shows one until the person changes a portion.
+- **Barcodes for packaged food.** The label's numbers replace the guess.
 - **A second opinion on every photo.** Qwen3.8 Flash checks the total in the background and the app blends the two (31.8 to 29.6 percent). The server setting `ANALYZE_CHECK_MODEL=off` turns it off.
 
-Not built yet: reference meals from the person's own weighed photos, a single follow-up question about oil when the photo shows a salad or something fried, depth from a phone's depth sensor (the paper's trained depth model reached 18.8 percent), barcodes for packaged food, and a model trained on Nutrition5k's 4,059 training dishes.
+Not built yet: reference meals from the person's own weighed photos, a single follow-up question about oil when the photo shows a salad or something fried, depth from a phone's depth sensor (the paper's trained depth model reached 18.8 percent), and a model trained on Nutrition5k's 4,059 training dishes.
 
 ## Limits
 
 - The dishes come from one cafeteria and are small on average. Restaurant and home meals are bigger and hide more fat, which, by the size and fat tables above, means more undercounting.
+- The likely range was fitted on the same cafeteria dishes. On other food, and on phone photos taken from an angle, it may hold the truth less often than 8 times in 10.
 - The photos come from a fixed overhead camera. Phone photos vary in angle, light and distance.
 - The runs where the person "says" something use exact values, so they are best cases. A kitchen scale makes the weight close to exact; a guess about oil would not be.
 - The combinations are computed from saved answers, not run end to end.
