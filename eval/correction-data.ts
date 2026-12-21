@@ -49,6 +49,7 @@ async function main() {
         second: checked ? { kcal: b!.predicted!.kcal, massG: b!.predicted!.massG } : null,
         foods: a.items.map((i) => [i.name, foodGroup(i.name), i.grams, i.kcal]),
         x: checked ? correctionFeatures(answer(a), answer(b!)) : null,
+        xFirst: usable ? correctionFeatures(answer(a), answer(a)) : null,
       });
     }
     console.log(`${set}: ${first.size} first answers, ${second.size} second, ${both} usable pairs`);

@@ -1,0 +1,1661 @@
+{
+"revision": "59603e70c99807af46df9af3c2c507995fdd0029",
+"photos": [
+{
+"meal": "apple001",
+"image": "JPEGImages/apple001S(2).JPG",
+"foods": [
+[
+"apple",
+244.5
+]
+]
+},
+{
+"meal": "apple002",
+"image": "JPEGImages/apple002S(8).JPG",
+"foods": [
+[
+"apple",
+232.5
+]
+]
+},
+{
+"meal": "apple003",
+"image": "JPEGImages/apple003T(1).JPG",
+"foods": [
+[
+"apple",
+219.0
+]
+]
+},
+{
+"meal": "apple004",
+"image": "JPEGImages/apple004T(3).JPG",
+"foods": [
+[
+"apple",
+234.0
+]
+]
+},
+{
+"meal": "apple005",
+"image": "JPEGImages/apple005S(1).JPG",
+"foods": [
+[
+"apple",
+212.5
+]
+]
+},
+{
+"meal": "apple006",
+"image": "JPEGImages/apple006T(4).JPG",
+"foods": [
+[
+"apple",
+238.0
+]
+]
+},
+{
+"meal": "apple007",
+"image": "JPEGImages/apple007S(1).JPG",
+"foods": [
+[
+"apple",
+325.0
+]
+]
+},
+{
+"meal": "apple008",
+"image": "JPEGImages/apple008S(1).JPG",
+"foods": [
+[
+"apple",
+238.0
+]
+]
+},
+{
+"meal": "apple009",
+"image": "JPEGImages/apple009T(2).JPG",
+"foods": [
+[
+"apple",
+288.5
+]
+]
+},
+{
+"meal": "apple010",
+"image": "JPEGImages/apple010S(2).JPG",
+"foods": [
+[
+"apple",
+260.5
+]
+]
+},
+{
+"meal": "apple011",
+"image": "JPEGImages/apple011S(5).JPG",
+"foods": [
+[
+"apple",
+230.0
+]
+]
+},
+{
+"meal": "apple012",
+"image": "JPEGImages/apple012T(5).JPG",
+"foods": [
+[
+"apple",
+246.0
+]
+]
+},
+{
+"meal": "apple013",
+"image": "JPEGImages/apple013S(4).JPG",
+"foods": [
+[
+"apple",
+252.5
+]
+]
+},
+{
+"meal": "apple014",
+"image": "JPEGImages/apple014T(8).JPG",
+"foods": [
+[
+"apple",
+236.0
+]
+]
+},
+{
+"meal": "apple015",
+"image": "JPEGImages/apple015S(2).JPG",
+"foods": [
+[
+"apple",
+293.5
+]
+]
+},
+{
+"meal": "apple016",
+"image": "JPEGImages/apple016S(8).JPG",
+"foods": [
+[
+"apple",
+272.5
+]
+]
+},
+{
+"meal": "apple017",
+"image": "JPEGImages/apple017S(23).JPG",
+"foods": [
+[
+"apple",
+255.0
+]
+]
+},
+{
+"meal": "apple018",
+"image": "JPEGImages/apple018T(11).JPG",
+"foods": [
+[
+"apple",
+231.5
+]
+]
+},
+{
+"meal": "apple019",
+"image": "JPEGImages/apple019T(5).JPG",
+"foods": [
+[
+"apple",
+255.0
+]
+]
+},
+{
+"meal": "banana001",
+"image": "JPEGImages/banana001T(1).JPG",
+"foods": [
+[
+"banana",
+149.8
+]
+]
+},
+{
+"meal": "banana002",
+"image": "JPEGImages/banana002S(1).JPG",
+"foods": [
+[
+"banana",
+156.9
+]
+]
+},
+{
+"meal": "banana003",
+"image": "JPEGImages/banana003S(2).JPG",
+"foods": [
+[
+"banana",
+139.0
+]
+]
+},
+{
+"meal": "banana004",
+"image": "JPEGImages/banana004S(2).JPG",
+"foods": [
+[
+"banana",
+159.6
+]
+]
+},
+{
+"meal": "banana005",
+"image": "JPEGImages/banana005S(3).JPG",
+"foods": [
+[
+"banana",
+153.5
+]
+]
+},
+{
+"meal": "banana006",
+"image": "JPEGImages/banana006T(3).JPG",
+"foods": [
+[
+"banana",
+144.0
+]
+]
+},
+{
+"meal": "banana007",
+"image": "JPEGImages/banana007T(1).JPG",
+"foods": [
+[
+"banana",
+141.4
+]
+]
+},
+{
+"meal": "banana008",
+"image": "JPEGImages/banana008S(2).JPG",
+"foods": [
+[
+"banana",
+155.1
+]
+]
+},
+{
+"meal": "banana009",
+"image": "JPEGImages/banana009S(2).JPG",
+"foods": [
+[
+"banana",
+183.5
+]
+]
+},
+{
+"meal": "banana010",
+"image": "JPEGImages/banana010S(8).JPG",
+"foods": [
+[
+"banana",
+173.5
+]
+]
+},
+{
+"meal": "banana011",
+"image": "JPEGImages/banana011T(9).JPG",
+"foods": [
+[
+"banana",
+128.3
+]
+]
+},
+{
+"meal": "banana012",
+"image": "JPEGImages/banana012S(5).JPG",
+"foods": [
+[
+"banana",
+117.1
+]
+]
+},
+{
+"meal": "banana013",
+"image": "JPEGImages/banana013T(12).JPG",
+"foods": [
+[
+"banana",
+160.1
+]
+]
+},
+{
+"meal": "banana014",
+"image": "JPEGImages/banana014S(9).JPG",
+"foods": [
+[
+"banana",
+157.0
+]
+]
+},
+{
+"meal": "banana015",
+"image": "JPEGImages/banana015T(5).JPG",
+"foods": [
+[
+"banana",
+164.8
+]
+]
+},
+{
+"meal": "bread001",
+"image": "JPEGImages/bread001T(8).JPG",
+"foods": [
+[
+"bread",
+26.6
+]
+]
+},
+{
+"meal": "bread002",
+"image": "JPEGImages/bread002S(6).JPG",
+"foods": [
+[
+"bread",
+28.8
+]
+]
+},
+{
+"meal": "bread003",
+"image": "JPEGImages/bread003S(2).JPG",
+"foods": [
+[
+"bread",
+26.0
+]
+]
+},
+{
+"meal": "bread004",
+"image": "JPEGImages/bread004T(2).JPG",
+"foods": [
+[
+"bread",
+27.7
+]
+]
+},
+{
+"meal": "bread005",
+"image": "JPEGImages/bread005S(2).JPG",
+"foods": [
+[
+"bread",
+26.4
+]
+]
+},
+{
+"meal": "bread006",
+"image": "JPEGImages/bread006S(1).JPG",
+"foods": [
+[
+"bread",
+28.4
+]
+]
+},
+{
+"meal": "bread007",
+"image": "JPEGImages/bread007S(1).JPG",
+"foods": [
+[
+"bread",
+33.0
+]
+]
+},
+{
+"meal": "bun001",
+"image": "JPEGImages/bun001S(7).JPG",
+"foods": [
+[
+"bun",
+80.4
+]
+]
+},
+{
+"meal": "bun002",
+"image": "JPEGImages/bun002S(3).JPG",
+"foods": [
+[
+"bun",
+93.6
+]
+]
+},
+{
+"meal": "bun003",
+"image": "JPEGImages/bun003S(4).JPG",
+"foods": [
+[
+"bun",
+93.2
+]
+]
+},
+{
+"meal": "bun004",
+"image": "JPEGImages/bun004S(1).JPG",
+"foods": [
+[
+"bun",
+83.9
+]
+]
+},
+{
+"meal": "bun005",
+"image": "JPEGImages/bun005T(1).JPG",
+"foods": [
+[
+"bun",
+69.1
+]
+]
+},
+{
+"meal": "bun006",
+"image": "JPEGImages/bun006T(3).JPG",
+"foods": [
+[
+"bun",
+78.3
+]
+]
+},
+{
+"meal": "bun007",
+"image": "JPEGImages/bun007S(2).JPG",
+"foods": [
+[
+"bun",
+84.4
+]
+]
+},
+{
+"meal": "bun008",
+"image": "JPEGImages/bun008S(4).JPG",
+"foods": [
+[
+"bun",
+69.5
+]
+]
+},
+{
+"meal": "doughnut001",
+"image": "JPEGImages/doughnut001T(3).JPG",
+"foods": [
+[
+"doughnut",
+49.0
+]
+]
+},
+{
+"meal": "doughnut002",
+"image": "JPEGImages/doughnut002T(6).JPG",
+"foods": [
+[
+"doughnut",
+65.6
+]
+]
+},
+{
+"meal": "doughnut003",
+"image": "JPEGImages/doughnut003S(2).JPG",
+"foods": [
+[
+"doughnut",
+67.1
+]
+]
+},
+{
+"meal": "doughnut004",
+"image": "JPEGImages/doughnut004T(4).JPG",
+"foods": [
+[
+"doughnut",
+62.5
+]
+]
+},
+{
+"meal": "doughnut005",
+"image": "JPEGImages/doughnut005S(14).JPG",
+"foods": [
+[
+"doughnut",
+64.4
+]
+]
+},
+{
+"meal": "doughnut006",
+"image": "JPEGImages/doughnut006S(13).JPG",
+"foods": [
+[
+"doughnut",
+66.2
+]
+]
+},
+{
+"meal": "doughnut007",
+"image": "JPEGImages/doughnut007S(3).JPG",
+"foods": [
+[
+"doughnut",
+52.4
+]
+]
+},
+{
+"meal": "doughnut008",
+"image": "JPEGImages/doughnut008S(9).JPG",
+"foods": [
+[
+"doughnut",
+54.7
+]
+]
+},
+{
+"meal": "doughnut009",
+"image": "JPEGImages/doughnut009S(5).JPG",
+"foods": [
+[
+"doughnut",
+50.6
+]
+]
+},
+{
+"meal": "egg001",
+"image": "JPEGImages/egg001T(4).JPG",
+"foods": [
+[
+"egg",
+57.0
+]
+]
+},
+{
+"meal": "egg002",
+"image": "JPEGImages/egg002s(9).JPG",
+"foods": [
+[
+"egg",
+62.0
+]
+]
+},
+{
+"meal": "egg003",
+"image": "JPEGImages/egg003S(4).JPG",
+"foods": [
+[
+"egg",
+54.5
+]
+]
+},
+{
+"meal": "egg004",
+"image": "JPEGImages/egg004S(4).JPG",
+"foods": [
+[
+"egg",
+59.2
+]
+]
+},
+{
+"meal": "egg005",
+"image": "JPEGImages/egg005T(4).JPG",
+"foods": [
+[
+"egg",
+59.5
+]
+]
+},
+{
+"meal": "egg006",
+"image": "JPEGImages/egg006T(4).JPG",
+"foods": [
+[
+"egg",
+57.0
+]
+]
+},
+{
+"meal": "egg007",
+"image": "JPEGImages/egg007T(3).JPG",
+"foods": [
+[
+"egg",
+68.9
+]
+]
+},
+{
+"meal": "fired_dough_twist001",
+"image": "JPEGImages/fired_dough_twist001T(6).JPG",
+"foods": [
+[
+"fried dough twist",
+37.8
+]
+]
+},
+{
+"meal": "fired_dough_twist002",
+"image": "JPEGImages/fired_dough_twist002T(5).JPG",
+"foods": [
+[
+"fried dough twist",
+45.9
+]
+]
+},
+{
+"meal": "fired_dough_twist003",
+"image": "JPEGImages/fired_dough_twist003S(10).JPG",
+"foods": [
+[
+"fried dough twist",
+41.7
+]
+]
+},
+{
+"meal": "fired_dough_twist004",
+"image": "JPEGImages/fired_dough_twist004T(6).JPG",
+"foods": [
+[
+"fried dough twist",
+39.6
+]
+]
+},
+{
+"meal": "fired_dough_twist005",
+"image": "JPEGImages/fired_dough_twist005S(9).JPG",
+"foods": [
+[
+"fried dough twist",
+45.1
+]
+]
+},
+{
+"meal": "fired_dough_twist006",
+"image": "JPEGImages/fired_dough_twist006S(7).JPG",
+"foods": [
+[
+"fried dough twist",
+40.2
+]
+]
+},
+{
+"meal": "fired_dough_twist007",
+"image": "JPEGImages/fired_dough_twist007S(5).JPG",
+"foods": [
+[
+"fried dough twist",
+38.4
+]
+]
+},
+{
+"meal": "grape001",
+"image": "JPEGImages/grape001S(12).JPG",
+"foods": [
+[
+"grape",
+448.0
+]
+]
+},
+{
+"meal": "grape002",
+"image": "JPEGImages/grape002T(5).JPG",
+"foods": [
+[
+"grape",
+219.5
+]
+]
+},
+{
+"meal": "lemon001",
+"image": "JPEGImages/lemon001S(16).JPG",
+"foods": [
+[
+"lemon",
+94.2
+]
+]
+},
+{
+"meal": "lemon002",
+"image": "JPEGImages/lemon002T(24).JPG",
+"foods": [
+[
+"lemon",
+97.5
+]
+]
+},
+{
+"meal": "lemon003",
+"image": "JPEGImages/lemon003S(11).JPG",
+"foods": [
+[
+"lemon",
+92.3
+]
+]
+},
+{
+"meal": "lemon004",
+"image": "JPEGImages/lemon004T(4).JPG",
+"foods": [
+[
+"lemon",
+90.1
+]
+]
+},
+{
+"meal": "litchi001",
+"image": "JPEGImages/litchi001T(1).JPG",
+"foods": [
+[
+"litchi",
+38.4
+]
+]
+},
+{
+"meal": "litchi002",
+"image": "JPEGImages/litchi002S(8).JPG",
+"foods": [
+[
+"litchi",
+39.8
+]
+]
+},
+{
+"meal": "litchi003",
+"image": "JPEGImages/litchi003S(7).JPG",
+"foods": [
+[
+"litchi",
+51.5
+]
+]
+},
+{
+"meal": "litchi004",
+"image": "JPEGImages/litchi004S(2).JPG",
+"foods": [
+[
+"litchi",
+40.9
+]
+]
+},
+{
+"meal": "litchi005",
+"image": "JPEGImages/litchi005S(3).JPG",
+"foods": [
+[
+"litchi",
+39.0
+]
+]
+},
+{
+"meal": "mango001",
+"image": "JPEGImages/mango001T(7).JPG",
+"foods": [
+[
+"mango",
+192.3
+]
+]
+},
+{
+"meal": "mango002",
+"image": "JPEGImages/mango002T(10).JPG",
+"foods": [
+[
+"mango",
+150.5
+]
+]
+},
+{
+"meal": "mango003",
+"image": "JPEGImages/mango003T(5).JPG",
+"foods": [
+[
+"mango",
+203.0
+]
+]
+},
+{
+"meal": "mango004",
+"image": "JPEGImages/mango004T(8).JPG",
+"foods": [
+[
+"mango",
+55.1
+]
+]
+},
+{
+"meal": "mango005",
+"image": "JPEGImages/mango005T(10).JPG",
+"foods": [
+[
+"mango",
+68.3
+]
+]
+},
+{
+"meal": "mango006",
+"image": "JPEGImages/mango006T(9).JPG",
+"foods": [
+[
+"mango",
+87.6
+]
+]
+},
+{
+"meal": "mango007",
+"image": "JPEGImages/mango007S(11).JPG",
+"foods": [
+[
+"mango",
+70.9
+]
+]
+},
+{
+"meal": "mango008",
+"image": "JPEGImages/mango008S(1).JPG",
+"foods": [
+[
+"mango",
+99.7
+]
+]
+},
+{
+"meal": "mango009",
+"image": "JPEGImages/mango009T(12).JPG",
+"foods": [
+[
+"mango",
+86.2
+]
+]
+},
+{
+"meal": "mango010",
+"image": "JPEGImages/mango010T(1).JPG",
+"foods": [
+[
+"mango",
+104.3
+]
+]
+},
+{
+"meal": "mix001",
+"image": "JPEGImages/mix001S(1).JPG",
+"foods": [
+[
+"apple",
+219.0
+],
+[
+"orange",
+197.9
+]
+]
+},
+{
+"meal": "mix002",
+"image": "JPEGImages/mix002S(1).JPG",
+"foods": [
+[
+"apple",
+238.0
+],
+[
+"banana",
+155.1
+]
+]
+},
+{
+"meal": "mix003",
+"image": "JPEGImages/mix003S(2).JPG",
+"foods": [
+[
+"apple",
+236.0
+],
+[
+"kiwi",
+127.5
+]
+]
+},
+{
+"meal": "mix004",
+"image": "JPEGImages/mix004T(2).JPG",
+"foods": [
+[
+"apple",
+252.5
+],
+[
+"kiwi",
+169.0
+]
+]
+},
+{
+"meal": "mix005",
+"image": "JPEGImages/mix005T(4).JPG",
+"foods": [
+[
+"mango",
+192.3
+],
+[
+"kiwi",
+152.2
+]
+]
+},
+{
+"meal": "mix006",
+"image": "JPEGImages/mix006S(1).JPG",
+"foods": [
+[
+"banana",
+128.3
+],
+[
+"mango",
+150.5
+]
+]
+},
+{
+"meal": "mix007",
+"image": "JPEGImages/mix007S(1).JPG",
+"foods": [
+[
+"banana",
+117.1
+],
+[
+"mango",
+203.0
+]
+]
+},
+{
+"meal": "mix008",
+"image": "JPEGImages/mix008T(2).JPG",
+"foods": [
+[
+"banana",
+160.1
+],
+[
+"tomato",
+154.2
+]
+]
+},
+{
+"meal": "mix009",
+"image": "JPEGImages/mix009T(1).JPG",
+"foods": [
+[
+"lemon",
+94.2
+],
+[
+"orange",
+232.5
+]
+]
+},
+{
+"meal": "mix010",
+"image": "JPEGImages/mix010S(6).JPG",
+"foods": [
+[
+"lemon",
+97.5
+],
+[
+"tomato",
+186.4
+]
+]
+},
+{
+"meal": "mix011",
+"image": "JPEGImages/mix011T(1).JPG",
+"foods": [
+[
+"orange",
+234.0
+],
+[
+"tomato",
+173.4
+]
+]
+},
+{
+"meal": "mix012",
+"image": "JPEGImages/mix012T(4).JPG",
+"foods": [
+[
+"lemon",
+92.3
+],
+[
+"orange",
+222.0
+]
+]
+},
+{
+"meal": "mix013",
+"image": "JPEGImages/mix013S(3).JPG",
+"foods": [
+[
+"lemon",
+90.1
+],
+[
+"pear",
+249.0
+]
+]
+},
+{
+"meal": "mix014",
+"image": "JPEGImages/mix014T(4).JPG",
+"foods": [
+[
+"mango",
+86.2
+],
+[
+"pear",
+205.5
+]
+]
+},
+{
+"meal": "mooncake001",
+"image": "JPEGImages/mooncake001T(10).JPG",
+"foods": [
+[
+"mooncake",
+39.9
+]
+]
+},
+{
+"meal": "mooncake002",
+"image": "JPEGImages/mooncake002T(12).JPG",
+"foods": [
+[
+"mooncake",
+43.8
+]
+]
+},
+{
+"meal": "mooncake003",
+"image": "JPEGImages/mooncake003T(6).JPG",
+"foods": [
+[
+"mooncake",
+45.1
+]
+]
+},
+{
+"meal": "mooncake004",
+"image": "JPEGImages/mooncake004T(4).JPG",
+"foods": [
+[
+"mooncake",
+41.8
+]
+]
+},
+{
+"meal": "mooncake005",
+"image": "JPEGImages/mooncake005T(2).JPG",
+"foods": [
+[
+"mooncake",
+47.3
+]
+]
+},
+{
+"meal": "mooncake006",
+"image": "JPEGImages/mooncake006S(1).JPG",
+"foods": [
+[
+"mooncake",
+126.0
+]
+]
+},
+{
+"meal": "orange001",
+"image": "JPEGImages/orange001T(1).JPG",
+"foods": [
+[
+"orange",
+220.5
+]
+]
+},
+{
+"meal": "orange002",
+"image": "JPEGImages/orange002T(2).JPG",
+"foods": [
+[
+"orange",
+197.9
+]
+]
+},
+{
+"meal": "orange003",
+"image": "JPEGImages/orange003T(7).JPG",
+"foods": [
+[
+"orange",
+202.5
+]
+]
+},
+{
+"meal": "orange004",
+"image": "JPEGImages/orange004S(3).JPG",
+"foods": [
+[
+"orange",
+218.0
+]
+]
+},
+{
+"meal": "orange005",
+"image": "JPEGImages/orange005S(4).JPG",
+"foods": [
+[
+"orange",
+138.9
+]
+]
+},
+{
+"meal": "orange006",
+"image": "JPEGImages/orange006S(3).JPG",
+"foods": [
+[
+"orange",
+179.3
+]
+]
+},
+{
+"meal": "orange007",
+"image": "JPEGImages/orange007T(2).JPG",
+"foods": [
+[
+"orange",
+184.8
+]
+]
+},
+{
+"meal": "orange008",
+"image": "JPEGImages/orange008S(7).JPG",
+"foods": [
+[
+"orange",
+232.5
+]
+]
+},
+{
+"meal": "orange009",
+"image": "JPEGImages/orange009S(3).JPG",
+"foods": [
+[
+"orange",
+209.5
+]
+]
+},
+{
+"meal": "orange010",
+"image": "JPEGImages/orange010S(3).JPG",
+"foods": [
+[
+"orange",
+234.0
+]
+]
+},
+{
+"meal": "orange011",
+"image": "JPEGImages/orange011S(8).JPG",
+"foods": [
+[
+"orange",
+222.0
+]
+]
+},
+{
+"meal": "orange012",
+"image": "JPEGImages/orange012T(1).JPG",
+"foods": [
+[
+"orange",
+177.3
+]
+]
+},
+{
+"meal": "orange013",
+"image": "JPEGImages/orange013T(5).JPG",
+"foods": [
+[
+"orange",
+162.3
+]
+]
+},
+{
+"meal": "orange014",
+"image": "JPEGImages/orange014T(1).JPG",
+"foods": [
+[
+"orange",
+167.5
+]
+]
+},
+{
+"meal": "orange015",
+"image": "JPEGImages/orange015S(5).JPG",
+"foods": [
+[
+"orange",
+179.7
+]
+]
+},
+{
+"meal": "pear001",
+"image": "JPEGImages/pear001T(5).JPG",
+"foods": [
+[
+"pear",
+249.0
+]
+]
+},
+{
+"meal": "pear002",
+"image": "JPEGImages/pear002S(3).JPG",
+"foods": [
+[
+"pear",
+205.5
+]
+]
+},
+{
+"meal": "pear003",
+"image": "JPEGImages/pear003T(13).JPG",
+"foods": [
+[
+"pear",
+280.0
+]
+]
+},
+{
+"meal": "pear004",
+"image": "JPEGImages/pear004S(10).JPG",
+"foods": [
+[
+"pear",
+247.0
+]
+]
+},
+{
+"meal": "pear005",
+"image": "JPEGImages/pear005T(6).JPG",
+"foods": [
+[
+"pear",
+197.5
+]
+]
+},
+{
+"meal": "pear006",
+"image": "JPEGImages/pear006T(9).JPG",
+"foods": [
+[
+"pear",
+200.5
+]
+]
+},
+{
+"meal": "peach001",
+"image": "JPEGImages/peach001S(16).JPG",
+"foods": [
+[
+"peach",
+103.8
+]
+]
+},
+{
+"meal": "peach002",
+"image": "JPEGImages/peach002T(2).JPG",
+"foods": [
+[
+"peach",
+105.8
+]
+]
+},
+{
+"meal": "peach003",
+"image": "JPEGImages/peach003T(1).JPG",
+"foods": [
+[
+"peach",
+108.1
+]
+]
+},
+{
+"meal": "peach004",
+"image": "JPEGImages/peach004S(18).JPG",
+"foods": [
+[
+"peach",
+96.2
+]
+]
+},
+{
+"meal": "peach005",
+"image": "JPEGImages/peach005T(6).JPG",
+"foods": [
+[
+"peach",
+158.5
+]
+]
+},
+{
+"meal": "plum001",
+"image": "JPEGImages/plum001S(22).JPG",
+"foods": [
+[
+"plum",
+151.8
+]
+]
+},
+{
+"meal": "plum002",
+"image": "JPEGImages/plum002T(4).JPG",
+"foods": [
+[
+"plum",
+90.7
+]
+]
+},
+{
+"meal": "plum003",
+"image": "JPEGImages/plum003S(7).JPG",
+"foods": [
+[
+"plum",
+103.3
+]
+]
+},
+{
+"meal": "plum004",
+"image": "JPEGImages/plum004T(4).JPG",
+"foods": [
+[
+"plum",
+106.9
+]
+]
+},
+{
+"meal": "qiwi001",
+"image": "JPEGImages/qiwi001T(3).JPG",
+"foods": [
+[
+"kiwi",
+154.4
+]
+]
+},
+{
+"meal": "qiwi002",
+"image": "JPEGImages/qiwi002T(3).JPG",
+"foods": [
+[
+"kiwi",
+154.9
+]
+]
+},
+{
+"meal": "qiwi003",
+"image": "JPEGImages/qiwi003T(4).JPG",
+"foods": [
+[
+"kiwi",
+144.6
+]
+]
+},
+{
+"meal": "qiwi004",
+"image": "JPEGImages/qiwi004S(6).JPG",
+"foods": [
+[
+"kiwi",
+185.8
+]
+]
+},
+{
+"meal": "qiwi005",
+"image": "JPEGImages/qiwi005T(3).JPG",
+"foods": [
+[
+"kiwi",
+196.0
+]
+]
+},
+{
+"meal": "qiwi006",
+"image": "JPEGImages/qiwi006S(6).JPG",
+"foods": [
+[
+"kiwi",
+127.5
+]
+]
+},
+{
+"meal": "qiwi007",
+"image": "JPEGImages/qiwi007T(6).JPG",
+"foods": [
+[
+"kiwi",
+152.2
+]
+]
+},
+{
+"meal": "qiwi008",
+"image": "JPEGImages/qiwi008S(7).JPG",
+"foods": [
+[
+"kiwi",
+52.1
+]
+]
+},
+{
+"meal": "sachima001",
+"image": "JPEGImages/sachima001T(2).JPG",
+"foods": [
+[
+"sachima",
+37.6
+]
+]
+},
+{
+"meal": "sachima002",
+"image": "JPEGImages/sachima002S(3).JPG",
+"foods": [
+[
+"sachima",
+32.9
+]
+]
+},
+{
+"meal": "sachima003",
+"image": "JPEGImages/sachima003S(5).JPG",
+"foods": [
+[
+"sachima",
+29.0
+]
+]
+},
+{
+"meal": "sachima004",
+"image": "JPEGImages/sachima004S(7).JPG",
+"foods": [
+[
+"sachima",
+33.4
+]
+]
+},
+{
+"meal": "sachima005",
+"image": "JPEGImages/sachima005T(15).JPG",
+"foods": [
+[
+"sachima",
+32.7
+]
+]
+},
+{
+"meal": "tomato001",
+"image": "JPEGImages/tomato001S(7).JPG",
+"foods": [
+[
+"tomato",
+214.5
+]
+]
+},
+{
+"meal": "tomato002",
+"image": "JPEGImages/tomato002T(14).JPG",
+"foods": [
+[
+"tomato",
+154.2
+]
+]
+},
+{
+"meal": "tomato003",
+"image": "JPEGImages/tomato003T(5).JPG",
+"foods": [
+[
+"tomato",
+186.4
+]
+]
+},
+{
+"meal": "tomato004",
+"image": "JPEGImages/tomato004T(1).JPG",
+"foods": [
+[
+"tomato",
+173.4
+]
+]
+}
+]
+}

@@ -12,6 +12,8 @@
  * --set fpb   Food Portion Benchmark (Sanatbyek et al., 2025; CC BY-NC 4.0): Central Asian food,
  *             weighed, no calories. One phone photo for every food and portion size, picked by
  *             hash and listed in eval/phone-fpb.json. Photos download on the first run.
+ * --set ecu   ECUSTFD (Liang & Li, 2017): single foods, mostly fruit and buns, next to a coin,
+ *             weighed. One photo for every object, listed in eval/phone-ecu.json.
  *
  * Photos stay out of the repo. Answers go to eval/results/phone/<set>/ and a rerun picks up
  * where the last one stopped.
@@ -149,6 +151,19 @@ async function foodPortions(dir: string): Promise<Photo[]> {
   return photos;
 }
 
+async function singleFoods(dir: string): Promise<Photo[]> {
+  await mkdir(dir, { recursive: true });
+  const { revision, photos }: { revision: string; photos: { meal: string; image: string; foods: [string, number][] }[] } = JSON.parse(await readFile(path.resolve('eval/phone-ecu.json'), 'utf8'));
+  const out: Photo[] = [];
+  for (const p of photos) {
+    const file = path.join(dir, path.basename(p.image));
+    await download(`https://raw.githubusercontent.com/Liang-yc/ECUSTFD-resized-/${revision}/${encodeURI(p.image)}`, file);
+    const foods = p.foods.map(([name, grams]) => ({ name, grams }));
+    out.push({ id: path.basename(p.image, '.JPG'), meal: p.meal, file, truth: { kcal: null, massG: foods.reduce((s, f) => s + f.grams, 0), fatG: null, carbsG: null, proteinG: null }, foods });
+  }
+  return out;
+}
+
 /** Same size and quality as the app's upload: long edge at most 1024 px, JPEG 0.75. */
 async function jpeg(file: string): Promise<string> {
   const buf = await sharp(file).rotate().resize({ width: 1024, height: 1024, fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 75 }).toBuffer();
@@ -160,9 +175,10 @@ const describe = (err: unknown) =>
 
 async function main() {
   const set = args.set!;
-  if (set !== 'nvr' && set !== 'fpb') throw new Error('--set must be nvr or fpb');
+  const loaders: Record<string, (dir: string) => Promise<Photo[]>> = { nvr: nutritionVerse, fpb: foodPortions, ecu: singleFoods };
+  if (!loaders[set]) throw new Error(`--set must be one of: ${Object.keys(loaders).join(', ')}`);
   const dir = path.resolve(args.dir ?? path.join('eval/data/phone', set));
-  let photos = set === 'nvr' ? await nutritionVerse(dir) : await foodPortions(dir);
+  let photos = await loaders[set](dir);
   photos.sort((a, b) => order(a.id).localeCompare(order(b.id)));
   if (args['per-meal']) {
     const seen = new Map<string, number>();
