@@ -19,7 +19,7 @@ export type FoodItem = {
 
 export type MealSlot = 'breakfast' | 'lunch' | 'dinner' | 'snack';
 
-export type MealSource = 'photo' | 'text' | 'sample';
+export type MealSource = 'photo' | 'text' | 'sample' | 'barcode' | 'repeat';
 
 export type Meal = {
   id: string;
@@ -47,6 +47,9 @@ export type Exercise = {
   kcal: number;
 };
 
+/** Body weight on one day. */
+export type WeighIn = { date: string; kg: number };
+
 export type Sex = 'female' | 'male';
 export type ActivityLevel = 'sedentary' | 'light' | 'moderate' | 'active' | 'very_active';
 export type Goal = 'lose' | 'maintain' | 'gain';
@@ -62,6 +65,8 @@ export type Profile = {
   units: Units;
   /** When set, replaces the computed daily calorie target. */
   kcalOverride?: number;
+  /** Daily burn measured from the log and weigh-ins. When set, replaces the formula's. */
+  measuredKcal?: number;
 };
 
 /** What the server returns for one analyzed meal. */

@@ -47,8 +47,16 @@
         "expo-image-picker",
         {
           "photosPermission": "Calorie AI uses your photos to estimate the nutrition of a meal.",
-          "cameraPermission": "Calorie AI uses the camera to photograph meals and estimate their nutrition.",
+          "cameraPermission": "Calorie AI uses the camera to photograph meals and scan barcodes on packaged food.",
           "microphonePermission": false
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Calorie AI uses the camera to photograph meals and scan barcodes on packaged food.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
         }
       ]
     ],

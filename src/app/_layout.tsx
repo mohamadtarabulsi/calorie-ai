@@ -43,6 +43,7 @@ function Gate({ fontsReady }: { fontsReady: boolean }) {
       <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Today' }} />
       <Stack.Screen name="welcome" options={{ headerShown: false, title: 'Welcome' }} />
       <Stack.Screen name="add" options={{ presentation: 'modal', title: 'Add a meal' }} />
+      <Stack.Screen name="scan" options={{ presentation: 'modal', title: 'Scan a barcode' }} />
       <Stack.Screen name="review" options={{ title: 'Estimate', headerShown: false }} />
       <Stack.Screen name="meal/[id]" options={{ title: 'Meal' }} />
       <Stack.Screen name="exercise" options={{ presentation: 'modal', title: 'Add exercise' }} />

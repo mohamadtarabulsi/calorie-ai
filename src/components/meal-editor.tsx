@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { SLOT_LABELS } from '@/core/dates';
 import { itemNutrients, sumItems, totalGrams } from '@/core/nutrition';
+import { likelyRange, type RangeKind } from '@/core/range';
 import type { Confidence, FoodItem, MealSlot } from '@/core/types';
 import { analyze, ApiError } from '@/lib/api';
 import { grams, kcal } from '@/lib/format';
@@ -28,16 +29,20 @@ export function MealEditor({
   draft,
   onChange,
   sample,
+  range,
   note,
 }: {
   draft: Draft;
   onChange: (d: Draft) => void;
   sample?: Sample;
+  /** Set while the total is still the model's own photo estimate, to show how far off it can be. */
+  range?: RangeKind;
   /** Shown under the totals, such as the second model's check. */
   note?: ReactNode;
 }) {
   const c = useColors();
   const total = sumItems(draft.items);
+  const likely = range ? likelyRange(total.kcal, range) : null;
   const setItems = (items: FoodItem[]) => onChange({ ...draft, items });
 
   return (
@@ -56,6 +61,16 @@ export function MealEditor({
           kcal
         </T>
       </View>
+      {likely ? (
+        <View style={styles.likely}>
+          <T v="label">
+            Likely {kcal(likely.low)} to {kcal(likely.high)}
+          </T>
+          <T v="small" muted>
+            On 507 lab-weighed dishes, a range like this held the real number about 8 times in 10.
+          </T>
+        </View>
+      ) : null}
 
       <MacroSplit protein={total.protein} carbs={total.carbs} fat={total.fat} />
 
@@ -170,7 +185,8 @@ function ItemRow({
   const commit = (value: number) => {
     const g = Math.max(1, Math.min(5000, Math.round(value)));
     setText(String(g));
-    onGrams(g);
+    // Leaving the field without a change isn't an edit.
+    if (g !== item.grams) onGrams(g);
   };
 
   return (
@@ -282,6 +298,7 @@ function AddMissing({ onAdd }: { onAdd: (items: FoodItem[]) => void }) {
 const styles = StyleSheet.create({
   title: { ...type.title, fontSize: 24, lineHeight: 30, letterSpacing: -0.3, paddingVertical: 2 },
   total: { flexDirection: 'row', alignItems: 'baseline', gap: 6, marginTop: space.sm },
+  likely: { gap: 1, marginTop: 2 },
   split: { flexDirection: 'row', height: 10, borderRadius: 5, overflow: 'hidden', gap: 3, marginTop: space.md },
   legend: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, marginTop: space.sm },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 5 },

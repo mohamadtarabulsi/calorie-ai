@@ -43,8 +43,14 @@ export function restingKcal(p: Pick<Profile, 'sex' | 'age' | 'heightCm' | 'weigh
   return p.sex === 'male' ? base + 5 : base - 161;
 }
 
-export function maintenanceKcal(p: Profile): number {
+/** Daily burn by formula: resting energy times an activity factor. */
+export function formulaKcal(p: Profile): number {
   return restingKcal(p) * ACTIVITY_FACTORS[p.activity];
+}
+
+/** Daily burn, measured from the person's own log if they chose that, else by formula. */
+export function maintenanceKcal(p: Profile): number {
+  return p.measuredKcal ?? formulaKcal(p);
 }
 
 export function dailyKcalTarget(p: Profile): number {

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Bar, Card, Screen, Section, Segmented, T } from '@/components/ui';
+import { WeightCard } from '@/components/weight-card';
 import { dayKey, dayLabel, lastDays, shortWeekday } from '@/core/dates';
 import { dailyKcalTarget } from '@/core/targets';
 import { kcal } from '@/lib/format';
@@ -80,6 +81,10 @@ export default function HistoryScreen() {
           The dashed line is your goal of {kcal(goal)} calories. Red days went over.
         </T>
       </Card>
+
+      <Section title="Weight">
+        <WeightCard profile={state.profile} />
+      </Section>
 
       <Section title="Days">
         {logged.length === 0 ? <T v="small" muted>No meals logged in this range yet.</T> : null}

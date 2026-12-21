@@ -5,10 +5,17 @@ import { useState } from 'react';
 import { Image, Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { Button, Card, Field, Screen, Section, T } from '@/components/ui';
+import { slotForTime } from '@/core/dates';
+import { sumItems } from '@/core/nutrition';
+import { mealsToRepeat } from '@/core/repeat';
+import type { Meal } from '@/core/types';
+import { kcal } from '@/lib/format';
+import { newId } from '@/lib/ids';
 import { MAX_TEXT } from '@/lib/limits';
 import { pickPhoto, prepareAsset, preparePhoto } from '@/lib/image';
 import { putPending, type PendingInput } from '@/lib/pending';
 import { SAMPLES } from '@/lib/samples';
+import { useStore } from '@/lib/store';
 import { space, useColors } from '@/lib/theme';
 
 export default function AddScreen() {
@@ -16,7 +23,10 @@ export default function AddScreen() {
   const [text, setText] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const { state } = useStore();
   const c = useColors();
+  const now = new Date();
+  const again = mealsToRepeat(state.meals, now, slotForTime(now));
 
   const open = (input: PendingInput) => {
     const id = putPending(input);
@@ -47,6 +57,15 @@ export default function AddScreen() {
     open({ kind: 'photo', previewUri: Asset.fromModule(image).uri, prepared, sampleId: id });
   };
 
+  const repeat = (meal: Meal) =>
+    open({
+      kind: 'known',
+      source: 'repeat',
+      title: meal.title,
+      items: meal.items.map((i) => ({ ...i, id: newId() })),
+      thumbnail: meal.thumbnail,
+    });
+
   const describe = () => {
     const t = text.trim();
     if (t.length < 2) return;
@@ -66,6 +85,58 @@ export default function AddScreen() {
         />
         <Tile icon="images" title="Choose a photo" detail="From your library" loading={busy === 'library'} onPress={() => choose('library')} />
       </View>
+
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Scan a barcode"
+        onPress={() => router.replace({ pathname: '/scan', params: date ? { date } : {} })}
+        style={({ pressed }) => ({ marginTop: 10, opacity: pressed ? 0.6 : 1 })}>
+        <Card style={styles.scan}>
+          <View style={[styles.scanIcon, { backgroundColor: c.primarySoft }]}>
+            <Ionicons name="barcode-outline" size={24} color={c.primary} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <T v="label">Scan a barcode</T>
+            <T v="small" muted>
+              Label numbers for packaged food
+            </T>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={c.faint} />
+        </Card>
+      </Pressable>
+
+      {again.length > 0 ? (
+        <Section title="Log again">
+          <Card style={{ paddingHorizontal: space.md, paddingVertical: space.xs }}>
+            {again.map((m, i) => (
+              <Pressable
+                key={m.id}
+                accessibilityRole="button"
+                accessibilityLabel={`Log ${m.title} again`}
+                onPress={() => repeat(m)}
+                style={({ pressed }) => [
+                  styles.again,
+                  i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.line },
+                  { opacity: pressed ? 0.6 : 1 },
+                ]}>
+                {m.thumbnail ? (
+                  <Image source={{ uri: m.thumbnail }} style={styles.againImage} accessibilityIgnoresInvertColors />
+                ) : (
+                  <View style={[styles.againImage, { backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center' }]}>
+                    <Ionicons name={m.source === 'barcode' ? 'barcode-outline' : 'restaurant-outline'} size={18} color={c.muted} />
+                  </View>
+                )}
+                <T v="label" numberOfLines={1} style={{ flex: 1 }}>
+                  {m.title}
+                </T>
+                <T v="small" muted>
+                  {kcal(sumItems(m.items).kcal)} kcal
+                </T>
+              </Pressable>
+            ))}
+          </Card>
+        </Section>
+      ) : null}
 
       <Section title="Or describe it">
         <Card style={{ padding: space.md, gap: space.md }}>
@@ -159,6 +230,10 @@ const styles = StyleSheet.create({
   tile: {},
   tileCard: { padding: space.lg, minHeight: 150 },
   tileIcon: { width: 46, height: 46, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  scan: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md },
+  scanIcon: { width: 46, height: 46, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  again: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm },
+  againImage: { width: 40, height: 40, borderRadius: 11 },
   samples: { flexDirection: 'row', gap: 10 },
   sample: { flex: 1, gap: 6 },
   sampleImage: { width: '100%', aspectRatio: 1, borderRadius: 16, overflow: 'hidden' },

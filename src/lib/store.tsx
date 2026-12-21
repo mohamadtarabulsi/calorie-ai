@@ -1,16 +1,22 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useContext, useEffect, useMemo, useReducer, useRef, type ReactNode } from 'react';
 
+import { mergeBackup, trimThumbnails, type Log } from '@/core/backup';
 import { add, sumItems, ZERO } from '@/core/nutrition';
-import type { Exercise, Meal, Nutrients, Profile } from '@/core/types';
+import type { Exercise, Meal, Nutrients, Profile, WeighIn } from '@/core/types';
+import { withWeighIn } from '@/core/weight';
 
 const STORAGE_KEY = 'calorie-ai/v1';
+/** Where a log that can't be read is put aside, so the next save doesn't wipe it. */
+const UNREADABLE_KEY = 'calorie-ai/unreadable';
 
 export type State = {
   loaded: boolean;
   profile: Profile | null;
   meals: Meal[];
   exercises: Exercise[];
+  /** One a day, oldest first. */
+  weights: WeighIn[];
 };
 
 type Saved = Omit<State, 'loaded'> & { version: 1 };
@@ -22,9 +28,12 @@ export type Action =
   | { type: 'deleteMeal'; id: string }
   | { type: 'addExercise'; exercise: Exercise }
   | { type: 'deleteExercise'; id: string }
+  | { type: 'weighIn'; weighIn: WeighIn }
+  | { type: 'deleteWeighIn'; date: string }
+  | { type: 'restore'; backup: Log }
   | { type: 'clear' };
 
-export const initialState: State = { loaded: false, profile: null, meals: [], exercises: [] };
+export const initialState: State = { loaded: false, profile: null, meals: [], exercises: [], weights: [] };
 
 export function reducer(state: State, action: Action): State {
   switch (action.type) {
@@ -34,6 +43,7 @@ export function reducer(state: State, action: Action): State {
         profile: action.saved?.profile ?? null,
         meals: action.saved?.meals ?? [],
         exercises: action.saved?.exercises ?? [],
+        weights: action.saved?.weights ?? [],
       };
     case 'setProfile':
       return { ...state, profile: action.profile };
@@ -50,6 +60,16 @@ export function reducer(state: State, action: Action): State {
       return { ...state, exercises: [...state.exercises, action.exercise] };
     case 'deleteExercise':
       return { ...state, exercises: state.exercises.filter((e) => e.id !== action.id) };
+    case 'weighIn': {
+      const weights = withWeighIn(state.weights, action.weighIn);
+      // The newest weigh-in is also the weight the formula uses.
+      const profile = state.profile && { ...state.profile, weightKg: weights[weights.length - 1].kg };
+      return { ...state, weights, profile };
+    }
+    case 'deleteWeighIn':
+      return { ...state, weights: state.weights.filter((w) => w.date !== action.date) };
+    case 'restore':
+      return { ...state, ...mergeBackup(state, action.backup) };
     case 'clear':
       return { ...initialState, loaded: true };
   }
@@ -73,7 +93,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     AsyncStorage.getItem(STORAGE_KEY)
-      .then((text) => dispatch({ type: 'load', saved: text ? (JSON.parse(text) as Saved) : null }))
+      .then(async (text) => {
+        let saved: Saved | null = null;
+        try {
+          saved = text ? (JSON.parse(text) as Saved) : null;
+        } catch {
+          await AsyncStorage.setItem(UNREADABLE_KEY, text ?? '');
+        }
+        dispatch({ type: 'load', saved });
+      })
       .catch(() => dispatch({ type: 'load', saved: null }));
   }, []);
 
@@ -81,7 +109,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (!state.loaded) return;
     if (saveTimer.current) clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(() => {
-      const saved: Saved = { version: 1, profile: state.profile, meals: state.meals, exercises: state.exercises };
+      const saved: Saved = {
+        version: 1,
+        profile: state.profile,
+        meals: trimThumbnails(state.meals),
+        exercises: state.exercises,
+        weights: state.weights,
+      };
       AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(saved)).catch(() => {});
     }, 250);
   }, [state]);

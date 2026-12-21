@@ -9,6 +9,7 @@ import { dayKey, slotForTime, SLOT_LABELS } from '@/core/dates';
 import { composeHint, parsePlateGrams, PLATE_GRAMS } from '@/core/hints';
 import { applySecondOpinion } from '@/core/blend';
 import { sumItems } from '@/core/nutrition';
+import type { RangeKind } from '@/core/range';
 import type { FoodItem, Meal } from '@/core/types';
 import { analyze, ApiError, type AnalyzeBody } from '@/lib/api';
 import { newId } from '@/lib/ids';
@@ -31,7 +32,9 @@ type Check =
   | { kind: 'applied'; before: number; after: number; model: string }
   | { kind: 'offered'; items: FoodItem[]; after: number; model: string };
 
-async function body(input: PendingInput, hint?: string): Promise<AnalyzeBody> {
+type AskInput = Exclude<PendingInput, { kind: 'known' }>;
+
+async function body(input: AskInput, hint?: string): Promise<AnalyzeBody> {
   if (input.kind === 'text') return { kind: 'text', text: input.text };
   const photo = await input.prepared;
   return { kind: 'photo', image: photo.base64, mediaType: 'image/jpeg', ...(hint ? { hint } : {}) };
@@ -44,14 +47,19 @@ export default function ReviewScreen() {
   const c = useColors();
   const insets = useSafeAreaInsets();
 
-  const [status, setStatus] = useState<Status>({ kind: 'loading', started: Date.now() });
-  const [draft, setDraft] = useState<Draft | null>(null);
+  const known = input?.kind === 'known' ? input : undefined;
+  const [status, setStatus] = useState<Status>(known ? { kind: 'ready' } : { kind: 'loading', started: Date.now() });
+  const [draft, setDraft] = useState<Draft | null>(
+    known ? { title: known.title, slot: known.slot ?? slotForTime(new Date()), items: known.items, notes: known.notes } : null,
+  );
   const [model, setModel] = useState<string | undefined>();
   const [hint, setHint] = useState('');
   const [plate, setPlate] = useState('');
-  const [thumbnail, setThumbnail] = useState<string | undefined>();
+  const [thumbnail, setThumbnail] = useState<string | undefined>(known?.thumbnail);
   const [elapsed, setElapsed] = useState(0);
   const [check, setCheck] = useState<Check>({ kind: 'off' });
+  /** The model's own items and which measured range fits them. An edit replaces the items, so the range goes. */
+  const [estimate, setEstimate] = useState<{ items: FoodItem[]; range: RangeKind } | null>(null);
   const abort = useRef<AbortController | null>(null);
   const checkAbort = useRef<AbortController | null>(null);
   /** The first answer's items, to tell whether the person has edited them since. */
@@ -77,6 +85,7 @@ export default function ReviewScreen() {
       if (draftRef.current?.items === first) {
         firstItems.current = blended;
         setDraft((prev) => (prev ? { ...prev, items: blended } : prev));
+        setEstimate({ items: blended, range: 'photo' });
         setCheck({ kind: 'applied', before, after, model: second.model });
       } else {
         setCheck({ kind: 'offered', items: blended, after, model: second.model });
@@ -88,8 +97,8 @@ export default function ReviewScreen() {
   }, []);
 
   const run = useCallback(
-    async (withHint?: string) => {
-      if (!input) return;
+    async (withHint?: string, weighed = false) => {
+      if (!input || input.kind === 'known') return;
       abort.current?.abort();
       checkAbort.current?.abort();
       setCheck({ kind: 'off' });
@@ -113,6 +122,7 @@ export default function ReviewScreen() {
           return;
         }
         firstItems.current = r.items;
+        setEstimate(request.kind === 'photo' ? { items: r.items, range: weighed ? 'weighed' : 'photo' } : null);
         setDraft((prev) => ({
           title: r.title,
           slot: prev?.slot ?? slotForTime(new Date()),
@@ -169,7 +179,7 @@ export default function ReviewScreen() {
       slot: draft.slot,
       title: draft.title.trim() || 'Meal',
       items: draft.items,
-      source: sample ? 'sample' : input.kind,
+      source: sample ? 'sample' : input.kind === 'known' ? input.source : input.kind,
       thumbnail,
       notes: draft.notes,
       model: check.kind === 'applied' ? `${model} + ${check.model}` : model,
@@ -178,7 +188,9 @@ export default function ReviewScreen() {
     router.dismissTo({ pathname: '/', params: params.date && params.date !== dayKey(now) ? { date: params.date } : {} });
   };
 
-  const sentHint = composeHint(parsePlateGrams(plate), hint);
+  const plateGrams = parsePlateGrams(plate);
+  const sentHint = composeHint(plateGrams, hint);
+  const runAgain = () => run(sentHint, plateGrams !== undefined);
   const ready = status.kind === 'ready' && draft;
 
   return (
@@ -204,6 +216,7 @@ export default function ReviewScreen() {
               draft={draft}
               onChange={setDraft}
               sample={sample}
+              range={estimate && draft.items === estimate.items ? estimate.range : undefined}
               note={
                 <CheckLine
                   check={check}
@@ -211,6 +224,7 @@ export default function ReviewScreen() {
                     if (check.kind !== 'offered') return;
                     const before = Math.round(sumItems(draft.items).kcal);
                     setDraft({ ...draft, items: check.items });
+                    setEstimate({ items: check.items, range: 'photo' });
                     setCheck({ kind: 'applied', before, after: check.after, model: check.model });
                   }}
                 />
@@ -236,7 +250,7 @@ export default function ReviewScreen() {
                   onChangeText={setHint}
                   maxLength={MAX_HINT}
                 />
-                <Button title="Estimate again" kind="secondary" onPress={() => run(sentHint)} disabled={!sentHint} />
+                <Button title="Estimate again" kind="secondary" onPress={runAgain} disabled={!sentHint} />
               </View>
             ) : null}
           </>
@@ -264,7 +278,7 @@ export default function ReviewScreen() {
                   <T v="label" style={{ textAlign: 'center' }}>
                     {status.message}
                   </T>
-                  <Button title="Try again" onPress={() => run(sentHint)} style={styles.centerButton} />
+                  <Button title="Try again" onPress={runAgain} style={styles.centerButton} />
                 </>
               ) : null}
             </View>

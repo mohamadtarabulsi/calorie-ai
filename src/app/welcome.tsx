@@ -5,8 +5,10 @@ import { StyleSheet, View } from 'react-native';
 
 import { ProfileForm } from '@/components/profile-form';
 import { Button, Card, Screen, Section, T } from '@/components/ui';
+import { readBackup } from '@/core/backup';
 import { dailyKcalTarget, DEFAULT_PROFILE } from '@/core/targets';
 import type { Profile } from '@/core/types';
+import { pickJson } from '@/lib/files';
 import { kcal } from '@/lib/format';
 import { useStore } from '@/lib/store';
 import { space, useColors } from '@/lib/theme';
@@ -14,11 +16,25 @@ import { space, useColors } from '@/lib/theme';
 export default function WelcomeScreen() {
   const { dispatch } = useStore();
   const [profile, setProfile] = useState<Profile>(DEFAULT_PROFILE);
+  const [error, setError] = useState<string | null>(null);
   const c = useColors();
 
   const start = (p: Profile) => {
     dispatch({ type: 'setProfile', profile: p });
     router.replace('/');
+  };
+
+  const restore = async () => {
+    setError(null);
+    try {
+      const text = await pickJson();
+      if (text === null) return;
+      const backup = readBackup(text);
+      dispatch({ type: 'restore', backup: { ...backup, profile: backup.profile ?? profile } });
+      router.replace('/');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Couldn't read that file.");
+    }
   };
 
   return (
@@ -41,6 +57,12 @@ export default function WelcomeScreen() {
       </Section>
 
       <Button title="Skip and use 2,000 a day" kind="plain" onPress={() => start({ ...DEFAULT_PROFILE, kcalOverride: 2000 })} style={{ marginTop: space.lg }} />
+      <Button title="Restore from a backup" kind="plain" onPress={restore} />
+      {error ? (
+        <T v="small" style={{ color: c.over, textAlign: 'center' }}>
+          {error}
+        </T>
+      ) : null}
     </Screen>
   );
 }

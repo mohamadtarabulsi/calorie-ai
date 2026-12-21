@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Linking, View } from 'react-native';
 
+import { Backup } from '@/components/backup';
 import { ProfileForm } from '@/components/profile-form';
 import { Button, Card, Chip, Field, Screen, Section, T } from '@/components/ui';
 import { dailyKcalTarget, macroTargets, maintenanceKcal } from '@/core/targets';
@@ -18,6 +19,8 @@ export default function ProfileScreen() {
   const profile = state.profile;
   if (!profile) return <Screen>{null}</Screen>;
 
+  const latest = state.weights.at(-1);
+  const formKey = `${latest?.date}-${latest?.kg}-${state.meals.length}`;
   const target = macroTargets(profile);
 
   return (
@@ -43,7 +46,8 @@ export default function ProfileScreen() {
         </View>
         {!profile.kcalOverride ? (
           <T v="small" muted style={{ marginTop: space.sm }}>
-            You burn about {kcal(maintenanceKcal(profile))} a day (Mifflin-St Jeor resting rate times your activity).
+            You burn about {kcal(maintenanceKcal(profile))} a day (
+            {profile.measuredKcal ? 'measured from your log and weigh-ins' : 'Mifflin-St Jeor resting rate times your activity'}).
             {profile.goal === 'lose' ? ' Eating 500 less loses about 1 lb a week.' : ''}
             {profile.goal === 'gain' ? ' Eating 300 more is a slow, mostly lean gain.' : ''}
           </T>
@@ -52,7 +56,8 @@ export default function ProfileScreen() {
 
       <Section title="About you">
         <Card style={{ padding: space.lg }}>
-          <ProfileForm value={profile} onChange={(p) => dispatch({ type: 'setProfile', profile: p })} />
+          {/* The key refills the form when a weigh-in or a restored backup changes the profile elsewhere. */}
+          <ProfileForm key={formKey} value={profile} onChange={(p) => dispatch({ type: 'setProfile', profile: p })} />
         </Card>
       </Section>
 
@@ -76,13 +81,15 @@ export default function ProfileScreen() {
         <T v="small" muted>
           Photos and descriptions go to the server only to be estimated and are not stored there. Your log stays on this device. Estimates
           come from an AI model that names each food, guesses its weight and looks up typical nutrition, and the app checks that the
-          numbers add up. Portions are the hardest part, so adjust the grams when you know better.
+          numbers add up. Portions are the hardest part, so adjust the grams when you know better. Barcodes are looked up in Open Food Facts, which gets only the number.
         </T>
         <Button title="Code and accuracy results" kind="plain" onPress={() => Linking.openURL(REPO)} style={{ alignSelf: 'flex-start', marginTop: space.sm }} />
       </Section>
 
       <Section title="Data">
+        <Backup />
         <Button
+          style={{ marginTop: space.lg }}
           title={confirmClear ? 'Tap again to delete everything' : 'Delete all data on this device'}
           kind="danger"
           onPress={() => {
@@ -92,7 +99,7 @@ export default function ProfileScreen() {
         />
         {confirmClear ? (
           <T v="small" style={{ color: c.over, marginTop: space.sm }}>
-            This removes your profile, meals and exercise.
+            This removes your profile, meals, exercise and weigh-ins.
           </T>
         ) : null}
       </Section>
