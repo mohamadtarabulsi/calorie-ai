@@ -1,0 +1,1522 @@
+[
+{
+"meal": "achichuk_average",
+"image": "FPB_Dataset/RGB/test/images/achichuk_average_RGB_IMG_4154_JPG.rf.2479956895b81440b23464402d501fe0.jpg"
+},
+{
+"meal": "achichuk_big",
+"image": "FPB_Dataset/RGB/test/images/achichuk_big_RGB_IMG_4110_JPG.rf.5e1bb9fefc1c38cf5f98c51474cb2e29.jpg"
+},
+{
+"meal": "achichuk_small",
+"image": "FPB_Dataset/RGB/test/images/achichuk_small_RGB_IMG_4192_JPG.rf.272e77b00586379f003c57ef5f8c818b.jpg"
+},
+{
+"meal": "apple_strudel_average",
+"image": "FPB_Dataset/RGB/val/images/apple_strudel_average_RGB_IMG_20240522_151727_jpg.rf.a149dd608f1b709e0c3548e9748f191f.jpg"
+},
+{
+"meal": "apple_strudel_big",
+"image": "FPB_Dataset/RGB/val/images/apple_strudel_big_RGB_IMG_20240522_150332_jpg.rf.98d0adeb21e3a79411fb142bc294be7b.jpg"
+},
+{
+"meal": "apple_strudel_small",
+"image": "FPB_Dataset/RGB/val/images/apple_strudel_small_RGB_IMG_3857_jpeg.rf.4d1f53e79b0b6a9b6fb3649e00be5404.jpg"
+},
+{
+"meal": "balqaymaq_average",
+"image": "FPB_Dataset/RGB/train/images/balqaymaq_average_RGB_IMG_20240729_144829_jpg.rf.944920cedbde1600dad6db1a2b52f062.jpg"
+},
+{
+"meal": "balqaymaq_big",
+"image": "FPB_Dataset/RGB/train/images/balqaymaq_big_RGB_IMG_6833_JPG.rf.8ac466be0bfdeb31aff2485f1b3778cf.jpg"
+},
+{
+"meal": "balqaymaq_small",
+"image": "FPB_Dataset/RGB/train/images/balqaymaq_small_RGB_IMG_7181_JPG.rf.9653e2c81205d44f5899ecedf4496931.jpg"
+},
+{
+"meal": "bauyrsak_average",
+"image": "FPB_Dataset/RGB/test/images/bauyrsak_average_RGB_IMG_9022_3_png.rf.de4c341f27e9419ae5006c2d7bf215b9.jpg"
+},
+{
+"meal": "bauyrsak_big",
+"image": "FPB_Dataset/RGB/test/images/bauyrsak_big_RGB_IMG_20240517_163243_jpg.rf.56c43c0b6e0d6a99c3e0ffd9b09d9653.jpg"
+},
+{
+"meal": "bauyrsak_small",
+"image": "FPB_Dataset/RGB/test/images/bauyrsak_small_RGB_IMG_1365_5_png.rf.74650ff59f1a03fd69dc3a9acdef40d1.jpg"
+},
+{
+"meal": "beef_average",
+"image": "FPB_Dataset/RGB/train/images/beef_average_RGB_IMG_9181_2_png.rf.307623286357b7aeafef6ba498ae4653.jpg"
+},
+{
+"meal": "beef_cutlet_average",
+"image": "FPB_Dataset/RGB/test/images/beef_cutlet_average_RGB_IMG_6132_jpeg.rf.8234e691a8582f80ee862d3add4e2174.jpg"
+},
+{
+"meal": "beef_cutlet_big",
+"image": "FPB_Dataset/RGB/test/images/beef_cutlet_big_RGB_IMG_2679_jpeg.rf.55bc2dbf30b52fbe4071dbe6b13e27c5.jpg"
+},
+{
+"meal": "beef_cutlet_small",
+"image": "FPB_Dataset/RGB/test/images/beef_cutlet_small_RGB_IMG_6196_jpeg.rf.595532f023e04daca469dbb8bf8cd9f7.jpg"
+},
+{
+"meal": "beef_small",
+"image": "FPB_Dataset/RGB/train/images/beef_small_RGB_IMG_5481_5_png.rf.49a24d05ac5430a37c8293a3b6f05aa1.jpg"
+},
+{
+"meal": "beefstroganov_average",
+"image": "FPB_Dataset/RGB/test/images/beefstroganov_average_RGB_IMG_6487_JPG.rf.3af0bc10b1c1fb1cc25821c96117defe.jpg"
+},
+{
+"meal": "beefstroganov_big",
+"image": "FPB_Dataset/RGB/test/images/beefstroganov_big_RGB_IMG_6434_JPG.rf.0b0e074ac4d290df053ef2c56735ce35.jpg"
+},
+{
+"meal": "beefstroganov_small",
+"image": "FPB_Dataset/RGB/test/images/beefstroganov_small_RGB_IMG_5034_JPG.rf.2076e677f8655b796115f2b9bf7f059f.jpg"
+},
+{
+"meal": "beet_salad_average",
+"image": "FPB_Dataset/RGB/test/images/beet_salad_average_RGB_IMG_3414_3_png.rf.75e34e51dbd8aa92c5831a692246f4ee.jpg"
+},
+{
+"meal": "beet_salad_big",
+"image": "FPB_Dataset/RGB/test/images/beet_salad_big_RGB_20240517_184637_jpg.rf.89cd0644bc54abd9c078037d362e62ae.jpg"
+},
+{
+"meal": "beet_salad_small",
+"image": "FPB_Dataset/RGB/test/images/beet_salad_small_RGB_IMG_3514_1_png.rf.096348ac81e8290d55f86f77fbc34c28.jpg"
+},
+{
+"meal": "beshbarmak_average",
+"image": "FPB_Dataset/RGB/test/images/beshbarmak_average_RGB_IMG_1332_5_png.rf.eaedcb361d4fd789e49eb7c3e9a64622.jpg"
+},
+{
+"meal": "beshbarmak_big",
+"image": "FPB_Dataset/RGB/test/images/beshbarmak_big_RGB_IMG_9372_7_png.rf.b4d08523946118ebb43f681e1abefb45.jpg"
+},
+{
+"meal": "beshbarmak_small",
+"image": "FPB_Dataset/RGB/test/images/beshbarmak_small_RGB_IMG_5824_5_png.rf.9ac474c88d1ca32b359b56606ef84d58.jpg"
+},
+{
+"meal": "bliny_average",
+"image": "FPB_Dataset/RGB/val/images/bliny_average_RGB_IMG_3654_jpeg.rf.9ba6a9cfdea66666c3b55887830335bf.jpg"
+},
+{
+"meal": "bliny_big",
+"image": "FPB_Dataset/RGB/val/images/bliny_big_RGB_IMG_20240522_133916_jpg.rf.976b7a6ab92075275a7cfeda00cb2626.jpg"
+},
+{
+"meal": "bliny_small",
+"image": "FPB_Dataset/RGB/val/images/bliny_small_RGB_IMG_3728_jpeg.rf.6cc54ddc95815d91ab599248b47fe2ad.jpg"
+},
+{
+"meal": "borek_average",
+"image": "FPB_Dataset/RGB/train/images/borek_average_RGB_IMG_4319_JPG.rf.d9a7e562828aff5fa3c04a16187b3254.jpg"
+},
+{
+"meal": "borek_big",
+"image": "FPB_Dataset/RGB/train/images/borek_big_RGB_IMG_5793_JPG.rf.7b384d572bfa9d8767c761631e3669be.jpg"
+},
+{
+"meal": "borek_small",
+"image": "FPB_Dataset/RGB/train/images/borek_small_RGB_IMG_5936_JPG.rf.d12264e24f670925a34f61c017a0f76b.jpg"
+},
+{
+"meal": "borsh_average",
+"image": "FPB_Dataset/RGB/train/images/borsh_average_RGB_IMG_7489_JPG.rf.e070e35e052529780143b617b28ecb27.jpg"
+},
+{
+"meal": "borsh_big",
+"image": "FPB_Dataset/RGB/train/images/borsh_big_RGB_IMG_6312_JPG.rf.b8b1b64cf045cd45095ea1e7c9ba3f27.jpg"
+},
+{
+"meal": "borsh_small",
+"image": "FPB_Dataset/RGB/train/images/borsh_small_RGB_IMG_6524_JPG.rf.444eeaa485921f88017af4ed6a980760.jpg"
+},
+{
+"meal": "bread_average",
+"image": "FPB_Dataset/RGB/train/images/bread_average_RGB_IMG_2018_6_png.rf.0e895adead91fab35e47c79af1984b33.jpg"
+},
+{
+"meal": "bread_big",
+"image": "FPB_Dataset/RGB/train/images/bread_big_RGB_IMG_4283_jpeg.rf.7a80a461af03a74dae2024ccf2e4fca4.jpg"
+},
+{
+"meal": "bread_small",
+"image": "FPB_Dataset/RGB/train/images/bread_small_RGB_IMG_2008_6_png.rf.0e02dd0d1de255e30363a77a1811a9b3.jpg"
+},
+{
+"meal": "broccoli_average",
+"image": "FPB_Dataset/RGB/train/images/broccoli_average_RGB_IMG_1347_JPG.rf.da55955998ca3580537791abdc12f664.jpg"
+},
+{
+"meal": "broccoli_big",
+"image": "FPB_Dataset/RGB/train/images/broccoli_big_RGB_IMG_5225_JPG.rf.a657183f27602e7e68c50f200ece43c6.jpg"
+},
+{
+"meal": "broccoli_small",
+"image": "FPB_Dataset/RGB/train/images/broccoli_small_RGB_IMG_5496_JPG.rf.1a05c66dbf5abde2672cd103e5aef00b.jpg"
+},
+{
+"meal": "buckwheat_average",
+"image": "FPB_Dataset/RGB/test/images/buckwheat_average_RGB_IMG_6180_jpeg.rf.c767a9417d22eefbdb95d8695109d896.jpg"
+},
+{
+"meal": "buckwheat_big",
+"image": "FPB_Dataset/RGB/test/images/buckwheat_big_RGB_IMG_2697_jpeg.rf.f0cd8726996272859d0ed9741f2c1388.jpg"
+},
+{
+"meal": "buckwheat_small",
+"image": "FPB_Dataset/RGB/test/images/buckwheat_small_RGB_IMG_6216_jpeg.rf.b2a116c0f160ac833d94cc90c35ae72b.jpg"
+},
+{
+"meal": "buckwheat_with_sausages_big",
+"image": "FPB_Dataset/RGB/train/images/buckwheat_with_sausages_big_RGB_IMG_4590_jpeg.rf.14eec8614960ac7aa93726e9592d5881.jpg"
+},
+{
+"meal": "bukteme_average",
+"image": "FPB_Dataset/RGB/test/images/bukteme_average_RGB_IMG_20240517_143948_jpg.rf.de17f2166de06d45ba735f5e1bdddb00.jpg"
+},
+{
+"meal": "bukteme_big",
+"image": "FPB_Dataset/RGB/test/images/bukteme_big_RGB_IMG_20240517_142801_jpg.rf.584d46578b62e77e2f882deb8cc8b869.jpg"
+},
+{
+"meal": "bukteme_small",
+"image": "FPB_Dataset/RGB/test/images/bukteme_small_RGB_IMG_20240517_165642_jpg.rf.eec09e8bcf911b943defb9d437777ef5.jpg"
+},
+{
+"meal": "bun_average",
+"image": "FPB_Dataset/RGB/train/images/bun_average_RGB_IMG_20240510_144004_1_jpg.rf.5ba5d58fa376f5c7d834f7cfacbcd1cc.jpg"
+},
+{
+"meal": "bun_big",
+"image": "FPB_Dataset/RGB/train/images/bun_big_RGB_Copy-of-IMG_20240510_135941_jpg.rf.ce952b3e7115f7d8c17b5dc0f28fc803.jpg"
+},
+{
+"meal": "burger_average",
+"image": "FPB_Dataset/RGB/val/images/burger_average_rgb_IMG_0670_2_png.rf.b2ac09643545ee86623a0bd022eed48c.jpg"
+},
+{
+"meal": "burger_big",
+"image": "FPB_Dataset/RGB/val/images/burger_big_RGB_IMG_5208_JPG.rf.186b804406152053bc676d0d4b113bc7.jpg"
+},
+{
+"meal": "burger_small",
+"image": "FPB_Dataset/RGB/val/images/burger_small_rgb_IMG_0742_3_png.rf.e7e021fec6e5db3e29d8a354f7cbd77e.jpg"
+},
+{
+"meal": "butter_big",
+"image": "FPB_Dataset/RGB/train/images/butter_big_RGB_IMG_20240729_135642_jpg.rf.a4a25acc48b88574d0927ebf8ea6b2b8.jpg"
+},
+{
+"meal": "caesar_salad_average",
+"image": "FPB_Dataset/RGB/train/images/caesar_salad_average_RGB_IMG_2904_4_png.rf.110531ade970b3b057c3533b9d5ed444.jpg"
+},
+{
+"meal": "caesar_salad_big",
+"image": "FPB_Dataset/RGB/test/images/caesar_salad_big_RGB_IMG_20240517_142502_jpg.rf.9dd3423258a45801cff25a93f3248bec.jpg"
+},
+{
+"meal": "caesar_salad_small",
+"image": "FPB_Dataset/RGB/train/images/caesar_salad_small_RGB_IMG_3040_0_png.rf.c52433f27cbcfb5f9596795e9ceb0eae.jpg"
+},
+{
+"meal": "cereal_average",
+"image": "FPB_Dataset/RGB/test/images/cereal_average_RGB_IMG_6336_JPG.rf.cf593c53a3846d4bb91897b2153cdc8d.jpg"
+},
+{
+"meal": "cereal_big",
+"image": "FPB_Dataset/RGB/test/images/cereal_big_RGB_IMG_6151_JPG.rf.d61ca24629e6286d42a8a860136db2cc.jpg"
+},
+{
+"meal": "cereal_small",
+"image": "FPB_Dataset/RGB/test/images/cereal_small_RGB_IMG_4847_JPG.rf.f3822618b8fab41bb26dc459a4057322.jpg"
+},
+{
+"meal": "chak_chak_average",
+"image": "FPB_Dataset/RGB/test/images/chak_chak_average_RGB_IMG_1697_6_png.rf.40a1c05c987929cf9f0866f572bb4fd9.jpg"
+},
+{
+"meal": "chak_chak_big",
+"image": "FPB_Dataset/RGB/test/images/chak_chak_big_RGB_IMG_1598_4_png.rf.505303e1366b6d5072d73c3f1291de8b.jpg"
+},
+{
+"meal": "chak_chak_small",
+"image": "FPB_Dataset/RGB/test/images/chak_chak_small_RGB_IMG_1796_2_png.rf.b955c60ee08e9919db2ece6769eb53cd.jpg"
+},
+{
+"meal": "cheburek_average",
+"image": "FPB_Dataset/RGB/test/images/cheburek_average_24050602_RGB_high_ref_B_jpg.rf.753edf0d62948d80c0600c04eeae2f84.jpg"
+},
+{
+"meal": "cheburek_big",
+"image": "FPB_Dataset/RGB/train/images/cheburek_big_24050601_RGB_low_ref_D_jpg.rf.d32c97bf6aaa1951e4673a03d541d8ba.jpg"
+},
+{
+"meal": "cheese_sticks_average",
+"image": "FPB_Dataset/RGB/train/images/cheese_sticks_average_RGB_IMG_5426_JPG.rf.857efde98fb3dce2b20146ddcd1ae2c6.jpg"
+},
+{
+"meal": "cheese_sticks_big",
+"image": "FPB_Dataset/RGB/train/images/cheese_sticks_big_RGB_IMG_5262_JPG.rf.274dbb104b79ebbd8f3fc967e9915f0a.jpg"
+},
+{
+"meal": "cheese_sticks_small",
+"image": "FPB_Dataset/RGB/train/images/cheese_sticks_small_RGB_IMG_1476_JPG.rf.5e3d26c280c30a69e944c3b30a491768.jpg"
+},
+{
+"meal": "cheesecake_average",
+"image": "FPB_Dataset/RGB/test/images/cheesecake_average_RGB_IMG_4609_jpeg.rf.bf6826cdb64f2a2303c1ad44074e9401.jpg"
+},
+{
+"meal": "cheesecake_big",
+"image": "FPB_Dataset/RGB/test/images/cheesecake_big_RGB_IMG_4541_jpeg.rf.b9bf9580ea6dd31860ad9eabab74e401.jpg"
+},
+{
+"meal": "cheesecake_small",
+"image": "FPB_Dataset/RGB/test/images/cheesecake_small_RGB_IMG_4678_jpeg.rf.1eb6d1d3b3e8e8c0f9f382e5ae46c871.jpg"
+},
+{
+"meal": "chelpek_average",
+"image": "FPB_Dataset/RGB/test/images/chelpek_average_RGB_IMG_9580_8_png.rf.f9c6bb302d1906d33aac18d606fdc145.jpg"
+},
+{
+"meal": "chelpek_big",
+"image": "FPB_Dataset/RGB/test/images/chelpek_big_RGB_IMG_9530_15_png.rf.91d6962055bcc40377e156124d56202b.jpg"
+},
+{
+"meal": "chelpek_small",
+"image": "FPB_Dataset/RGB/test/images/chelpek_small_RGB_IMG_1553_0_png.rf.2af73991cfe541e77b1f5e596689e4ca.jpg"
+},
+{
+"meal": "chicken_average",
+"image": "FPB_Dataset/RGB/train/images/chicken_average_RGB_IMG_5382_1_png.rf.0d378760e1a4a8df8bfd3168f8cc6998.jpg"
+},
+{
+"meal": "chicken_in_plum_average",
+"image": "FPB_Dataset/RGB/train/images/chicken_in_plum_average_RGB_IMG_3392_7_png.rf.60348420558c60bc78dc65fd5b5563b0.jpg"
+},
+{
+"meal": "chicken_in_plum_big",
+"image": "FPB_Dataset/RGB/train/images/chicken_in_plum_big_RGB_20240517_185435_jpg.rf.618b8353f58192f1bd4e2b29db1fbb38.jpg"
+},
+{
+"meal": "chicken_in_plum_small",
+"image": "FPB_Dataset/RGB/train/images/chicken_in_plum_small_RGB_IMG_3468_6_png.rf.1aa9ea4efc0d21c8a8ca7e7b39032967.jpg"
+},
+{
+"meal": "chicken_small",
+"image": "FPB_Dataset/RGB/train/images/chicken_small_RGB_IMG_5393_6_png.rf.a9c54e27294a6aa333ca4cc068fd72b7.jpg"
+},
+{
+"meal": "chicken_thigh_with_mashed_potatoe_big",
+"image": "FPB_Dataset/RGB/train/images/chicken_thigh_with_mashed_potatoe_big_RGB_IMG_4301_JPG.rf.9c211a97d2d950729cf92cd3280f97d4.jpg"
+},
+{
+"meal": "chicken_with_mashed_potato_average",
+"image": "FPB_Dataset/RGB/test/images/chicken_with_mashed_potato_average_RGB_IMG_3438_4_png.rf.cedda25e11d1ab93fbadcc860a10582b.jpg"
+},
+{
+"meal": "chicken_with_mashed_potato_small",
+"image": "FPB_Dataset/RGB/test/images/chicken_with_mashed_potato_small_RGB_IMG_3530_5_png.rf.80afab512511f2eff0a9f475e6050a7c.jpg"
+},
+{
+"meal": "chocolate_average",
+"image": "FPB_Dataset/RGB/train/images/chocolate_average_RGB_IMG_7768_JPG.rf.d4f9d7f71287b90b50c57918f0383870.jpg"
+},
+{
+"meal": "chocolate_big",
+"image": "FPB_Dataset/RGB/train/images/chocolate_big_RGB_IMG_3380_JPG.rf.4d97bb41f354dba47e37cbbfe3e16599.jpg"
+},
+{
+"meal": "chocolate_small",
+"image": "FPB_Dataset/RGB/test/images/chocolate_small_RGB_IMG20240805173335_jpg.rf.eab21e610b1d8dc5a99654fe3c22f4ea.jpg"
+},
+{
+"meal": "ciabatta_1_big",
+"image": "FPB_Dataset/RGB/train/images/ciabatta_1_big_RGB_IMG_6955_JPG.rf.615c4752f42f377c3ad1e8025508d38a.jpg"
+},
+{
+"meal": "ciabatta_average",
+"image": "FPB_Dataset/RGB/train/images/ciabatta_average_RGB_IMG_20240729_143941_jpg.rf.235b49f252e586b1b39ef0ecbb5d32af.jpg"
+},
+{
+"meal": "ciabatta_big",
+"image": "FPB_Dataset/RGB/train/images/ciabatta_big_RGB_IMG_20240729_133939_jpg.rf.ea307c058e6c76ac2357080db10b2071.jpg"
+},
+{
+"meal": "ciabatta_small",
+"image": "FPB_Dataset/RGB/train/images/ciabatta_small_RGB_IMG_7200_JPG.rf.317432d95cc61831676bb72128036da1.jpg"
+},
+{
+"meal": "cottage_cheese_average",
+"image": "FPB_Dataset/RGB/test/images/cottage_cheese_average_RGB_IMG_20240510_144517_jpg.rf.44ffe51485052309d56f29b4ce8eea2c.jpg"
+},
+{
+"meal": "cottage_cheese_big",
+"image": "FPB_Dataset/RGB/test/images/cottage_cheese_big_RGB_IMG_20240510_135457_jpg.rf.83f72a346e0e706aa6f518f2c7fb47e9.jpg"
+},
+{
+"meal": "cottage_cheese_small",
+"image": "FPB_Dataset/RGB/test/images/cottage_cheese_small_RGB_IMG_1309_2_png.rf.f81ac167b91c7d4e70407b8a5e4b1482.jpg"
+},
+{
+"meal": "croissant_average",
+"image": "FPB_Dataset/RGB/train/images/croissant_average_RGB_IMG_7008_JPG.rf.dfe56a3e377e124c6ead9c97f4cbd92c.jpg"
+},
+{
+"meal": "croissant_big",
+"image": "FPB_Dataset/RGB/train/images/croissant_big_RGB_IMG_6788_JPG.rf.ee521b809dfcafd2b8e07020d52b8b30.jpg"
+},
+{
+"meal": "cupcake_1_average",
+"image": "FPB_Dataset/RGB/train/images/cupcake_1_average_RGB_IMG_20240729_154302_jpg.rf.bc85fd06bc2831d8b55449e1f1ff101b.jpg"
+},
+{
+"meal": "cupcake_average",
+"image": "FPB_Dataset/RGB/train/images/cupcake_average_RGB_IMG_7019_JPG.rf.74182091a5c78fee94322d96042cc64b.jpg"
+},
+{
+"meal": "cupcakes_big",
+"image": "FPB_Dataset/RGB/train/images/cupcakes_big_RGB_IMG_6853_JPG.rf.05f1e796b93ddd7c9a22c2b90c773c82.jpg"
+},
+{
+"meal": "dapanji_average",
+"image": "FPB_Dataset/RGB/train/images/dapanji_average_RGB_IMG_6759_JPG.rf.f86f07355f21474a6f2f371d03aa1e81.jpg"
+},
+{
+"meal": "dapanji_big",
+"image": "FPB_Dataset/RGB/test/images/dapanji_big_RGB_IMG_7734_JPG.rf.e47fe52459151d379a356dfc5c0bd230.jpg"
+},
+{
+"meal": "dapanji_small",
+"image": "FPB_Dataset/RGB/test/images/dapanji_small_RGB_IMG_3201_JPG.rf.69c746ec81b0b75645a61500f0aaf2a9.jpg"
+},
+{
+"meal": "doner_average",
+"image": "FPB_Dataset/RGB/test/images/doner_average_RGB_IMG_5436_JPG.rf.54b82998c167969d6649c22f34d6c6c8.jpg"
+},
+{
+"meal": "doner_big",
+"image": "FPB_Dataset/RGB/test/images/doner_big_RGB_IMG_1138_JPG.rf.69a806697836ab83b5ca969f790044cd.jpg"
+},
+{
+"meal": "doner_small",
+"image": "FPB_Dataset/RGB/test/images/doner_small_RGB_IMG_1504_JPG.rf.4422decea7fa81d9e448fd4e9d8949e1.jpg"
+},
+{
+"meal": "dumpling_with_soup_average",
+"image": "FPB_Dataset/RGB/val/images/dumpling_with_soup_average_RGB_IMG_9117_4_png.rf.cf787bf9dcac94f2744c10645e3b32d2.jpg"
+},
+{
+"meal": "dumpling_with_soup_big",
+"image": "FPB_Dataset/RGB/val/images/dumpling_with_soup_big_RGB_IMG_20240522_150447_jpg.rf.fa42a0f1897047266d8fdae8fda1af48.jpg"
+},
+{
+"meal": "dumplings_average",
+"image": "FPB_Dataset/RGB/train/images/dumplings_average_RGB_IMG_20240729_145759_jpg.rf.c544d58aeb66300e7fc589d4c8b5de99.jpg"
+},
+{
+"meal": "dumplings_big",
+"image": "FPB_Dataset/RGB/train/images/dumplings_big_RGB_IMG_6762_JPG.rf.a02568529205e09c745ac9f014fa20de.jpg"
+},
+{
+"meal": "dumplings_small",
+"image": "FPB_Dataset/RGB/train/images/dumplings_small_RGB_IMG_20240729_154534_jpg.rf.f60bbf27197728e757206e7a9889ad5b.jpg"
+},
+{
+"meal": "dumplings_with_soup_small",
+"image": "FPB_Dataset/RGB/val/images/dumplings_with_soup_small_RGB_IMG_9172_4_png.rf.ddab8227350fd09d35dc714c87354fb3.jpg"
+},
+{
+"meal": "english_breakfast_average",
+"image": "FPB_Dataset/RGB/train/images/english_breakfast_average_RGB_IMG_4749_JPG.rf.b8c0e7d201b3dd72ea86a490b00d2e81.jpg"
+},
+{
+"meal": "english_breakfast_big",
+"image": "FPB_Dataset/RGB/train/images/english_breakfast_big_RGB_IMG_6116_JPG.rf.396b536cf7c14427fedf0c00c28e9df0.jpg"
+},
+{
+"meal": "english_breakfast_small",
+"image": "FPB_Dataset/RGB/train/images/english_breakfast_small_RGB_IMG_4825_JPG.rf.2b9b911ced2413b345c5a66599e7a8ee.jpg"
+},
+{
+"meal": "fettucini_average",
+"image": "FPB_Dataset/RGB/train/images/fettucini_average_RGB_IMG_4427_jpeg.rf.89160264bdc0d89ef893d424918ed022.jpg"
+},
+{
+"meal": "fettucini_big",
+"image": "FPB_Dataset/RGB/train/images/fettucini_big_RGB_IMG_4310_jpeg.rf.c75910b491e54ff891fc67cf0b6fb43e.jpg"
+},
+{
+"meal": "fettucini_small",
+"image": "FPB_Dataset/RGB/train/images/fettucini_small_RGB_IMG_4477_jpeg.rf.0690deef408e013a7f9b445127b63a04.jpg"
+},
+{
+"meal": "fish_soup_average",
+"image": "FPB_Dataset/RGB/test/images/fish_soup_average_RGB_IMG_3368_0_png.rf.945be054ec5522fccf373cc5a479e409.jpg"
+},
+{
+"meal": "fish_soup_big",
+"image": "FPB_Dataset/RGB/train/images/fish_soup_big_RGB_20240517_185037-0-_jpg.rf.71db5a14be2904715b1e3dfa3702dba8.jpg"
+},
+{
+"meal": "fish_soup_small",
+"image": "FPB_Dataset/RGB/train/images/fish_soup_small_RGB_IMG_3464_7_png.rf.b5ddfc446c1961c767b5f26017e5d755.jpg"
+},
+{
+"meal": "french_fries_average",
+"image": "FPB_Dataset/RGB/val/images/french_fries_average_rgb_IMG_0678_6_png.rf.e5d70195fd6edcbe6e939b7dd125e62e.jpg"
+},
+{
+"meal": "french_fries_big",
+"image": "FPB_Dataset/RGB/val/images/french_fries_big_RGB_IMG_0591_1_png.rf.a1b057f2d43e18a64c3a31c372611d73.jpg"
+},
+{
+"meal": "french_fries_small",
+"image": "FPB_Dataset/RGB/val/images/french_fries_small_RGb_IMG_0775_JPG.rf.2d4484992c04ad7a07c668cadfefbbf3.jpg"
+},
+{
+"meal": "fresh_salad_average",
+"image": "FPB_Dataset/RGB/test/images/fresh_salad_average_24050617_RGB_low_ref_A_jpg.rf.7946187199e482488ab71e628523a8e0.jpg"
+},
+{
+"meal": "fresh_salad_big",
+"image": "FPB_Dataset/RGB/test/images/fresh_salad_big_24050616_RGB_low_ref_A_jpg.rf.328eb4809239f024045d1e3880a588f1.jpg"
+},
+{
+"meal": "fresh_salad_small",
+"image": "FPB_Dataset/RGB/test/images/fresh_salad_small_24050618_RGB_low_ref_A_jpg.rf.1768b0d52d99378a440136498bd2f6a0.jpg"
+},
+{
+"meal": "fresh_vegetable_salad_average",
+"image": "FPB_Dataset/RGB/val/images/fresh_vegetable_salad_average_RGB_IMG_0863_JPG.rf.3b0f540d773a61f76ac73fbd3eefb796.jpg"
+},
+{
+"meal": "fresh_vegetables_salad_big",
+"image": "FPB_Dataset/RGB/val/images/fresh_vegetables_salad_big_RGB_IMG_5425_JPG.rf.15940e5cec762515e45722f409c7f0b1.jpg"
+},
+{
+"meal": "fresh_vegetables_salad_small",
+"image": "FPB_Dataset/RGB/val/images/fresh_vegetables_salad_small_RGB_IMG_0901_JPG.rf.cb52fc18dcb16b4022eb313bc12eaf2e.jpg"
+},
+{
+"meal": "fried_aubergine_average",
+"image": "FPB_Dataset/RGB/train/images/fried_aubergine_average_RGB_IMG_4335_JPG.rf.6c771863c87123f92c4d84a04f795ad4.jpg"
+},
+{
+"meal": "fried_aubergine_big",
+"image": "FPB_Dataset/RGB/train/images/fried_aubergine_big_RGB_IMG_5808_JPG.rf.93073b48999ef94150b19c9bca686cd8.jpg"
+},
+{
+"meal": "fried_aubergine_small",
+"image": "FPB_Dataset/RGB/train/images/fried_aubergine_small_RGB_IMG_5964_JPG.rf.02cc5f94fdc406a97aba089afb00f821.jpg"
+},
+{
+"meal": "fried_dumplings_average",
+"image": "FPB_Dataset/RGB/test/images/fried_dumplings_average_RGB_IMG_2559_jpeg.rf.dcae57b6ee1be587992091d707cba9c2.jpg"
+},
+{
+"meal": "fried_dumplings_big",
+"image": "FPB_Dataset/RGB/test/images/fried_dumplings_big_RGB_IMG_20240515_145232_jpg.rf.18393ceb50656a13396dd467f257cab0.jpg"
+},
+{
+"meal": "fried_dumplings_small",
+"image": "FPB_Dataset/RGB/test/images/fried_dumplings_small_RGB_IMG_2613_jpeg.rf.3061e478031fc01b7e5b50b6f68cfed2.jpg"
+},
+{
+"meal": "fried_lagman_average",
+"image": "FPB_Dataset/RGB/test/images/fried_lagman_average_RGB_IMG_4352_jpeg.rf.2d819ae3f694830900dfcc2c3479ba16.jpg"
+},
+{
+"meal": "fried_lagman_big",
+"image": "FPB_Dataset/RGB/test/images/fried_lagman_big_RGB_IMG_4293_jpeg.rf.2eb865c0b1dcb07f764cbe1834bae1e1.jpg"
+},
+{
+"meal": "fried_lagman_small",
+"image": "FPB_Dataset/RGB/test/images/fried_lagman__small_RGB_IMG_4446_jpeg.rf.b8fe7a42bdfe3851ab1b6300fe8d9709.jpg"
+},
+{
+"meal": "funchosa_average",
+"image": "FPB_Dataset/RGB/test/images/funchosa_average_RGB_IMG_4368_jpeg.rf.54054783101d3ef8aa7f5496beb0ac76.jpg"
+},
+{
+"meal": "funchosa_big",
+"image": "FPB_Dataset/RGB/test/images/funchosa_big_RGB_IMG_20240524_144208_jpg.rf.400cdf44350a4ec98dd5f3e4286282f5.jpg"
+},
+{
+"meal": "funchosa_small",
+"image": "FPB_Dataset/RGB/train/images/funchosa_small_RGB_IMG_3171_JPG.rf.b1de7874c47976f11837f6868f6ef45b.jpg"
+},
+{
+"meal": "golubcy_average",
+"image": "FPB_Dataset/RGB/train/images/golubcy_average_RGB_IMG_20240524_135917_1_jpg.rf.69adc107b25f3ba1f424c96dfaabe4ff.jpg"
+},
+{
+"meal": "golubcy_big",
+"image": "FPB_Dataset/RGB/train/images/golubcy_big_RGB_IMG_20240524_133610_jpg.rf.9fcffa20c870a45efed4434067c46254.jpg"
+},
+{
+"meal": "golubcy_small",
+"image": "FPB_Dataset/RGB/test/images/golubcy_small_RGB_IMG_4185_jpeg.rf.34aa2d1f9db5d26a328adaa1d548d95c.jpg"
+},
+{
+"meal": "greek_salad_average",
+"image": "FPB_Dataset/RGB/test/images/greek_salad_average_24050608_RGB_high_ref_B_jpg.rf.c4651eed755efd2189992b8d297e804b.jpg"
+},
+{
+"meal": "greek_salad_big",
+"image": "FPB_Dataset/RGB/test/images/greek_salad_big_24050607_RGB_high_ref_D_jpg.rf.2366121d140fadc98bfec45a225a8cf4.jpg"
+},
+{
+"meal": "grilled_vegetables_average",
+"image": "FPB_Dataset/RGB/train/images/grilled_vegetables_average_RGB_IMG_20240524_141136_jpg.rf.9453cbefa8deebade64c22bebc2d3794.jpg"
+},
+{
+"meal": "grilled_vegetables_big",
+"image": "FPB_Dataset/RGB/train/images/grilled_vegetables_big_RGB_IMG_20240524_135241_jpg.rf.e3d5032bc7db583793da4c0f0ca6f7d2.jpg"
+},
+{
+"meal": "grilled_vegetables_small",
+"image": "FPB_Dataset/RGB/train/images/grilled_vegetables_small_RGB_IMG_20240524_142433_jpg.rf.1587a490c0a1ffb9c391a345205fa80a.jpg"
+},
+{
+"meal": "honey_average",
+"image": "FPB_Dataset/RGB/train/images/honey_average_RGB_IMG_1265_7_png.rf.1808ea9a8c093b6f94b08a8c424043c1.jpg"
+},
+{
+"meal": "honey_big",
+"image": "FPB_Dataset/RGB/train/images/honey_big_RGB_IMG_20240510_140453_1_jpg.rf.ac186cea187c4cf13f31bff6dc6b5fd2.jpg"
+},
+{
+"meal": "hvorost_average",
+"image": "FPB_Dataset/RGB/train/images/hvorost_average_RGB_IMG_2202_10_png.rf.05e4590896df8b2e877176c94113bbaf.jpg"
+},
+{
+"meal": "hvorost_big",
+"image": "FPB_Dataset/RGB/train/images/hvorost_big_RGB_IMG_2116_8_png.rf.7c34d2cba82c51838dffc01d2e2e12b3.jpg"
+},
+{
+"meal": "hvorost_small",
+"image": "FPB_Dataset/RGB/train/images/hvorost_small_RGB_IMG_9894_1_png.rf.e05b87336c23eb273d09927af4af8a0b.jpg"
+},
+{
+"meal": "icecream_average",
+"image": "FPB_Dataset/RGB/val/images/icecream_average_RGB_IMG_3664_jpeg.rf.51eab02c727fe4a5bf7c8a2458a88879.jpg"
+},
+{
+"meal": "icecream_big",
+"image": "FPB_Dataset/RGB/val/images/icecream_big_RGB_IMG_3586_jpeg.rf.ed0a2f13c7c2c2fabf952c2d2d69f013.jpg"
+},
+{
+"meal": "icecream_small",
+"image": "FPB_Dataset/RGB/val/images/icecream_small_RGB_photo_2024-07-04_10-21-19_jpg.rf.49d1d0a41aed29dacfa3fa7c3b443ffe.jpg"
+},
+{
+"meal": "irimshik_average",
+"image": "FPB_Dataset/RGB/test/images/irimshik_average_RGB_IMG_9572_0_png.rf.01a2b86dde6eaff87fe01a69269b1220.jpg"
+},
+{
+"meal": "irimshik_big",
+"image": "FPB_Dataset/RGB/test/images/irimshik_big_RGB_IMG_1441_0_png.rf.1a7660431274d670b0334f3ff0afe085.jpg"
+},
+{
+"meal": "irimshik_small",
+"image": "FPB_Dataset/RGB/test/images/irimshik_small_RGB_IMG_9631_7_png.rf.a373b4577388e0ca10dd6848e28d7fb7.jpg"
+},
+{
+"meal": "kazan_kebab_average",
+"image": "FPB_Dataset/RGB/train/images/kazan_kebab_average_24050614_RGB_low_no_ref_C_jpg.rf.c4d91406fd5f1b1174256df88804e468.jpg"
+},
+{
+"meal": "kazan_kebab_big",
+"image": "FPB_Dataset/RGB/train/images/kazan_kebab_big_24050613_RGB_low_no_ref_B_jpg.rf.d94144935e769bb378e5a4c906acd6df.jpg"
+},
+{
+"meal": "kazan_kebab_small",
+"image": "FPB_Dataset/RGB/train/images/kazan_kebab_small_24050615_RGB_low_no_ref_A_jpg.rf.8f5c38b23ddc7e5fb986d72658bc87c1.jpg"
+},
+{
+"meal": "kazy_average",
+"image": "FPB_Dataset/RGB/train/images/kazy_average_RGB_IMG_5344_4_png.rf.d61cf1eaf8060868298e9ae115f46800.jpg"
+},
+{
+"meal": "kazy_small",
+"image": "FPB_Dataset/RGB/train/images/kazy_small_RGB_IMG_5370_1_png.rf.7f762fef9c746ac7e3805f3c2cba6f27.jpg"
+},
+{
+"meal": "kespe_average",
+"image": "FPB_Dataset/RGB/test/images/kespe_average_RGB_IMG_2737_jpeg.rf.5962111c5ec8d560995230d250906f58.jpg"
+},
+{
+"meal": "kespe_big",
+"image": "FPB_Dataset/RGB/test/images/kespe_big_RGB_IMG_2645_jpeg.rf.8c28082808acb0dd919864106f05523d.jpg"
+},
+{
+"meal": "kespe_small",
+"image": "FPB_Dataset/RGB/test/images/kespe_small_RGB_IMG_6252_jpeg.rf.98c9eb3a3d34e0657d6e34c0db270a03.jpg"
+},
+{
+"meal": "khachapuri_average",
+"image": "FPB_Dataset/RGB/train/images/khachapuri_average_RGB_IMG_3100_JPG.rf.6463d582841a83458c4ecd5b08e91609.jpg"
+},
+{
+"meal": "khachapuri_big",
+"image": "FPB_Dataset/RGB/train/images/khachapuri_big_RGB_IMG_6637_JPG.rf.0e69d78c590b48b00c52fafecd1d05ec.jpg"
+},
+{
+"meal": "khachapuri_small",
+"image": "FPB_Dataset/RGB/train/images/khachapuri_small_RGB_IMG_6919_JPG.rf.fe1abea041cac579322eb80f79477b40.jpg"
+},
+{
+"meal": "kirieshki_cheese_average",
+"image": "FPB_Dataset/RGB/train/images/kirieshki_cheese_average_RGB_IMG_3430_JPG.rf.2e3c87c1a43409a48768b15e70b56141.jpg"
+},
+{
+"meal": "kirieshki_cheese_big",
+"image": "FPB_Dataset/RGB/train/images/kirieshki_cheese_big_RGB_IMG_3345_JPG.rf.4f97e19a2218ea3303ea7fe06c10d8e9.jpg"
+},
+{
+"meal": "kirieshki_cheese_small",
+"image": "FPB_Dataset/RGB/train/images/kirieshki_cheese_small_RGB_IMG_7875_JPG.rf.38feacdc9b05f672ad1bf9bc6cda89c5.jpg"
+},
+{
+"meal": "kirieshki_shahslyk_small",
+"image": "FPB_Dataset/RGB/train/images/kirieshki_shahslyk_small_RGB_IMG20240805172654_jpg.rf.8b0cb2860989b6671a3c7410a46ef508.jpg"
+},
+{
+"meal": "kirieshki_shashlyk_average",
+"image": "FPB_Dataset/RGB/test/images/kirieshki_shashlyk_average_RGB_IMG_3447_JPG.rf.9539e09b50685a2069c84017eefef739.jpg"
+},
+{
+"meal": "kirieshki_shashlyk_big",
+"image": "FPB_Dataset/RGB/test/images/kirieshki_shashlyk_big_RGB_IMG_3359_JPG.rf.e4a941c1bc29b7630bfd8a0d652e158b.jpg"
+},
+{
+"meal": "koktal_average",
+"image": "FPB_Dataset/RGB/train/images/koktal_average_RGB_IMG_2884_0_png.rf.2662edd5750843922b81c76f7704d265.jpg"
+},
+{
+"meal": "koktal_big",
+"image": "FPB_Dataset/RGB/train/images/koktal_big_RGB_IMG_20240517_142240_jpg.rf.d4cd20102bb3483d57c4c77437896e5b.jpg"
+},
+{
+"meal": "koktal_small",
+"image": "FPB_Dataset/RGB/train/images/koktal_small_RGB_IMG_20240517_164758_1_jpg.rf.1372ac687bb756ec8a501de7f5081f41.jpg"
+},
+{
+"meal": "korean_carrot_average",
+"image": "FPB_Dataset/RGB/train/images/korean_carrot_average_RGB_IMG_7050_JPG.rf.5b7019c853e32e8cf8e1450c539f7272.jpg"
+},
+{
+"meal": "korean_carrot_big",
+"image": "FPB_Dataset/RGB/train/images/korean_carrot_big_RGB_IMG_20240729_132851_jpg.rf.06ab0a5f03bb4f27574a2fd8015f4822.jpg"
+},
+{
+"meal": "korean_carrot_small",
+"image": "FPB_Dataset/RGB/train/images/korean_carrot_small_RGB_IMG_20240729_154757_jpg.rf.0fb3ccd45c375e0938b860acd943e1b4.jpg"
+},
+{
+"meal": "kurt_average",
+"image": "FPB_Dataset/RGB/test/images/kurt_average_RGB_IMG_9467_5_png.rf.ed0eaf5ac40dff491b852c2f5b52e3fc.jpg"
+},
+{
+"meal": "kurt_big",
+"image": "FPB_Dataset/RGB/train/images/kurt_big_RGB_IMG_5721_4_png.rf.4b368c2f60eef0e86a6e4374024a46a0.jpg"
+},
+{
+"meal": "kurt_small",
+"image": "FPB_Dataset/RGB/train/images/kurt_small_RGB_IMG_5811_11_png.rf.f070396ccf424b1ff678b1aa4bc1c94d.jpg"
+},
+{
+"meal": "kuyrdak_average",
+"image": "FPB_Dataset/RGB/test/images/kuyrdak_average_RGB_IMG_5596_10_png.rf.85f34ac7f9d70e99f4f99cdb976378b6.jpg"
+},
+{
+"meal": "kuyrdak_big",
+"image": "FPB_Dataset/RGB/test/images/kuyrdak_big_RGB_IMG_5515_8_png.rf.e24fbc5e39e87db91641ad132dcc21be.jpg"
+},
+{
+"meal": "kuyrdak_small",
+"image": "FPB_Dataset/RGB/test/images/kuyrdak_small_RGB_IMG_9335_0_png.rf.1d3c4de4a1a2a4d5986d55a369f5b394.jpg"
+},
+{
+"meal": "lagman_average",
+"image": "FPB_Dataset/RGB/test/images/lagman_average_RGB_IMG_2579_jpeg.rf.4aef76505426958aadfd5f9d4dc248ea.jpg"
+},
+{
+"meal": "lagman_big",
+"image": "FPB_Dataset/RGB/test/images/lagman_big_RGB_IMG_5946_jpeg.rf.e6b20965235cc8e8b4ac034d391223f4.jpg"
+},
+{
+"meal": "lagman_small",
+"image": "FPB_Dataset/RGB/test/images/lagman_small_RGB_IMG_6022_jpeg.rf.f8c07fce2d7ce66f4dc5440206246afc.jpg"
+},
+{
+"meal": "lentiil_soup_small",
+"image": "FPB_Dataset/RGB/train/images/lentiil_soup_small_RGB_IMG_3215_5_png.rf.a4cd9ec62d322f1f72369e92799b23c2.jpg"
+},
+{
+"meal": "lentil_soup_average",
+"image": "FPB_Dataset/RGB/test/images/lentil_soup_average_RGB_IMG_8905_1_png.rf.dc7ea92d4cbc47fa7054a85762ff4265.jpg"
+},
+{
+"meal": "lentil_soup_big",
+"image": "FPB_Dataset/RGB/test/images/lentil_soup_big_RGB_IMG_3113_2_png.rf.cfbe0f44d4c4889629802e71041da6e0.jpg"
+},
+{
+"meal": "lulya_kebab_average",
+"image": "FPB_Dataset/RGB/val/images/lulya_kebab_average_RGB_IMG_20240522_151700_jpg.rf.a10625e9d13dc092ac08cc7131a614d3.jpg"
+},
+{
+"meal": "lulya_kebab_big",
+"image": "FPB_Dataset/RGB/val/images/lulya_kebab_big_RGB_IMG_20240522_145717_jpg.rf.8e569bfcb1471b151de14d6ff8b10f98.jpg"
+},
+{
+"meal": "lulya_kebab_small",
+"image": "FPB_Dataset/RGB/val/images/lulya_kebab_small_RGB_IMG_3845_jpeg.rf.2291ab307251353fd71d2628816577b5.jpg"
+},
+{
+"meal": "malibu_salad_average",
+"image": "FPB_Dataset/RGB/train/images/malibu_salad_average_RGB_IMG_1890_6_png.rf.418d09d8b5b0877559bd64308662160e.jpg"
+},
+{
+"meal": "malibu_salad_small",
+"image": "FPB_Dataset/RGB/train/images/malibu_salad_small_RGB_IMG_2040_0_png.rf.e6ec5decd960e788e740633ceded08f1.jpg"
+},
+{
+"meal": "manpar_average",
+"image": "FPB_Dataset/RGB/train/images/manpar_average_RGB_IMG_3073_JPG.rf.58b97c6bed65e8c173e9701733e44572.jpg"
+},
+{
+"meal": "manpar_big",
+"image": "FPB_Dataset/RGB/train/images/manpar_big_RGB_IMG_7668_JPG.rf.87b47898eca7dddc206bd44eda89eeee.jpg"
+},
+{
+"meal": "manpar_small",
+"image": "FPB_Dataset/RGB/train/images/manpar_small_RGB_IMG_6834_JPG.rf.55538b1355314fb9e8cc203aca762a8f.jpg"
+},
+{
+"meal": "mashed_potato_average",
+"image": "FPB_Dataset/RGB/train/images/mashed_potato_average_RGB_IMG_4356_JPG.rf.8561ce704a5419cb19aed737d16f9090.jpg"
+},
+{
+"meal": "mashed_potato_big",
+"image": "FPB_Dataset/RGB/train/images/mashed_potato_big_RGB_IMG_4289_JPG.rf.3719dfe26a7202b504ae013f8e2e56e9.jpg"
+},
+{
+"meal": "mashed_potato_small",
+"image": "FPB_Dataset/RGB/train/images/mashed_potato_small_RGB_IMG_5990_JPG.rf.aa80914640c3b27b02205eece36560e5.jpg"
+},
+{
+"meal": "meat_assorty_average",
+"image": "FPB_Dataset/RGB/train/images/meat_assorty_average_RGB_IMG_9227_1_png.rf.8f40e78c2b2b71d9a8dff0c3070361cb.jpg"
+},
+{
+"meal": "meat_assorty_small",
+"image": "FPB_Dataset/RGB/train/images/meat_assorty_small_RGB_IMG_9213_13_png.rf.59e93cabcc407627b401b2183cb1b91d.jpg"
+},
+{
+"meal": "meatball_average",
+"image": "FPB_Dataset/RGB/train/images/meatball_average_RGB_IMG_3205_6_png.rf.9ce22c63f1e44b9c473e6d1b07923b3b.jpg"
+},
+{
+"meal": "meatball_with_rice_average",
+"image": "FPB_Dataset/RGB/test/images/meatball_with_rice_average_RGB_20240517_181906_jpg.rf.5bafdf2307c1ea16e6787b45aaaa198b.jpg"
+},
+{
+"meal": "meatball_with_rice_big",
+"image": "FPB_Dataset/RGB/test/images/meatball_with_rice_big_RGB_20240517_175741-0-_jpg.rf.2339b7e5a86cd0787efafda15527ddec.jpg"
+},
+{
+"meal": "meatball_with_rice_small",
+"image": "FPB_Dataset/RGB/test/images/meatball_with_rice_small_RGB_20240517_183510_jpg.rf.0709dc9527f604d820f96e3351fddfc0.jpg"
+},
+{
+"meal": "meatballs_big",
+"image": "FPB_Dataset/RGB/train/images/meatballs_big_RGB_20240517_180626_jpg.rf.d3036e4cb4659e1f09abbd8e2ae9add4.jpg"
+},
+{
+"meal": "napoleon_average",
+"image": "FPB_Dataset/RGB/test/images/napoleon_average_RGB_IMG_20240515_164904_jpg.rf.a849db00336ce3714b002d6ace4d06aa.jpg"
+},
+{
+"meal": "napoleon_big",
+"image": "FPB_Dataset/RGB/test/images/napoleon_big_RGB_IMG_2528_jpeg.rf.c1faad50856fb222be105a633aa43b1b.jpg"
+},
+{
+"meal": "napoleon_small",
+"image": "FPB_Dataset/RGB/test/images/napoleon_small_RGB_IMG_6294_jpeg.rf.eaf9284c1cc6e461cc49132e1f3dfb8e.jpg"
+},
+{
+"meal": "naryn_average",
+"image": "FPB_Dataset/RGB/val/images/naryn_average_RGB_IMG_3958_jpeg.rf.10e79167a267884ba7f79a0aa8db39b4.jpg"
+},
+{
+"meal": "naryn_big",
+"image": "FPB_Dataset/RGB/val/images/naryn_big_RGB_IMG_9213_6_png.rf.0c9c81614af833b94137a956d22f41d5.jpg"
+},
+{
+"meal": "naryn_small",
+"image": "FPB_Dataset/RGB/val/images/naryn_small_RGB_IMG_3990_jpeg.rf.5029292afe9d56f2812c8338edf0213a.jpg"
+},
+{
+"meal": "nauryz_koje_average",
+"image": "FPB_Dataset/RGB/train/images/nauryz_koje_average_RGB_IMG_1677_1_png.rf.35a44674e8ad94926021bee1387c31e3.jpg"
+},
+{
+"meal": "nauryz_koje_big",
+"image": "FPB_Dataset/RGB/train/images/nauryz_koje_big_RGB_IMG_20240513_140638_jpg.rf.dd9928a0d77b690caf1cd8630635ee8e.jpg"
+},
+{
+"meal": "nuggets_average",
+"image": "FPB_Dataset/RGB/val/images/nuggets_average_RGB_IMG_0707_6_png.rf.e4fc8e6b6c09b9e8f82360a4cf39e310.jpg"
+},
+{
+"meal": "nuggets_big",
+"image": "FPB_Dataset/RGB/val/images/nuggets_big_RGb_IMG_0612_3_png.rf.f91382861a85bd4c2f01a5eb0b5354cf.jpg"
+},
+{
+"meal": "nuggets_small",
+"image": "FPB_Dataset/RGB/val/images/nuggets_small_RGB_IMG_5399_JPG.rf.408ac8510d7bd5a732994bfc20b336b5.jpg"
+},
+{
+"meal": "okroshka_average",
+"image": "FPB_Dataset/RGB/train/images/okroshka_average_RGB_IMG_5921_JPG.rf.8602d65e889e6766a24e9380fa6b116f.jpg"
+},
+{
+"meal": "okroshka_big",
+"image": "FPB_Dataset/RGB/train/images/okroshka_big_RGB_IMG_4276_JPG.rf.b80a0f626c0087966dcd80ff2577a68b.jpg"
+},
+{
+"meal": "okroshka_small",
+"image": "FPB_Dataset/RGB/train/images/okroshka_small_RGB_IMG_5970_JPG.rf.2dd564fdafc049b6881d305bade4b3cc.jpg"
+},
+{
+"meal": "olivie_salad_average",
+"image": "FPB_Dataset/RGB/test/images/olivie_salad_average_RGB_IMG_6394_JPG.rf.dd3ec9ed7534bd167e9339fc4a279da8.jpg"
+},
+{
+"meal": "olivie_salad_big",
+"image": "FPB_Dataset/RGB/test/images/olivie_salad_big_RGB_IMG_7357_JPG.rf.7df1e0d3a1418756d01952a781961329.jpg"
+},
+{
+"meal": "olivie_salad_small",
+"image": "FPB_Dataset/RGB/test/images/olivie_salad_small_RGB_IMG_6484_JPG.rf.b8d023842206e2a0f488cbfb16054dd5.jpg"
+},
+{
+"meal": "orama_nan_average",
+"image": "FPB_Dataset/RGB/test/images/orama_nan_average_RGB_IMG_2387_jpeg.rf.6daf10186054a59fc518507fae0b8854.jpg"
+},
+{
+"meal": "orama_nan_big",
+"image": "FPB_Dataset/RGB/test/images/orama_nan_big_RGB_photo_5366142039978269484_y_jpg.rf.b4dfca050503fc3a857881bb81bfa86f.jpg"
+},
+{
+"meal": "orama_nan_small",
+"image": "FPB_Dataset/RGB/test/images/orama_nan_small_RGB_IMG_20240515_143357_jpg.rf.f2edf1afe261ccc4e67958ae15ccc7c1.jpg"
+},
+{
+"meal": "pahlava_average",
+"image": "FPB_Dataset/RGB/val/images/pahlava_average_RGB_photo_2024-07-04_08-41-50_jpg.rf.3a2d8b47821b7c5d3ecd26fb4139ca33.jpg"
+},
+{
+"meal": "pahlava_big",
+"image": "FPB_Dataset/RGB/val/images/pahlava_big_RGB_IMG_3902_jpeg.rf.7b90fc38e94c0b528be7237099a70792.jpg"
+},
+{
+"meal": "pahlava_small",
+"image": "FPB_Dataset/RGB/val/images/pahlava_small_RGB_IMG_3986_jpeg.rf.504aec87b85477eef6ccbba7e32dc21b.jpg"
+},
+{
+"meal": "panini_average",
+"image": "FPB_Dataset/RGB/train/images/panini_average_RGB_IMG_4631_jpeg.rf.4d9247d756abf971d8fd17127ae5da0d.jpg"
+},
+{
+"meal": "panini_big",
+"image": "FPB_Dataset/RGB/train/images/panini_big_RGB_IMG_4564_jpeg.rf.18dcadf597644afde4841d3b71dcb1b4.jpg"
+},
+{
+"meal": "pie_average",
+"image": "FPB_Dataset/RGB/train/images/pie_average_RGB_IMG_2194_7_png.rf.ca50d14bdafc78f336c0e3888e8315af.jpg"
+},
+{
+"meal": "pie_big",
+"image": "FPB_Dataset/RGB/train/images/pie_big_RGB_IMG_2136_11_png.rf.54eb7cec37fa58875ffeea881b04ac62.jpg"
+},
+{
+"meal": "pie_small",
+"image": "FPB_Dataset/RGB/train/images/pie_small_RGB_IMG_9878_12_png.rf.1f31a29ce89e95e17311d9e5f8f592f9.jpg"
+},
+{
+"meal": "pilaf_average",
+"image": "FPB_Dataset/RGB/test/images/pilaf_average_24050605_rgb_high_no_ref_B_jpg.rf.44456eadbbd89c759339934710f79b9b.jpg"
+},
+{
+"meal": "pilaf_big",
+"image": "FPB_Dataset/RGB/test/images/pilaf_big_24050604_RGB_high_no_ref_A_jpg.rf.d8878a7c6632101110949d7bd2306d28.jpg"
+},
+{
+"meal": "pirojki_big",
+"image": "FPB_Dataset/RGB/train/images/pirojki_big_RGB_IMG_2985_4_png.rf.5da19cbf6eb2bfa6827c10793497ea6a.jpg"
+},
+{
+"meal": "pirojkki_average",
+"image": "FPB_Dataset/RGB/train/images/pirojkki_average_RGB_IMG_8855_15_png.rf.361b0f291ad151ce0fb9e031ed430e0d.jpg"
+},
+{
+"meal": "pizza_average",
+"image": "FPB_Dataset/RGB/val/images/pizza_average_rgb_IMG_5279_JPG.rf.0c3a19f3485893319cfded8ac989266a.jpg"
+},
+{
+"meal": "pizza_big",
+"image": "FPB_Dataset/RGB/val/images/pizza_big_RGB_IMG_0558_3_png.rf.477cf4bbf93d3f5a082bdb41966d8a6f.jpg"
+},
+{
+"meal": "pizza_small",
+"image": "FPB_Dataset/RGB/val/images/pizza_small_rgb_IMG_0737_5_png.rf.fca4fdc7b3fe8321d5bb4a5e4f437ec0.jpg"
+},
+{
+"meal": "plov_average",
+"image": "FPB_Dataset/RGB/train/images/plov_average_RGB_IMG_4156_JPG.rf.91367e3621c6b50009cef67471518aba.jpg"
+},
+{
+"meal": "plov_big",
+"image": "FPB_Dataset/RGB/train/images/plov_big_RGB_IMG_5638_JPG.rf.faf01fbba360dff4526ffccb9d940ad2.jpg"
+},
+{
+"meal": "plov_small",
+"image": "FPB_Dataset/RGB/train/images/plov_small_RGB_IMG_5754_JPG.rf.5aade4ac924f71c97da8ba2b0022436f.jpg"
+},
+{
+"meal": "pod_shuboi_average",
+"image": "FPB_Dataset/RGB/test/images/pod_shuboi_average_RGB_IMG_20240524_140439_1_jpg.rf.a8cf10e16a1d47bc1b31108c02bda60b.jpg"
+},
+{
+"meal": "pod_shuboi_salad_big",
+"image": "FPB_Dataset/RGB/train/images/pod_shuboi_salad_big_RGB_IMG_4078_jpeg.rf.f976d653a9b7723ea5bd350de4ccce70.jpg"
+},
+{
+"meal": "pod_shuboi_salad_small",
+"image": "FPB_Dataset/RGB/train/images/pod_shuboi_salad_small_RGB_IMG_4215_jpeg.rf.3ed8136e1f452f89c547d8a2d5daa927.jpg"
+},
+{
+"meal": "pop_corn_average",
+"image": "FPB_Dataset/RGB/train/images/pop_corn_average_RGB_IMG_3422_JPG.rf.c670c955126b69692a34f8c0a334e028.jpg"
+},
+{
+"meal": "pop_corn_big",
+"image": "FPB_Dataset/RGB/train/images/pop_corn_big_RGB_IMG_6977_JPG.rf.642c722745ccd9c8e78fdd73c09d57f1.jpg"
+},
+{
+"meal": "pop_corn_small",
+"image": "FPB_Dataset/RGB/train/images/pop_corn_small_RGB_IMG20240805172015_jpg.rf.fa931e0da086c98fcb91bef9cd89d40f.jpg"
+},
+{
+"meal": "potato_small",
+"image": "FPB_Dataset/RGB/train/images/potato_small_RGB_IMG_4794_JPG.rf.a8beb58bcc0c4c397037c7cd30e12781.jpg"
+},
+{
+"meal": "potatoe_average",
+"image": "FPB_Dataset/RGB/train/images/potatoe_average_RGB_IMG_6309_JPG.rf.ed9e9cfadd44ce78ad3bb2606c20d696.jpg"
+},
+{
+"meal": "quesadilla_average",
+"image": "FPB_Dataset/RGB/train/images/quesadilla_average_RGB_IMG_4126_jpeg.rf.fbfa8e5ca51b157e1f828f3e4c16f6f6.jpg"
+},
+{
+"meal": "quesadilla_big",
+"image": "FPB_Dataset/RGB/train/images/quesadilla_big_RGB_IMG_4050_jpeg.rf.4ab2688e6cfbcda1ae59d40aff0e7bcc.jpg"
+},
+{
+"meal": "quesadilla_small",
+"image": "FPB_Dataset/RGB/train/images/quesadilla_small_RGB_IMG_20240524_141805_jpg.rf.a5414a42575c79a2721dd12fab9b4282.jpg"
+},
+{
+"meal": "ramen_average",
+"image": "FPB_Dataset/RGB/train/images/ramen_average_RGB_IMG_4977_JPG.rf.a7f3cb174ed8021fb991fbbf508a0fcf.jpg"
+},
+{
+"meal": "ramen_big",
+"image": "FPB_Dataset/RGB/train/images/ramen_big_RGB_IMG_4919_JPG.rf.a08d5d5eaf792b3aab6fce09d2c94b36.jpg"
+},
+{
+"meal": "ramen_small",
+"image": "FPB_Dataset/RGB/train/images/ramen_small_RGB_IMG_5006_JPG.rf.406938bc3f2cf6247f3c6f7ed1e4936f.jpg"
+},
+{
+"meal": "raspberry_jam_average",
+"image": "FPB_Dataset/RGB/train/images/raspberry_jam_average_RGB_IMG_1249_7_png.rf.3ac2677bba17276c57455a410384522a.jpg"
+},
+{
+"meal": "raspberry_jam_big",
+"image": "FPB_Dataset/RGB/train/images/raspberry_jam_big_RGB_IMG_1175_1_png.rf.bba4409f48fab5109098e9bf4b342ebb.jpg"
+},
+{
+"meal": "rice_average",
+"image": "FPB_Dataset/RGB/train/images/rice_average_RGB_20240517_175214_jpg.rf.d55cdead5dcd523fed40799bcaf888af.jpg"
+},
+{
+"meal": "rice_big",
+"image": "FPB_Dataset/RGB/train/images/rice_big_RGB_IMG_8915_4_png.rf.e452008272a6a40ae734af229363644b.jpg"
+},
+{
+"meal": "rice_porridge_average",
+"image": "FPB_Dataset/RGB/train/images/rice_porridge_average_RGB_IMG_5375_JPG.rf.80d62ccf97b3fab8d4076ec44eb87298.jpg"
+},
+{
+"meal": "rice_porridge_big",
+"image": "FPB_Dataset/RGB/test/images/rice_porridge_big_RGB_IMG_1193_JPG.rf.b768af0ca7c010087d65cf123185e4d9.jpg"
+},
+{
+"meal": "rice_porridge_small",
+"image": "FPB_Dataset/RGB/test/images/rice_porridge_small_RGB_IMG_1455_JPG.rf.85a822d1bc2220ddf58ec298e11b86c4.jpg"
+},
+{
+"meal": "rice_small",
+"image": "FPB_Dataset/RGB/train/images/rice_small_RGB_IMG_3241_2_png.rf.1768612055ef0ba640394bac4d007c3a.jpg"
+},
+{
+"meal": "rollton_average",
+"image": "FPB_Dataset/RGB/train/images/rollton_average_RGB_IMG_7147_JPG.rf.562d4860dc7226b0cb93b57fc7f4d3a6.jpg"
+},
+{
+"meal": "rollton_big",
+"image": "FPB_Dataset/RGB/train/images/rollton_big_RGB_IMG_7011_JPG.rf.33411214a2f3e66e7f265e81ef9cf72c.jpg"
+},
+{
+"meal": "rollton_small",
+"image": "FPB_Dataset/RGB/train/images/rollton_small_RGB_IMG20240805172039_jpg.rf.fde54c1dd08543817e6da33699a74935.jpg"
+},
+{
+"meal": "salad_mushrums_average",
+"image": "FPB_Dataset/RGB/train/images/salad_mushrums_average_RGB_IMG_6715_JPG.rf.a6c0d0e52e69619d3537dfbcf08139bf.jpg"
+},
+{
+"meal": "salad_mushrums_big",
+"image": "FPB_Dataset/RGB/train/images/salad_mushrums_big_RGB_IMG_6590_JPG.rf.467b3a47fd96156ca0e6f8cf98b30524.jpg"
+},
+{
+"meal": "salad_mushrums_small",
+"image": "FPB_Dataset/RGB/train/images/salad_mushrums_small_RGB_IMG_3230_JPG.rf.40cc332aaeacb0656e17604c72bec05f.jpg"
+},
+{
+"meal": "salmon_big",
+"image": "FPB_Dataset/RGB/train/images/salmon_big_RGB_IMG_1932_1_png.rf.40237367169cc1f78d81e527dcaf04a8.jpg"
+},
+{
+"meal": "salmon_small",
+"image": "FPB_Dataset/RGB/train/images/salmon_small_RGB_IMG_2098_1_png.rf.71e884c635fec687f66411d29de6b4d6.jpg"
+},
+{
+"meal": "salmon_with_rice_average",
+"image": "FPB_Dataset/RGB/test/images/salmon_with_rice_average_RGB_IMG_20240513_165544_jpg.rf.eec9b3b7f46f066b96f858ff8b5e80af.jpg"
+},
+{
+"meal": "salmon_with_rice_big",
+"image": "FPB_Dataset/RGB/test/images/salmon_with_rice_big_RGB_IMG_1917_3_png.rf.11eb72ea7fba9b5cad4eb89d22ec79d5.jpg"
+},
+{
+"meal": "salmon_with_rice_small",
+"image": "FPB_Dataset/RGB/test/images/salmon_with_rice_small_RGB_IMG_9719_6_png.rf.d63625bca39f18cf280657f75f80013e.jpg"
+},
+{
+"meal": "samsa_average",
+"image": "FPB_Dataset/RGB/train/images/samsa_average_RGB_IMG_20240506_160812_jpg.rf.8ae3feccfa088af8e8fce7872e294301.jpg"
+},
+{
+"meal": "samsa_big",
+"image": "FPB_Dataset/RGB/train/images/samsa_big_RGB_IMG_20240506_152049_jpg.rf.42ab8f9049a6afac13e7037fc8e95372.jpg"
+},
+{
+"meal": "samsa_small",
+"image": "FPB_Dataset/RGB/test/images/samsa_small_RGB_IMG_20240506_165053_jpg.rf.87932dce9129e4198e329de0e55253d2.jpg"
+},
+{
+"meal": "sandwich_average",
+"image": "FPB_Dataset/RGB/test/images/sandwich_average_RGB_IMG_3007_2_png.rf.46dd7da013b352c60c5697fa27133add.jpg"
+},
+{
+"meal": "sandwich_big",
+"image": "FPB_Dataset/RGB/test/images/sandwich_big_RGB_IMG_20240517_163044_jpg.rf.b702f5acb0e1b397e0e5ccd5bf17de95.jpg"
+},
+{
+"meal": "sandwich_small",
+"image": "FPB_Dataset/RGB/test/images/sandwich_small_RGB_IMG_20240517_170408_1_jpg.rf.2d451765908cdfaf4ae2c4d699efc7b3.jpg"
+},
+{
+"meal": "sausage_average",
+"image": "FPB_Dataset/RGB/train/images/sausage_average_RGB_IMG_6191_JPG.rf.e2990cf5294e2142fb04d5749f8526e6.jpg"
+},
+{
+"meal": "sausage_big",
+"image": "FPB_Dataset/RGB/test/images/sausage_big_RGB_IMG_6174_JPG.rf.656b5311907ba6e72cb208783d6787bb.jpg"
+},
+{
+"meal": "sausage_in_dough_average",
+"image": "FPB_Dataset/RGB/train/images/sausage_in_dough_average_RGB_20240517_174752_jpg.rf.a369b64505ca70fa5d0da6f162dae471.jpg"
+},
+{
+"meal": "sausage_in_dough_big",
+"image": "FPB_Dataset/RGB/train/images/sausage_in_dough_big_RGB_IMG_3137_13_png.rf.b3153f9662d0f91944151793ece48f5e.jpg"
+},
+{
+"meal": "sausage_small",
+"image": "FPB_Dataset/RGB/test/images/sausage_small_RGB_IMG_6205_JPG.rf.1570a81fad53057a962dba8870c3b3ef.jpg"
+},
+{
+"meal": "sausage_with_buckwheat_small",
+"image": "FPB_Dataset/RGB/train/images/sausage_with_buckwheat_small_RGB_IMG_4724_jpeg.rf.423adcd9a8d3aeb37c20b58f5dc00d5e.jpg"
+},
+{
+"meal": "sausages_average",
+"image": "FPB_Dataset/RGB/train/images/sausages_average_RGB_IMG_4647_jpeg.rf.106d97ed7faef7fb0d8724915d76e372.jpg"
+},
+{
+"meal": "sausages_big",
+"image": "FPB_Dataset/RGB/train/images/sausages_big_RGB_IMG_4517_jpeg.rf.70fafe412b3ae412bacea2c7f01b99aa.jpg"
+},
+{
+"meal": "sausages_small",
+"image": "FPB_Dataset/RGB/train/images/sausages_small_RGB_IMG_4715_jpeg.rf.a970e3e220636e256d6fc07e7d7c7d3f.jpg"
+},
+{
+"meal": "set_breakfast_1_average",
+"image": "FPB_Dataset/RGB/train/images/set_breakfast_1_average_RGB_IMG20240805170702_jpg.rf.fd0f43b7e7c698c397939b000f8e5d32.jpg"
+},
+{
+"meal": "set_breakfast_1_big",
+"image": "FPB_Dataset/RGB/train/images/set_breakfast_1_big_RGB_IMG_5068_JPG.rf.db0d5a646cbcafa2b2ae7722eeff2869.jpg"
+},
+{
+"meal": "set_breakfast_1_small",
+"image": "FPB_Dataset/RGB/train/images/set_breakfast_1_small_RGB_IMG_5616_JPG.rf.b00d5660c294abdbabf471a031eab909.jpg"
+},
+{
+"meal": "set_breakfast_2_average",
+"image": "FPB_Dataset/RGB/train/images/set_breakfast_2_average_RGB_IMG_7792_JPG.rf.124d6614fa77c6fc750a61be85c0c7db.jpg"
+},
+{
+"meal": "set_breakfast_2_big",
+"image": "FPB_Dataset/RGB/train/images/set_breakfast_2_big_RGB_IMG_20240729_141606_jpg.rf.dd19a51def5184b3f9dbb1ac7969f885.jpg"
+},
+{
+"meal": "set_breakfast_2_small",
+"image": "FPB_Dataset/RGB/train/images/set_breakfast_2_small_RGB_IMG_7923_JPG.rf.83a081ecb3e45c426e3f275d1ed7b207.jpg"
+},
+{
+"meal": "set_breakfast_3_average",
+"image": "FPB_Dataset/RGB/train/images/set_breakfast_3_average_RGB_IMG20240805171553_jpg.rf.6659b549b3f95ed646626c9ac7f15ad7.jpg"
+},
+{
+"meal": "set_breakfast_3_big",
+"image": "FPB_Dataset/RGB/train/images/set_breakfast_3_big_RGB_IMG_6941_JPG.rf.bcfe69554fdcbb2e4e5629352168eb5d.jpg"
+},
+{
+"meal": "set_breakfast_3_small",
+"image": "FPB_Dataset/RGB/train/images/set_breakfast_3_small_RGB_IMG_20240729_160947_jpg.rf.d2350b3239474284d74ebc9e7721c102.jpg"
+},
+{
+"meal": "set_breakfast_average",
+"image": "FPB_Dataset/RGB/train/images/set_breakfast_average_RGB_IMG_7097_JPG.rf.6779cf7d1e67e3634c26eb4d7cd74590.jpg"
+},
+{
+"meal": "set_breakfast_big",
+"image": "FPB_Dataset/RGB/train/images/set_breakfast_big_RGB_IMG_6918_JPG.rf.faa8b2d064b5bdfbd6030643e5d59266.jpg"
+},
+{
+"meal": "set_breakfast_small",
+"image": "FPB_Dataset/RGB/train/images/set_breakfast_small_RGB_IMG_20240729_160350_jpg.rf.901fd183bdcfd6f49e8a1b4c40e40494.jpg"
+},
+{
+"meal": "set_dinner_1_average",
+"image": "FPB_Dataset/RGB/val/images/set_dinner_1_average_RGB_IMG_5605_JPG.rf.fc7275a0197314d22f71d96c1a3f7e54.jpg"
+},
+{
+"meal": "set_dinner_1_big",
+"image": "FPB_Dataset/RGB/train/images/set_dinner_1_big_RGB_IMG_20240729_140422_jpg.rf.650e4914f782ddd24d2836bf77304f81.jpg"
+},
+{
+"meal": "set_dinner_1_small",
+"image": "FPB_Dataset/RGB/train/images/set_dinner_1_small_RGB_IMG_7215_JPG.rf.0da87797e2a86fc1ff65719f5e42d737.jpg"
+},
+{
+"meal": "set_dinner_2_average",
+"image": "FPB_Dataset/RGB/train/images/set_dinner_2_average_RGB_IMG_7515_JPG.rf.93882dbd1da0260da6203c9cf0f419ec.jpg"
+},
+{
+"meal": "set_dinner_2_big",
+"image": "FPB_Dataset/RGB/train/images/set_dinner_2_big_RGB_IMG_6910_JPG.rf.e27abe8f72229d7f703f40baad9a1ebd.jpg"
+},
+{
+"meal": "set_dinner_2_small",
+"image": "FPB_Dataset/RGB/train/images/set_dinner_2_small_RGB_IMG_6538_JPG.rf.a78af3be1a637a15f1bfb5050343bf03.jpg"
+},
+{
+"meal": "set_dinner_average",
+"image": "FPB_Dataset/RGB/train/images/set_dinner_average_RGB_IMG_20240524_141247_jpg.rf.33df86fddad07eab1fc611e5c47904fb.jpg"
+},
+{
+"meal": "set_dinner_big",
+"image": "FPB_Dataset/RGB/train/images/set_dinner_big_RGB_IMG_6479_JPG.rf.9dc41a48bf189984d282faffaa022949.jpg"
+},
+{
+"meal": "set_dinner_small",
+"image": "FPB_Dataset/RGB/train/images/set_dinner_small_RGB_IMG_3537_3_png.rf.25b557b8197f4997899c3933c3b168f7.jpg"
+},
+{
+"meal": "set_lunch_1_average",
+"image": "FPB_Dataset/RGB/test/images/set_lunch_1_average_RGB_IMG_2439_jpeg.rf.5f44dd09ebf4ef1ce0c5a58b64de8b99.jpg"
+},
+{
+"meal": "set_lunch_1_big",
+"image": "FPB_Dataset/RGB/test/images/set_lunch_1_big_RGB_IMG_2367_jpeg.rf.fb468723f30ef90caec97ec98952546a.jpg"
+},
+{
+"meal": "set_lunch_1_small",
+"image": "FPB_Dataset/RGB/train/images/set_lunch_1_small_RGB_IMG_1537_JPG.rf.f52b3ac8d7754cb6a21e974c56f64bad.jpg"
+},
+{
+"meal": "set_lunch_2_average",
+"image": "FPB_Dataset/RGB/train/images/set_lunch_2_average_RGB_IMG_5461_JPG.rf.cf52cafa6e9acb40565a29245815e8b1.jpg"
+},
+{
+"meal": "set_lunch_2_big",
+"image": "FPB_Dataset/RGB/train/images/set_lunch_2_big_RGB_IMG_4348_jpeg.rf.2963e51c6c85da1cf98694d704a2ed01.jpg"
+},
+{
+"meal": "set_lunch_2_small",
+"image": "FPB_Dataset/RGB/train/images/set_lunch_2_small_RGB_IMG_1523_JPG.rf.7bc242e258504768bf7662b6aedd367e.jpg"
+},
+{
+"meal": "set_lunch_average",
+"image": "FPB_Dataset/RGB/train/images/set_lunch_average_RGB_IMG_5783_3_png.rf.a80db1680d1bf4419e9f733b58caeaa1.jpg"
+},
+{
+"meal": "set_lunch_big",
+"image": "FPB_Dataset/RGB/train/images/set_lunch_big_RGB_IMG_4313_JPG.rf.87175e56ffc34a302b85bd89b7088b7b.jpg"
+},
+{
+"meal": "set_lunch_small",
+"image": "FPB_Dataset/RGB/train/images/set_lunch_small_RGB_IMG_6005_JPG.rf.f6c4f6586ac31c18a0f665891f110424.jpg"
+},
+{
+"meal": "shashlyk_average",
+"image": "FPB_Dataset/RGB/train/images/shashlyk_average_RGB_IMG_20240513_145917_jpg.rf.b2c0414c13cdf5e0b4417a892f9ab6ec.jpg"
+},
+{
+"meal": "shashlyk_beef_average",
+"image": "FPB_Dataset/RGB/train/images/shashlyk_beef_average_RGB_IMG_1767_7_png.rf.440045596bf8eb4cb66d4cd146a22d0b.jpg"
+},
+{
+"meal": "shashlyk_beef_big",
+"image": "FPB_Dataset/RGB/train/images/shashlyk_beef_big_RGB_IMG_1606_2_png.rf.2e5eb9d4e911819b9c4fbd6997bb30cb.jpg"
+},
+{
+"meal": "shashlyk_beef_small",
+"image": "FPB_Dataset/RGB/train/images/shashlyk_beef_small_RGB_IMG_20240513_154139_jpg.rf.7e5072219869b6ad9208f190c12bb184.jpg"
+},
+{
+"meal": "shashlyk_big",
+"image": "FPB_Dataset/RGB/train/images/shashlyk_big_RGB_IMG_20240513_143339_jpg.rf.416436a4e764813e702c230b2c7dcc7d.jpg"
+},
+{
+"meal": "shashlyk_chicken_average",
+"image": "FPB_Dataset/RGB/train/images/shashlyk_chicken_average_RGB_IMG_1743_4_png.rf.5ba3007d152405299fc827e326d4e3d7.jpg"
+},
+{
+"meal": "shashlyk_chicken_big",
+"image": "FPB_Dataset/RGB/train/images/shashlyk_chicken_big_RGB_IMG_1629_4_png.rf.3fdd3bed39fc602ecb251db0086f2885.jpg"
+},
+{
+"meal": "shashlyk_chicken_small",
+"image": "FPB_Dataset/RGB/test/images/shashlyk_chicken_small_RGB_IMG_20240513_153617_jpg.rf.450c98e4e3eb8f9e48286dfdc96d837f.jpg"
+},
+{
+"meal": "shashlyk_small",
+"image": "FPB_Dataset/RGB/train/images/shashlyk_small_RGB_IMG_20240513_153101_jpg.rf.fa52c43643c04b1ea52b61d8e5ff2db0.jpg"
+},
+{
+"meal": "shorpa_average",
+"image": "FPB_Dataset/RGB/test/images/shorpa_average_RGB_IMG_2413_jpeg.rf.a033527aafccb6adabe094bbb8e2f391.jpg"
+},
+{
+"meal": "shorpa_big",
+"image": "FPB_Dataset/RGB/test/images/shorpa_big_RGB_IMG_2321_jpeg.rf.8c728935a1020bc20bda81e36b17ee79.jpg"
+},
+{
+"meal": "shorpa_small",
+"image": "FPB_Dataset/RGB/test/images/shorpa_small_RGB_IMG_20240515_144051_jpg.rf.9f6e3fbba55bbd8ed4f14f46d7c67a49.jpg"
+},
+{
+"meal": "shorpa_soup_big",
+"image": "FPB_Dataset/RGB/train/images/shorpa_soup_big_RGB_IMG_5679_4_png.rf.e184d9b2ccd29a5160d3ecf5b664febb.jpg"
+},
+{
+"meal": "shubat_average",
+"image": "FPB_Dataset/RGB/train/images/shubat_average_RGB_IMG_2914_0_png.rf.e15f2e5a9dc01b7abe252e765ae5febd.jpg"
+},
+{
+"meal": "shubat_big",
+"image": "FPB_Dataset/RGB/train/images/shubat_big_RGB_IMG_2856_0_png.rf.7f975d61e25473ec7f25ed09248c5a86.jpg"
+},
+{
+"meal": "sirne_average",
+"image": "FPB_Dataset/RGB/train/images/sirne_average_RGB_IMG_9309_5_png.rf.26d75e76f6d0ebb68c95e9dc863c3fec.jpg"
+},
+{
+"meal": "sirne_large",
+"image": "FPB_Dataset/RGB/test/images/sirne_large_RGB_IMG_5556_6_png.rf.3d7a579499b09fbb6d285fa9923321ca.jpg"
+},
+{
+"meal": "sirne_small",
+"image": "FPB_Dataset/RGB/train/images/sirne_small_RGB_IMG_9359_4_png.rf.219e84bb60efa831a0da0676baf01c96.jpg"
+},
+{
+"meal": "syrniki_average",
+"image": "FPB_Dataset/RGB/val/images/syrniki_average_RGB_IMG_20240522_135704_1_jpg.rf.e28e781783899dcdc92f19ddc64da9a0.jpg"
+},
+{
+"meal": "syrniki_big",
+"image": "FPB_Dataset/RGB/val/images/syrniki_big_RGB_IMG_3569_jpeg.rf.557c4f3ddfc2bd4f046f1c32957d6637.jpg"
+},
+{
+"meal": "syrniki_small",
+"image": "FPB_Dataset/RGB/val/images/syrniki_small_RGB_IMG_20240522_143040_1_jpg.rf.b887ccb357f8aa3b4e31e5d7a0328a3a.jpg"
+},
+{
+"meal": "taba_nan_2_big",
+"image": "FPB_Dataset/RGB/test/images/taba_nan_2_big_RGB_IMG_2381_jpeg.rf.6e7a87709bd4be0d862d34c908441a0e.jpg"
+},
+{
+"meal": "taba_nan_average",
+"image": "FPB_Dataset/RGB/train/images/taba_nan_average_RGB_IMG_6723_JPG.rf.dfd335a921c1569d4245b1f2d096c3e1.jpg"
+},
+{
+"meal": "taba_nan_big",
+"image": "FPB_Dataset/RGB/train/images/taba_nan_big_RGB_IMG_20240805_133332_1_jpg.rf.f2939baea849200aec459f02cdf004b4.jpg"
+},
+{
+"meal": "taba_nan_small",
+"image": "FPB_Dataset/RGB/train/images/taba_nan_small_RGB_IMG_3179_JPG.rf.4a0b185e7a0d486007375cde85963b0d.jpg"
+},
+{
+"meal": "tiramisu_average",
+"image": "FPB_Dataset/RGB/train/images/tiramisu_average_RGB_IMG_5401_JPG.rf.56b69963021273996c2037ae5edb2420.jpg"
+},
+{
+"meal": "tiramisu_big",
+"image": "FPB_Dataset/RGB/train/images/tiramisu_big_RGB_IMG_1243_JPG.rf.cd283f3d4fa9f0a5fc35904101784a2b.jpg"
+},
+{
+"meal": "toast_average",
+"image": "FPB_Dataset/RGB/train/images/toast_average_RGB_IMG_4715_JPG.rf.a928e835ce877939eee853a2bcc27cae.jpg"
+},
+{
+"meal": "toast_big",
+"image": "FPB_Dataset/RGB/test/images/toast_big_RGB_IMG_6246_JPG.rf.e79304cce33f3c8aa993af918a831a6f.jpg"
+},
+{
+"meal": "toast_small",
+"image": "FPB_Dataset/RGB/train/images/toast_small_RGB_IMG_4731_JPG.rf.ba9e63fbf312b9a7c228ae66b7139808.jpg"
+},
+{
+"meal": "tom_yam_average",
+"image": "FPB_Dataset/RGB/train/images/tom_yam_average_RGB_IMG_1301_JPG.rf.18268d5e6137f898e0090ddc14b1a312.jpg"
+},
+{
+"meal": "tom_yam_big",
+"image": "FPB_Dataset/RGB/train/images/tom_yam_big_RGB_IMG_5206_JPG.rf.5448a8977c84dd2406405812d1059a8c.jpg"
+},
+{
+"meal": "tom_yam_small",
+"image": "FPB_Dataset/RGB/train/images/tom_yam_small_RGB_IMG_1480_JPG.rf.1e76e065ce802ad0366676f5266dc7e5.jpg"
+},
+{
+"meal": "tongue_salad_average",
+"image": "FPB_Dataset/RGB/train/images/tongue_salad_average_RGB_IMG_7485_JPG.rf.872c6d14f40a5d07ad266255dfdf1070.jpg"
+},
+{
+"meal": "tongue_salad_big",
+"image": "FPB_Dataset/RGB/train/images/tongue_salad_big_RGB_IMG_6240_JPG.rf.92c21f08cf4f70cba1bc7dd6df4b3095.jpg"
+},
+{
+"meal": "tongue_salad_small",
+"image": "FPB_Dataset/RGB/train/images/tongue_salad_small_RGB_IMG_6465_JPG.rf.d2ac644531abf2d51fb9ee7720d9f419.jpg"
+},
+{
+"meal": "tuc_average",
+"image": "FPB_Dataset/RGB/train/images/tuc_average_RGB_IMG_7760_JPG.rf.588fcfac35ca773e28658856c1594165.jpg"
+},
+{
+"meal": "tuc_big",
+"image": "FPB_Dataset/RGB/train/images/tuc_big_RGB_IMG_6995_JPG.rf.d04621768b5ff9e49af444f2e50851a8.jpg"
+},
+{
+"meal": "tuc_small",
+"image": "FPB_Dataset/RGB/train/images/tuc_small_RGB_IMG_7893_JPG.rf.60cb19a9958c0bd0bac63b66ff3f0923.jpg"
+},
+{
+"meal": "udon_average",
+"image": "FPB_Dataset/RGB/val/images/udon_average_RGb_IMG_0870_JPG.rf.79cd1335b3fe601233d2afebc4ceb5f7.jpg"
+},
+{
+"meal": "udon_big",
+"image": "FPB_Dataset/RGB/val/images/udon_big_RGB_IMG_0814_JPG.rf.c63b37984f0f9087959550f877cb9857.jpg"
+},
+{
+"meal": "udon_small",
+"image": "FPB_Dataset/RGB/val/images/udon_small_RGB_IMG_0905_JPG.rf.43be4da85acd103892d49596057385b3.jpg"
+},
+{
+"meal": "vegetables_average",
+"image": "FPB_Dataset/RGB/train/images/vegetables_average_RGB_IMG_1727_7_png.rf.c5ceff55c508a83273a1d60674da5da3.jpg"
+},
+{
+"meal": "vegetables_big",
+"image": "FPB_Dataset/RGB/train/images/vegetables_big_RGB_IMG_1643_7_png.rf.95c398d09163a8f6a52af47501f3dd47.jpg"
+},
+{
+"meal": "vegetables_small",
+"image": "FPB_Dataset/RGB/train/images/vegetables_small_RGB_IMG_1863_7_png.rf.df75afad2e55659cdec2a37d1a2a0edb.jpg"
+},
+{
+"meal": "vinegret_average",
+"image": "FPB_Dataset/RGB/train/images/vinegret_average_RGB_IMG_6477_JPG.rf.7b4dfe03bf4586d82581b6eab73697e3.jpg"
+},
+{
+"meal": "vinegret_big",
+"image": "FPB_Dataset/RGB/train/images/vinegret_big_RGB_IMG_4863_JPG.rf.f139ba4c390bb3d6696f2d9d0161d83c.jpg"
+},
+{
+"meal": "vinegret_small",
+"image": "FPB_Dataset/RGB/train/images/vinegret_small_RGB_IMG_6539_JPG.rf.18827d26336a39443f2342ff46ab52b4.jpg"
+},
+{
+"meal": "zhal_zhaya_average",
+"image": "FPB_Dataset/RGB/train/images/zhal_zhaya_average_RGB_IMG_5429_8_png.rf.8398cd83a5c0b5450543d04adc2b60d4.jpg"
+},
+{
+"meal": "zhal_zhaya_small",
+"image": "FPB_Dataset/RGB/train/images/zhal_zhaya_small_RGB_IMG_5432_5_png.rf.8ee4aa1d0b70b299b300c1c96705806b.jpg"
+},
+{
+"meal": "zhent_average",
+"image": "FPB_Dataset/RGB/test/images/zhent_average_RGB_IMG_9555_8_png.rf.4337cbf8176aa34ae0e74f5f58191958.jpg"
+},
+{
+"meal": "zhent_big",
+"image": "FPB_Dataset/RGB/test/images/zhent_big_RGB_IMG_9510_12_png.rf.410c80c7efc3fdae2ebe28742a260c01.jpg"
+},
+{
+"meal": "zhent_small",
+"image": "FPB_Dataset/RGB/test/images/zhent_small_RGB_IMG_9617_0_png.rf.dcdd503ab742887101c82da1c2b7e132.jpg"
+}
+]

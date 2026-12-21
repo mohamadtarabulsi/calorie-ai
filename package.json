@@ -17,6 +17,7 @@
     "eval:improve": "tsx eval/improve.ts",
     "eval:accuracy": "tsx eval/accuracy.ts",
     "eval:photo": "tsx eval/photo.ts",
+    "eval:phone": "tsx eval/phone.ts",
     "eval:range": "tsx eval/range.ts",
     "eval:lookup": "tsx eval/lookup.ts",
     "serve": "tsx scripts/serve.ts"
