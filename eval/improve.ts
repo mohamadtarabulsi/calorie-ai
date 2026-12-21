@@ -30,7 +30,7 @@ import { sumItems, totalGrams } from '../src/core/nutrition';
 import { AnalysisError, type Usage } from '../src/server/analyze';
 import { createAnalyzer } from '../src/server/analyzer';
 import { buildOpenRouterRequest, createCompletion, extractJson, OpenRouterError } from '../src/server/openrouter';
-import { ADDED_FAT, type Food, loadFoodTable, normalize } from './foods';
+import { ADDED_FAT, type Food, loadFoodTable, lookup, normalize } from './foods';
 import type { Totals } from './metrics';
 import type { Dish } from './nutrition5k';
 
@@ -48,45 +48,6 @@ const { values: args } = parseArgs({
     concurrency: { type: 'string', default: '4' },
   },
 });
-
-// ---------- matching names to the food table ----------
-
-function bigrams(s: string): Map<string, number> {
-  const m = new Map<string, number>();
-  const t = ` ${s} `;
-  for (let i = 0; i < t.length - 1; i++) m.set(t.slice(i, i + 2), (m.get(t.slice(i, i + 2)) ?? 0) + 1);
-  return m;
-}
-
-function dice(a: string, b: string): number {
-  const A = bigrams(a);
-  const B = bigrams(b);
-  let both = 0;
-  let total = 0;
-  for (const [k, v] of A) {
-    both += Math.min(v, B.get(k) ?? 0);
-    total += v;
-  }
-  for (const v of B.values()) total += v;
-  return total ? (2 * both) / total : 0;
-}
-
-/** Exact name first, then the closest name if it is close enough; else no match. */
-function lookup(table: Map<string, Food>, name: string): { food: Food | null; match: 'exact' | 'close' | 'none' } {
-  const key = normalize(name);
-  const exact = table.get(key);
-  if (exact) return { food: exact, match: 'exact' };
-  let best: Food | null = null;
-  let score = 0;
-  for (const food of table.values()) {
-    const s = dice(key, food.name);
-    if (s > score) {
-      score = s;
-      best = food;
-    }
-  }
-  return score >= 0.75 ? { food: best, match: 'close' } : { food: null, match: 'none' };
-}
 
 // ---------- prompts ----------
 
