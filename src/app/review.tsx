@@ -241,7 +241,7 @@ export default function ReviewScreen() {
                   maxLength={String(PLATE_GRAMS.max).length}
                 />
                 <T v="small" muted>
-                  In testing, weighing cut the average error from 32% to 26%.
+                  In testing, weighing cut the average error from 30% to 26%.
                 </T>
                 <Field
                   label="Something the photo can't show?"
