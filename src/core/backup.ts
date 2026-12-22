@@ -3,7 +3,7 @@ import { z } from 'zod';
 import type { Exercise, Meal, Profile, WeighIn } from './types';
 import { withWeighIn } from './weight';
 
-export type Log = { profile: Profile | null; meals: Meal[]; exercises: Exercise[]; weights: WeighIn[] };
+export type Log = { profile: Profile | null; meals: Meal[]; exercises: Exercise[]; weights: WeighIn[]; skippedDays: string[] };
 
 const APP = 'calorie-ai';
 /** Photos kept in the log. Older meals keep everything but the picture. */
@@ -33,6 +33,10 @@ const LogSchema = z.object({
       units: z.enum(['metric', 'imperial']),
       kcalOverride: z.number().positive().optional(),
       measuredKcal: z.number().positive().optional(),
+      measuredOn: day.optional(),
+      autoGoal: z.boolean().optional(),
+      goalMove: z.object({ from: amount, to: amount }).optional(),
+      pastGoals: z.array(z.object({ until: day, kcal: amount })).optional(),
     })
     .nullable(),
   meals: z.array(
@@ -58,6 +62,7 @@ const LogSchema = z.object({
     z.object({ id: z.string().min(1), date: day, loggedAt: time, activityId: z.string(), minutes: amount, kcal: amount }),
   ),
   weights: z.array(z.object({ date: day, kg: z.number().min(10).max(700) })).default([]),
+  skippedDays: z.array(day).default([]),
 });
 
 const FileSchema = LogSchema.extend({ app: z.literal(APP), version: z.literal(1) });
@@ -65,8 +70,8 @@ const FileSchema = LogSchema.extend({ app: z.literal(APP), version: z.literal(1)
 export const backupName = (today: string) => `calorie-ai-backup-${today}.json`;
 
 export function writeBackup(log: Log): string {
-  const { profile, meals, exercises, weights } = log;
-  return JSON.stringify({ app: APP, version: 1, profile, meals, exercises, weights });
+  const { profile, meals, exercises, weights, skippedDays } = log;
+  return JSON.stringify({ app: APP, version: 1, profile, meals, exercises, weights, skippedDays });
 }
 
 /** Reads a backup file. Throws a message fit to show when the file isn't one. */
@@ -82,8 +87,8 @@ export function readBackup(text: string): Log {
     const isOurs = typeof data === 'object' && data !== null && (data as { app?: unknown }).app === APP;
     throw new Error(isOurs ? 'That backup is damaged, so nothing was restored.' : "That file isn't a Calorie AI backup.");
   }
-  const { profile, meals, exercises, weights } = parsed.data;
-  return { profile, meals, exercises, weights };
+  const { profile, meals, exercises, weights, skippedDays } = parsed.data;
+  return { profile, meals, exercises, weights, skippedDays };
 }
 
 const addMissing = <X extends { id: string }>(mine: readonly X[], theirs: readonly X[]) => {
@@ -102,6 +107,7 @@ export function mergeBackup(mine: Log, backup: Log): Log {
     meals: addMissing(mine.meals, backup.meals),
     exercises: addMissing(mine.exercises, backup.exercises),
     weights: mine.weights.reduce(withWeighIn, backup.weights),
+    skippedDays: [...new Set([...mine.skippedDays, ...backup.skippedDays])],
   };
 }
 

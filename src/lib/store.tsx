@@ -2,6 +2,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useContext, useEffect, useMemo, useReducer, useRef, type ReactNode } from 'react';
 
 import { mergeBackup, trimThumbnails, type Log } from '@/core/backup';
+import { dayKey } from '@/core/dates';
+import { weeklyGoal } from '@/core/goal';
 import { add, sumItems, ZERO } from '@/core/nutrition';
 import type { Exercise, Meal, Nutrients, Profile, WeighIn } from '@/core/types';
 import { withWeighIn } from '@/core/weight';
@@ -17,6 +19,8 @@ export type State = {
   exercises: Exercise[];
   /** One a day, oldest first. */
   weights: WeighIn[];
+  /** Days the person said they didn't log in full, left out when the goal is worked out. */
+  skippedDays: string[];
 };
 
 type Saved = Omit<State, 'loaded'> & { version: 1 };
@@ -30,10 +34,11 @@ export type Action =
   | { type: 'deleteExercise'; id: string }
   | { type: 'weighIn'; weighIn: WeighIn }
   | { type: 'deleteWeighIn'; date: string }
+  | { type: 'skipDay'; date: string; skipped: boolean }
   | { type: 'restore'; backup: Log }
   | { type: 'clear' };
 
-export const initialState: State = { loaded: false, profile: null, meals: [], exercises: [], weights: [] };
+export const initialState: State = { loaded: false, profile: null, meals: [], exercises: [], weights: [], skippedDays: [] };
 
 export function reducer(state: State, action: Action): State {
   switch (action.type) {
@@ -44,6 +49,7 @@ export function reducer(state: State, action: Action): State {
         meals: action.saved?.meals ?? [],
         exercises: action.saved?.exercises ?? [],
         weights: action.saved?.weights ?? [],
+        skippedDays: action.saved?.skippedDays ?? [],
       };
     case 'setProfile':
       return { ...state, profile: action.profile };
@@ -68,6 +74,10 @@ export function reducer(state: State, action: Action): State {
     }
     case 'deleteWeighIn':
       return { ...state, weights: state.weights.filter((w) => w.date !== action.date) };
+    case 'skipDay': {
+      const others = state.skippedDays.filter((d) => d !== action.date);
+      return { ...state, skippedDays: action.skipped ? [...others, action.date] : others };
+    }
     case 'restore':
       return { ...state, ...mergeBackup(state, action.backup) };
     case 'clear':
@@ -115,10 +125,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         meals: trimThumbnails(state.meals),
         exercises: state.exercises,
         weights: state.weights,
+        skippedDays: state.skippedDays,
       };
       AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(saved)).catch(() => {});
     }, 250);
   }, [state]);
+
+  const { loaded, profile, meals, weights } = state;
+  const autoGoal = profile?.autoGoal;
+  // Not on every profile change: a half-typed height would go into the week's goal.
+  useEffect(() => {
+    const next = loaded && profile ? weeklyGoal(state, profile, dayKey()) : null;
+    if (next) dispatch({ type: 'setProfile', profile: next });
+  }, [loaded, meals, weights, autoGoal]);
 
   const value = useMemo(() => ({ state, dispatch }), [state]);
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

@@ -3,18 +3,20 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 
 import { DaySummary } from '@/components/day-summary';
-import { Card, Chip, Screen, Section, T } from '@/components/ui';
+import { Button, Card, Chip, Screen, Section, T } from '@/components/ui';
+import { WeighInField } from '@/components/weight-card';
 import { dayKey, dayLabel, dayOfMonth, longDate, shortWeekday, SLOT_LABELS, weekOf } from '@/core/dates';
 import { findActivity } from '@/core/exercise';
+import { goalOn, weighInDue } from '@/core/goal';
 import { sumItems } from '@/core/nutrition';
 import { macroTargets } from '@/core/targets';
-import type { Exercise, Meal } from '@/core/types';
+import type { Exercise, Meal, Profile } from '@/core/types';
 import { grams, kcal, plural, timeLabel } from '@/lib/format';
 import { dayTotals, useStore } from '@/lib/store';
 import { font, space, useColors } from '@/lib/theme';
 
 export default function TodayScreen() {
-  const { state } = useStore();
+  const { state, dispatch } = useStore();
   const params = useLocalSearchParams<{ date?: string }>();
   const today = dayKey();
   const date = params.date && /^\d{4}-\d{2}-\d{2}$/.test(params.date) ? params.date : today;
@@ -22,9 +24,10 @@ export default function TodayScreen() {
 
   if (!state.profile) return <Screen>{null}</Screen>;
 
-  const target = macroTargets(state.profile);
+  const target = macroTargets({ ...state.profile, kcalOverride: goalOn(state.profile, date) });
   const { eaten, burned, meals, exercises } = dayTotals(state, date);
   const loggedDays = new Set(state.meals.map((m) => m.date));
+  const skipped = state.skippedDays.includes(date);
   const go = (d: string) => router.setParams({ date: d === today ? undefined : d });
 
   return (
@@ -74,6 +77,7 @@ export default function TodayScreen() {
       </View>
 
       <DaySummary eaten={eaten} burned={burned} target={target} />
+      {date === today && state.profile.goalMove ? <GoalMoved profile={state.profile} move={state.profile.goalMove} /> : null}
 
       <Section title="Meals" right={meals.length ? <T v="small" muted>{plural(meals.length, 'logged', 'logged')}</T> : null}>
         {meals.length === 0 ? (
@@ -90,7 +94,33 @@ export default function TodayScreen() {
             ))}
           </View>
         )}
+        {date < today && meals.length > 0 ? (
+          <View style={{ marginTop: space.sm }}>
+            {skipped ? (
+              <T v="small" muted>
+                This day is left out when your goal is worked out.
+              </T>
+            ) : null}
+            <Button
+              title={skipped ? 'Count this day again' : "I didn't log everything this day"}
+              kind="plain"
+              onPress={() => dispatch({ type: 'skipDay', date, skipped: !skipped })}
+              style={{ alignSelf: 'flex-start' }}
+            />
+          </View>
+        ) : null}
       </Section>
+
+      {date === today && weighInDue(state, state.profile, today) ? (
+        <Section title="Weigh in">
+          <Card style={{ padding: space.lg, gap: space.md }}>
+            <T v="small" muted>
+              Every few days, at the same time of day. Photo estimates miss, and your weight is how the app corrects your goal for it.
+            </T>
+            <WeighInField profile={state.profile} />
+          </Card>
+        </Section>
+      ) : null}
 
       <Section
         title="Exercise"
@@ -120,6 +150,22 @@ export default function TodayScreen() {
         )}
       </Section>
     </Screen>
+  );
+}
+
+function GoalMoved({ profile, move }: { profile: Profile; move: { from: number; to: number } }) {
+  const { dispatch } = useStore();
+  return (
+    <Card style={{ marginTop: 10, padding: space.lg, gap: space.xs }}>
+      <T v="label">
+        Your goal is now {kcal(move.to)} a day. It was {kcal(move.from)}.
+      </T>
+      <T v="small" muted>
+        Your weigh-ins and your log say you burn about {kcal(profile.measuredKcal ?? 0)} a day, counted the way your meals are. If your photo estimates run low, this
+        number does too, so eating to it still works.
+      </T>
+      <Button title="Got it" kind="plain" onPress={() => dispatch({ type: 'setProfile', profile: { ...profile, goalMove: undefined } })} style={{ alignSelf: 'flex-start' }} />
+    </Card>
   );
 }
 

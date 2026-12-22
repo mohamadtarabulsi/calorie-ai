@@ -67,6 +67,14 @@ export type Profile = {
   kcalOverride?: number;
   /** Daily burn measured from the log and weigh-ins. When set, replaces the formula's. */
   measuredKcal?: number;
+  /** Day measuredKcal was last worked out. */
+  measuredOn?: string;
+  /** False keeps the goal on the formula. Otherwise it follows the measured burn once a week. */
+  autoGoal?: boolean;
+  /** The last weekly move of the daily goal, until the person has seen it. */
+  goalMove?: { from: number; to: number };
+  /** Goals from before each weekly move, oldest first, each used for days before `until`. */
+  pastGoals?: { until: string; kcal: number }[];
 };
 
 /** What the server returns for one analyzed meal. */

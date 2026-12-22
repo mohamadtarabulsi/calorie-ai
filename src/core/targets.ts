@@ -48,7 +48,7 @@ export function formulaKcal(p: Profile): number {
   return restingKcal(p) * ACTIVITY_FACTORS[p.activity];
 }
 
-/** Daily burn, measured from the person's own log if they chose that, else by formula. */
+/** Daily burn, measured from the person's own log once there is enough of it, else by formula. */
 export function maintenanceKcal(p: Profile): number {
   return p.measuredKcal ?? formulaKcal(p);
 }

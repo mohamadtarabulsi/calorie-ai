@@ -21,6 +21,7 @@ const log = (more: Partial<Log> = {}): Log => ({
   meals: [meal('a')],
   exercises: [{ id: 'e', date: '2026-12-20', loggedAt: '2026-12-20T12:00:00.000Z', activityId: 'run', minutes: 30, kcal: 300 }],
   weights: [{ date: '2026-12-20', kg: 80 }],
+  skippedDays: ['2026-12-19'],
   ...more,
 });
 const file = (changes: object) => JSON.stringify({ ...JSON.parse(writeBackup(log())), ...changes });
@@ -70,7 +71,7 @@ describe('mergeBackup', () => {
   });
 
   it('takes the profile on a new phone', () => {
-    const fresh: Log = { profile: DEFAULT_PROFILE, meals: [], exercises: [], weights: [] };
+    const fresh: Log = { profile: DEFAULT_PROFILE, meals: [], exercises: [], weights: [], skippedDays: [] };
     expect(mergeBackup(fresh, log({ profile: { ...DEFAULT_PROFILE, age: 60 } })).profile?.age).toBe(60);
   });
 });

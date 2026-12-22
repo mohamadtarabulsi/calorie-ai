@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Bar, Card, Screen, Section, Segmented, T } from '@/components/ui';
 import { WeightCard } from '@/components/weight-card';
 import { dayKey, dayLabel, lastDays, shortWeekday } from '@/core/dates';
-import { dailyKcalTarget } from '@/core/targets';
+import { goalOn } from '@/core/goal';
 import { kcal } from '@/lib/format';
 import { dayTotals, useStore } from '@/lib/store';
 import { space, useColors } from '@/lib/theme';
@@ -21,15 +21,16 @@ export default function HistoryScreen() {
   const [range, setRange] = useState<'7' | '30'>('7');
   if (!state.profile) return <Screen>{null}</Screen>;
 
+  const { profile } = state;
   const today = dayKey();
-  const goal = dailyKcalTarget(state.profile);
+  const goal = goalOn(profile, today);
   const days = lastDays(today, Number(range)).map((date) => {
     const t = dayTotals(state, date);
-    return { date, food: t.eaten.kcal, burned: t.burned, protein: t.eaten.protein, logged: t.meals.length > 0 };
+    return { date, food: t.eaten.kcal, allowance: goalOn(profile, date) + t.burned, burned: t.burned, protein: t.eaten.protein, logged: t.meals.length > 0 };
   });
   const logged = days.filter((d) => d.logged);
   const avg = (f: (d: (typeof days)[number]) => number) => (logged.length ? logged.reduce((s, d) => s + f(d), 0) / logged.length : 0);
-  const onTarget = logged.filter((d) => Math.abs(d.food - (goal + d.burned)) <= 0.1 * (goal + d.burned)).length;
+  const onTarget = logged.filter((d) => Math.abs(d.food - d.allowance) <= 0.1 * d.allowance).length;
   const peak = Math.max(goal * 1.25, ...days.map((d) => d.food));
   const chartHeight = 140;
 
@@ -61,7 +62,7 @@ export default function HistoryScreen() {
               <View
                 style={{
                   height: Math.max(d.logged ? 3 : 0, (d.food / peak) * chartHeight),
-                  backgroundColor: d.food > goal + d.burned ? c.over : c.primary,
+                  backgroundColor: d.food > d.allowance ? c.over : c.primary,
                   borderRadius: range === '7' ? 8 : 3,
                 }}
               />
@@ -83,34 +84,31 @@ export default function HistoryScreen() {
       </Card>
 
       <Section title="Weight">
-        <WeightCard profile={state.profile} />
+        <WeightCard profile={profile} />
       </Section>
 
       <Section title="Days">
         {logged.length === 0 ? <T v="small" muted>No meals logged in this range yet.</T> : null}
         <View style={{ gap: 8 }}>
-          {[...logged].reverse().map((d) => {
-            const allowance = goal + d.burned;
-            return (
-              <Pressable
-                key={d.date}
-                accessibilityRole="button"
-                onPress={() => router.navigate({ pathname: '/', params: d.date === today ? {} : { date: d.date } })}
-                style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
-                <Card style={styles.dayRow}>
-                  <View style={{ flex: 1, gap: 6 }}>
-                    <View style={styles.dayHead}>
-                      <T v="label">{dayLabel(d.date, today)}</T>
-                      <T v="small" muted>
-                        {kcal(d.food)} eaten{d.burned ? `, ${kcal(d.burned)} burned` : ''}
-                      </T>
-                    </View>
-                    <Bar value={d.food} max={allowance} height={7} />
+          {[...logged].reverse().map((d) => (
+            <Pressable
+              key={d.date}
+              accessibilityRole="button"
+              onPress={() => router.navigate({ pathname: '/', params: d.date === today ? {} : { date: d.date } })}
+              style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
+              <Card style={styles.dayRow}>
+                <View style={{ flex: 1, gap: 6 }}>
+                  <View style={styles.dayHead}>
+                    <T v="label">{dayLabel(d.date, today)}</T>
+                    <T v="small" muted>
+                      {kcal(d.food)} eaten{d.burned ? `, ${kcal(d.burned)} burned` : ''}
+                    </T>
                   </View>
-                </Card>
-              </Pressable>
-            );
-          })}
+                  <Bar value={d.food} max={d.allowance} height={7} />
+                </View>
+              </Card>
+            </Pressable>
+          ))}
         </View>
       </Section>
     </Screen>

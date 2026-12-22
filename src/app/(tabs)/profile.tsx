@@ -47,7 +47,7 @@ export default function ProfileScreen() {
         {!profile.kcalOverride ? (
           <T v="small" muted style={{ marginTop: space.sm }}>
             You burn about {kcal(maintenanceKcal(profile))} a day (
-            {profile.measuredKcal ? 'measured from your log and weigh-ins' : 'Mifflin-St Jeor resting rate times your activity'}).
+            {profile.measuredKcal ? 'measured from your log and weigh-ins, checked once a week' : 'Mifflin-St Jeor resting rate times your activity'}).
             {profile.goal === 'lose' ? ' Eating 500 less loses about 1 lb a week.' : ''}
             {profile.goal === 'gain' ? ' Eating 300 more is a slow, mostly lean gain.' : ''}
           </T>
@@ -64,7 +64,7 @@ export default function ProfileScreen() {
       <Section title="Your own target">
         <View style={{ gap: space.sm }}>
           <Field
-            label="Daily calories (leave empty to use the formula)"
+            label="Daily calories (leave empty to let the app work it out)"
             value={override}
             keyboardType="number-pad"
             onChangeText={(t) => {

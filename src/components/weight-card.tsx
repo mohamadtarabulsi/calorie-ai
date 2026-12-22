@@ -3,11 +3,12 @@ import { View } from 'react-native';
 import Svg, { Circle, Line as SvgLine } from 'react-native-svg';
 
 import { addDays, dayKey, dayLabel } from '@/core/dates';
+import { burnFromLog } from '@/core/goal';
 import { formulaKcal, kgToLb, lbToKg } from '@/core/targets';
 import type { Profile, WeighIn } from '@/core/types';
-import { measuredBurn, weightTrend, WINDOW_DAYS } from '@/core/weight';
+import { weightTrend } from '@/core/weight';
 import { kcal } from '@/lib/format';
-import { dayTotals, useStore, type State } from '@/lib/store';
+import { useStore } from '@/lib/store';
 import { space, useColors } from '@/lib/theme';
 
 import { Button, Card, Field, T } from './ui';
@@ -15,112 +16,109 @@ import { Button, Card, Field, T } from './ui';
 const CHART_HEIGHT = 110;
 const DOT = 4;
 
-/** Weigh-ins, their trend, and the daily burn they imply together with the food log. */
-export function WeightCard({ profile }: { profile: Profile }) {
+const weightText = (kg: number, imperial: boolean) => (imperial ? kgToLb(kg) : kg).toFixed(1);
+
+export function WeighInField({ profile }: { profile: Profile }) {
   const { state, dispatch } = useStore();
   const [text, setText] = useState('');
-  const today = dayKey();
   const imperial = profile.units === 'imperial';
-  const unit = imperial ? 'lb' : 'kg';
-  const show = (kg: number) => (imperial ? kgToLb(kg) : kg).toFixed(1);
-
   const typed = Number(text.replace(',', '.'));
   const kg = imperial ? lbToKg(typed) : typed;
   const valid = text !== '' && kg >= 20 && kg <= 400;
-  const latest = state.weights.at(-1);
 
   const save = () => {
     if (!valid) return;
-    dispatch({ type: 'weighIn', weighIn: { date: today, kg: Math.round(kg * 100) / 100 } });
+    dispatch({ type: 'weighIn', weighIn: { date: dayKey(), kg: Math.round(kg * 100) / 100 } });
     setText('');
   };
 
   return (
-    <Card style={{ padding: space.lg, gap: space.lg }}>
-      <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space.sm }}>
-        <View style={{ flex: 1 }}>
-          <Field
-            label={`Weight today (${unit})`}
-            placeholder={show(latest?.kg ?? profile.weightKg)}
-            value={text}
-            onChangeText={(t) => setText(t.replace(/[^\d.,]/g, '').slice(0, 5))}
-            keyboardType="decimal-pad"
-            onSubmitEditing={save}
-          />
-        </View>
-        <Button title="Save" kind="secondary" onPress={save} disabled={!valid} style={{ minHeight: 48, borderRadius: 14, paddingHorizontal: 18 }} />
+    <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space.sm }}>
+      <View style={{ flex: 1 }}>
+        <Field
+          label={`Weight today (${imperial ? 'lb' : 'kg'})`}
+          placeholder={weightText(state.weights.at(-1)?.kg ?? profile.weightKg, imperial)}
+          value={text}
+          onChangeText={(t) => setText(t.replace(/[^\d.,]/g, '').slice(0, 5))}
+          keyboardType="decimal-pad"
+          onSubmitEditing={save}
+        />
       </View>
+      <Button title="Save" kind="secondary" onPress={save} disabled={!valid} style={{ minHeight: 48, borderRadius: 14, paddingHorizontal: 18 }} />
+    </View>
+  );
+}
+
+/** Weigh-ins, their trend, and the daily burn they imply together with the food log. */
+export function WeightCard({ profile }: { profile: Profile }) {
+  const { state, dispatch } = useStore();
+  const today = dayKey();
+  const latest = state.weights.at(-1);
+  const imperial = profile.units === 'imperial';
+
+  return (
+    <Card style={{ padding: space.lg, gap: space.lg }}>
+      <WeighInField profile={profile} />
 
       {latest ? (
         <View>
           <WeightChart weights={state.weights.filter((w) => w.date > addDays(latest.date, -90))} />
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: space.sm }}>
             <T v="small" muted>
-              {dayLabel(latest.date, today)}: {show(latest.kg)} {unit}
+              {dayLabel(latest.date, today)}: {weightText(latest.kg, imperial)} {imperial ? 'lb' : 'kg'}
             </T>
             <Button title="Remove" kind="plain" accessibilityLabel="Remove the latest weigh-in" onPress={() => dispatch({ type: 'deleteWeighIn', date: latest.date })} />
           </View>
         </View>
       ) : null}
 
-      <BurnFromLog state={state} profile={profile} today={today} unit={unit} show={show} />
+      <MeasuredBurn profile={profile} today={today} />
     </Card>
   );
 }
 
-function BurnFromLog({
-  state,
-  profile,
-  today,
-  unit,
-  show,
-}: {
-  state: State;
-  profile: Profile;
-  today: string;
-  unit: string;
-  show: (kg: number) => string;
-}) {
-  const { dispatch } = useStore();
-  const setMeasured = (measuredKcal: number | undefined) => dispatch({ type: 'setProfile', profile: { ...profile, measuredKcal } });
-  const end = state.weights.at(-1)?.date ?? today;
-  const days = Array.from({ length: WINDOW_DAYS }, (_, i) => addDays(end, -i)).map((date) => {
-    const t = dayTotals(state, date);
-    return { date, kcal: t.eaten.kcal, exercise: t.burned };
-  });
+function MeasuredBurn({ profile, today }: { profile: Profile; today: string }) {
+  const { state, dispatch } = useStore();
+  const imperial = profile.units === 'imperial';
   const formula = formulaKcal(profile);
-  const burn = measuredBurn({ weights: state.weights, days, today, formulaKcal: formula });
+  const burn = burnFromLog(state, profile, today);
+  const follow = (autoGoal: boolean) =>
+    dispatch({ type: 'setProfile', profile: { ...profile, autoGoal, measuredKcal: undefined, measuredOn: undefined, goalMove: undefined } });
 
   if (!burn.ready) {
     return (
       <View style={{ gap: 2 }}>
         <T v="label">Your real daily burn</T>
         <T v="small" muted>
-          Weigh-ins and your food log together show what you burn, which beats a formula. {burn.need}
+          Weigh-ins and your food log together show what you burn, and your goal then follows it. {burn.need}
         </T>
       </View>
     );
   }
-  const change = Number(show(Math.abs(burn.changeKg)));
-  const inUse = profile.measuredKcal !== undefined && Math.abs(profile.measuredKcal - burn.kcal) < 50;
+  const change = Number(weightText(Math.abs(burn.changeKg), imperial));
   return (
     <View style={{ gap: space.xs }}>
       <T v="label">
         You burn about {kcal(burn.kcal)} kcal a day, give or take {kcal(burn.plusMinus)}
       </T>
       <T v="small" muted>
-        {change === 0 ? 'Your weight held steady' : `You ${burn.changeKg < 0 ? 'lost' : 'gained'} about ${change} ${unit}`} over {burn.days} days of logged
-        food. The formula says {kcal(Math.round(formula / 10) * 10)}. This one is counted in your own logged calories, so estimates that always run a little low or high
-        cancel out.
+        {change === 0 ? 'Your weight held steady' : `You ${burn.changeKg < 0 ? 'lost' : 'gained'} about ${change} ${imperial ? 'lb' : 'kg'}`} over {burn.days}{' '}
+        days of logged food. The formula says {kcal(Math.round(formula / 10) * 10)}. This one is counted in your own logged calories, so photo estimates that always
+        run low or high cancel out.
       </T>
       {profile.kcalOverride ? (
         <T v="small" muted>
           Your goal is one you set yourself, so this doesn't change it.
         </T>
-      ) : inUse ? (
-        <Button title="In use for your goal. Go back to the formula" kind="plain" onPress={() => setMeasured(undefined)} style={{ alignSelf: 'flex-start' }} />
+      ) : profile.autoGoal === false ? (
+        <Button title="Let my goal follow this" kind="secondary" onPress={() => follow(true)} style={{ marginTop: space.sm }} />
       ) : (
-        <Button title={`Set my goal from ${kcal(burn.kcal)}`} kind="secondary" onPress={() => setMeasured(burn.kcal)} style={{ marginTop: space.sm }} />
+        <>
+          <T v="small" muted>
+            Your goal follows it, checked once a week.
+          </T>
+          <Button title="Use the formula instead" kind="plain" onPress={() => follow(false)} style={{ alignSelf: 'flex-start' }} />
+        </>
       )}
     </View>
   );

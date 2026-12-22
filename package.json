@@ -20,6 +20,7 @@
     "eval:phone": "tsx eval/phone.ts",
     "eval:range": "tsx eval/range.ts",
     "eval:lookup": "tsx eval/lookup.ts",
+    "eval:goal": "tsx eval/goal.ts",
     "serve": "tsx scripts/serve.ts"
   },
   "dependencies": {

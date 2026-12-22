@@ -16,7 +16,7 @@ How close the estimates are is measured, not assumed: the same code that serves 
 - **Barcodes.** Scan a package, or type its number, and the label's nutrition comes from [Open Food Facts](https://world.openfoodfacts.org). No model is involved, and only the number leaves the device.
 - **Log again.** Meals you eat often come back with one tap, with the portions as you last fixed them.
 - **A daily target.** Resting energy from the Mifflin-St Jeor equation, an activity factor and a goal (lose, maintain or gain) give a calorie target and protein, carb and fat targets. You can set your own number instead.
-- **A target that learns.** After two weeks of weigh-ins and logged meals, the app works out what you really burn and offers to use it. See [below](#a-target-from-your-own-log).
+- **A goal that corrects itself.** After two weeks of weigh-ins and logged meals, the app works out what you really burn and moves your goal to it, once a week. See [below](#a-target-from-your-own-log).
 - **Exercise.** 23 activities with MET values from the 2024 Adult Compendium of Physical Activities. Only the energy above resting counts, (MET − 1) × kg × hours, because the daily target already includes resting burn.
 - **History.** Seven and 30 day charts against your goal.
 - **No account.** The log stays on your device. Photos go to the server only to be analyzed and are not stored. A backup saves everything to one file, and restoring it adds what's missing without removing anything.
@@ -40,7 +40,19 @@ Formulas like Mifflin-St Jeor give an average for people of your size, and an ac
 
 [`src/core/weight.ts`](src/core/weight.ts) does this over the last 28 days. It fits a line through the weigh-ins, so one salty dinner doesn't move the answer. It leaves out today and days that look half logged, and takes out exercise the app already counts. Then it averages the result with the formula's, each weighted by how certain it is. It needs five weigh-ins over at least two weeks, with food logged on three days out of four, and says what is missing until then.
 
-This also takes some of the sting out of photo error. The burn is measured in your logged calories. If your estimates run 10 percent low every day, so does the burn, and a target built on it still works. Misses that go both ways partly even out over a month.
+Once a week the app moves the goal to the new number and says so ([`src/core/goal.ts`](src/core/goal.ts)). Past days keep the goal they were eaten to. You can mark a day you didn't log in full, which leaves it out, or go back to the formula.
+
+This matters more than any single estimate, because the burn is measured in your logged calories. If your estimates run 10 percent low every day, so does the burn, and a goal built on it still works. Misses that go both ways partly even out over a month.
+
+[`eval/goal.ts`](eval/goal.ts) runs the app's goal code on 400 simulated men who burn around 2,400 kcal a day, want to eat 500 less, and stop eating when the log says so. Share who gained weight in 12 weeks:
+
+| Photos read | Goal from the formula | Goal that follows weigh-ins |
+| --- | ---: | ---: |
+| Right on average | 6% | 0% |
+| 10% low | 21% | 2% |
+| 27% low | 76% | 26% |
+
+The last row stays high because the app never sets a man's goal under 1,500 logged calories, and with photos that far off, 1,500 logged is about 2,050 eaten. In the simulation weight follows calories exactly and nobody's burn changes, so real people will do worse.
 
 The unit tests check it on simulated people: with weights that jump half a kilogram from day to day and a formula up to 500 kcal off, the answer lands within two of its own standard errors at least 93 percent of the time. It has not been tested on real people.
 
@@ -120,6 +132,7 @@ npm run eval:improve -- --mode told-weight          # one experiment: table, tol
 npm run eval:accuracy                               # the tables in eval/ACCURACY.md, from the saved results, no model calls
 npm run eval:range                                  # the likely range and how often it holds, no model calls
 npm run eval:lookup                                 # calories from a food table instead of the model, no model calls
+npm run eval:goal                                   # simulated dieters on a formula goal and on a weekly one, no model calls
 ```
 
 The per-dish results of every run above are saved in [`eval/results`](eval/results), so the tables can be checked without spending anything.
