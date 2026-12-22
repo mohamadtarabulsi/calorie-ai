@@ -196,6 +196,38 @@ def line(label, before, after, true, groups):
     print(f"{label:44s} {mae_pct(before, true):5.1f}% -> {mae_pct(after, true):5.1f}%  change {low:+.1f} to {high:+.1f}  bias {bias:+5.1f}%  within 20% {within:.0f}%")
 
 
+def phone_refit(t: Table, density: np.ndarray):
+    """A second look at ACETADA, run after its one test. Written before any score on it was seen.
+
+    The factor from Central Asian servings may not suit these meals, so this learns one from their
+    calories, always leaving out the person it is scored on. The app should use the version with the
+    smallest error here, and none if no version's interval stays under zero.
+    """
+    trees = np.exp(np.clip(density, -CLIP, CLIP))
+    split = folds(t)
+    for name, scale in (("its own factor", 1.0), ("density trees and its own factor", trees)):
+        out = np.ones(len(t))
+        for train, test in split:
+            pair = weighted_median((t.true / (t.blend * scale))[train], (t.blend * scale)[train])
+            alone = weighted_median((t.true / (t.first * scale))[train], (t.first * scale)[train])
+            out[test] = np.where(t.alone[test], alone, pair)
+        after = t.blend * scale * out
+        line(f"ACETADA, {name} (by person)", t.blend, after, t.true, t.meal)
+        print(f"  factor on all of it: blend {weighted_median(t.true / (t.blend * scale), t.blend * scale):.3f}, first model alone {weighted_median(t.true / (t.first * scale), t.first * scale):.3f}")
+        # A person's other meals, pulled halfway to everyone's factor at three meals.
+        miss, who = np.log(t.true / after), np.array(t.meal)
+        own = np.array([miss[(who == p) & (np.arange(len(t)) != i)].sum() / (((who == p).sum() - 1) + 3) for i, p in enumerate(who)])
+        line("  and the person's own other meals", after, after * np.exp(own), t.true, t.meal)
+        for low, high in ((0, 400), (400, 800), (800, np.inf)):
+            band = (after >= low) & (after < high)
+            if band.sum() > 20:
+                q = np.percentile(t.true[band] / after[band], [10, 90])
+                print(f"  estimates {low} to {high}: {band.sum()} meals, median {np.median(after[band]):.0f} kcal, 80% range x{q[0]:.2f} to x{q[1]:.2f}")
+    weighed = t.blend / t.blend_mass * t.mass
+    line("ACETADA, plate on a scale, no correction", t.blend, weighed, t.true, t.meal)
+    line("ACETADA, plate on a scale, density trees", t.blend, weighed * trees, t.true, t.meal)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--test", action="store_true", help="also score the held-out sets; run once the model is settled")
@@ -251,6 +283,8 @@ def main():
             line(f"{label}, portion", blend, blend * np.exp(weight[rows]), true, group)
             line(f"{label}, both", blend, blend * np.exp(np.clip((density + weight)[rows], -CLIP, CLIP)), true, group)
             line(f"{label}, first answer", t.first[rows], t.first[rows] * np.exp(np.clip(first[rows], -CLIP, CLIP)), true, group)
+        if len(meals):
+            phone_refit(meals, np.mean([m.predict(meals.x) for m in models], axis=0))
 
     if args.write:
         models = fit_density(n5k, np.arange(len(n5k)), y)

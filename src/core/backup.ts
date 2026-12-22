@@ -35,6 +35,7 @@ const LogSchema = z.object({
       measuredKcal: z.number().positive().optional(),
       measuredOn: day.optional(),
       autoGoal: z.boolean().optional(),
+      emptyPlateG: amount.optional(),
       goalMove: z.object({ from: amount, to: amount }).optional(),
       pastGoals: z.array(z.object({ until: day, kcal: amount })).optional(),
     })

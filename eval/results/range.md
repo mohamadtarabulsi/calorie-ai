@@ -11,13 +11,17 @@ True calories over estimated calories, 10th to 90th percentile (80% of dishes), 
 | 400 and over | 513 kcal | ×0.55 | ×1.42 | 114 | 77.8% |
 | All | | | | 506 | 78.4% |
 
+Average miss of these estimates: 31.8% of the mean, with 34.7% of dishes of 20 kcal and over within 20%.
+
 ## Photo and food weight (506 dishes, 103 sessions)
 
 | Estimates | Knot | Low | High | Dishes | Held-out coverage |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Under 150 kcal | 56 kcal | ×0.71 | ×2.21 | 203 | 79.1% |
-| 150 to 400 | 265 kcal | ×0.65 | ×1.52 | 184 | 80.5% |
-| 400 and over | 581 kcal | ×0.5 | ×1.13 | 119 | 81.1% |
-| All | | | | 506 | 80.0% |
+| Under 150 kcal | 56 kcal | ×0.64 | ×2.12 | 201 | 78.1% |
+| 150 to 400 | 263 kcal | ×0.75 | ×1.46 | 192 | 81.2% |
+| 400 and over | 547 kcal | ×0.57 | ×1.18 | 113 | 78.2% |
+| All | | | | 506 | 79.3% |
+
+Average miss of these estimates: 23.0% of the mean, with 57.9% of dishes of 20 kcal and over within 20%.
 
 The photo-only range around the blend of Flash Lite and Qwen3.8 Flash (default effort) holds 81.4% of the 484 dishes both answered. How far apart the two models are says little about how wrong their blend is: rank correlation 0.15.

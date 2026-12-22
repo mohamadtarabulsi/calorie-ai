@@ -71,6 +71,8 @@ export type Profile = {
   measuredOn?: string;
   /** False keeps the goal on the formula. Otherwise it follows the measured burn once a week. */
   autoGoal?: boolean;
+  /** Weight of the person's usual empty plate, taken off what the scale shows. */
+  emptyPlateG?: number;
   /** The last weekly move of the daily goal, until the person has seen it. */
   goalMove?: { from: number; to: number };
   /** Goals from before each weekly move, oldest first, each used for days before `until`. */

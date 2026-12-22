@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { blendedKcal, photoEstimate } from '../src/core/blend';
+import { blendedKcal, photoEstimate, weighedEstimate } from '../src/core/blend';
 import type { CorrectionModel } from '../src/core/correct';
-import { sumItems } from '../src/core/nutrition';
+import { sumItems, totalGrams } from '../src/core/nutrition';
 import type { FoodItem } from '../src/core/types';
 
 const item = (name: string, grams: number, kcal: number): FoodItem => ({
@@ -52,5 +52,30 @@ describe('photoEstimate', () => {
     expect(photoEstimate([item('water', 300, 0)], second, phone)[0].grams).toBe(300);
     const out = photoEstimate([item('oil', 1, 884), item('salad', 300, 20)], [item('salad', 100, 20)], none);
     expect(out[0].grams).toBeGreaterThanOrEqual(1);
+  });
+});
+
+describe('weighedEstimate', () => {
+  const first = [item('rice', 200, 130), item('chicken', 100, 165)]; // 300 g, 425 kcal
+  const second = [item('curry', 200, 255)]; // 2.55 kcal per gram against 1.42
+
+  it('makes the portions add up to the scale, in the split the photo showed', () => {
+    const out = weighedEstimate(first, null, 450);
+    expect(out.map((i) => i.grams)).toEqual([300, 150]);
+    expect(sumItems(out).kcal).toBeCloseTo(425 * 1.5, 0);
+  });
+
+  it('takes calories per gram from both models, never the second one’s weight', () => {
+    const out = weighedEstimate(first, second, 450);
+    expect(totalGrams(out)).toBe(450);
+    expect(sumItems(out).kcal).toBeCloseTo(450 * Math.sqrt((425 / 300) * 2.55), 0);
+    expect(sumItems(weighedEstimate(first, [item('curry', 900, 255)], 450)).kcal).toBeCloseTo(sumItems(out).kcal, 6);
+  });
+
+  it('keeps every food possible and leaves an answer it can’t use alone', () => {
+    const oily = weighedEstimate([item('oil', 10, 884), item('salad', 190, 20)], second, 200);
+    for (const i of oily) expect(i.per100g.kcal).toBeLessThanOrEqual(900);
+    expect(weighedEstimate([], second, 200)).toEqual([]);
+    expect(weighedEstimate(first, second, 0)).toEqual(first);
   });
 });

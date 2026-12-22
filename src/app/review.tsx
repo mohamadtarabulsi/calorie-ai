@@ -5,9 +5,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { MealEditor, type Draft } from '@/components/meal-editor';
 import { Button, Field, IconButton, Screen, T } from '@/components/ui';
+import { WeighCheck } from '@/components/weigh-check';
 import { dayKey, slotForTime, SLOT_LABELS } from '@/core/dates';
-import { composeHint, parsePlateGrams, PLATE_GRAMS } from '@/core/hints';
-import { photoEstimate } from '@/core/blend';
+import { photoEstimate, weighedEstimate } from '@/core/blend';
 import { CORRECTION } from '@/core/correction-model';
 import { sumItems } from '@/core/nutrition';
 import type { RangeKind } from '@/core/range';
@@ -55,7 +55,6 @@ export default function ReviewScreen() {
   );
   const [model, setModel] = useState<string | undefined>();
   const [hint, setHint] = useState('');
-  const [plate, setPlate] = useState('');
   const [thumbnail, setThumbnail] = useState<string | undefined>(known?.thumbnail);
   const [elapsed, setElapsed] = useState(0);
   const [check, setCheck] = useState<Check>({ kind: 'off' });
@@ -63,15 +62,27 @@ export default function ReviewScreen() {
   const [estimate, setEstimate] = useState<{ items: FoodItem[]; range: RangeKind } | null>(null);
   const abort = useRef<AbortController | null>(null);
   const checkAbort = useRef<AbortController | null>(null);
-  /** The first answer's items, to tell whether the person has edited them since. */
-  const firstItems = useRef<FoodItem[] | null>(null);
+  /** Both models' own answers, before any scaling. */
+  const answers = useRef<{ first: FoodItem[]; second: FoodItem[] | null } | null>(null);
+  /** The estimate last put on screen, to tell whether the person has edited it since. */
+  const shown = useRef<FoodItem[] | null>(null);
+  /** What the food weighed, and the edited portions it replaced, if they were edited. */
+  const [weighed, setWeighed] = useState<{ grams: number; edited: FoodItem[] | null } | null>(null);
+  const weighedRef = useRef(weighed);
+  weighedRef.current = weighed;
   const draftRef = useRef<Draft | null>(null);
   draftRef.current = draft;
 
   // The samples come from a fixed camera above the plate, which needs no portion correction.
   const camera = input?.kind === 'photo' && input.sampleId ? 'rig' : 'phone';
 
-  const startCheck = useCallback(async (request: AnalyzeBody, raw: FoodItem[], first: FoodItem[]) => {
+  /** The models' answers as the person should see them, with the scale's weight when there is one. */
+  const estimateFrom = useCallback(
+    (a: { first: FoodItem[]; second: FoodItem[] | null }, grams?: number) => (grams ? weighedEstimate(a.first, a.second, grams) : photoEstimate(a.first, a.second, CORRECTION, camera)),
+    [camera],
+  );
+
+  const startCheck = useCallback(async (request: AnalyzeBody, first: FoodItem[]) => {
     checkAbort.current?.abort();
     const controller = new AbortController();
     checkAbort.current = controller;
@@ -83,25 +94,30 @@ export default function ReviewScreen() {
         setCheck({ kind: 'off' });
         return;
       }
-      const blended = photoEstimate(raw, second.items, CORRECTION, camera);
-      const before = Math.round(sumItems(first).kcal);
-      const after = Math.round(sumItems(blended).kcal);
-      if (draftRef.current?.items === first) {
-        firstItems.current = blended;
-        setDraft((prev) => (prev ? { ...prev, items: blended } : prev));
-        setEstimate({ items: blended, range: 'photo' });
+      answers.current = { first, second: second.items };
+      const grams = weighedRef.current?.grams;
+      const items = estimateFrom(answers.current, grams);
+      // The totals without the scale's weight, for when the person takes it back.
+      const before = Math.round(sumItems(estimateFrom({ first, second: null })).kcal);
+      const after = Math.round(sumItems(estimateFrom(answers.current)).kcal);
+      const current = draftRef.current?.items;
+      if (current && current === shown.current) {
+        shown.current = items;
+        setDraft((prev) => (prev ? { ...prev, items } : prev));
+        setEstimate({ items, range: grams ? 'weighed' : 'photo' });
         setCheck({ kind: 'applied', before, after, model: second.model });
       } else {
-        setCheck({ kind: 'offered', items: blended, after, model: second.model });
+        // Portions fixed by hand on top of a weight are better than anything the check could offer.
+        setCheck(grams ? { kind: 'off' } : { kind: 'offered', items, after, model: second.model });
       }
     } catch {
       // The first estimate stands when the check fails or times out.
       if (!controller.signal.aborted) setCheck({ kind: 'off' });
     }
-  }, [camera]);
+  }, [estimateFrom]);
 
   const run = useCallback(
-    async (withHint?: string, weighed = false) => {
+    async (withHint?: string) => {
       if (!input || input.kind === 'known') return;
       abort.current?.abort();
       checkAbort.current?.abort();
@@ -125,10 +141,13 @@ export default function ReviewScreen() {
           setStatus({ kind: 'empty' });
           return;
         }
-        // A weight from a scale already settles the portions.
-        const items = request.kind === 'photo' && !weighed ? photoEstimate(r.items, null, CORRECTION, camera) : r.items;
-        firstItems.current = items;
-        setEstimate(request.kind === 'photo' ? { items, range: weighed ? 'weighed' : 'photo' } : null);
+        const grams = weighedRef.current?.grams;
+        answers.current = { first: r.items, second: null };
+        // A new answer replaces portions fixed by hand, so taking the weight back returns to it.
+        if (grams) setWeighed({ grams, edited: null });
+        const items = request.kind === 'photo' ? estimateFrom(answers.current, grams) : r.items;
+        shown.current = items;
+        setEstimate(request.kind === 'photo' ? { items, range: grams ? 'weighed' : 'photo' } : null);
         setDraft((prev) => ({
           title: r.title,
           slot: prev?.slot ?? slotForTime(new Date()),
@@ -138,13 +157,13 @@ export default function ReviewScreen() {
         }));
         setStatus({ kind: 'ready' });
         // The blend was measured on photos with nothing typed, so only those get the check.
-        if (request.kind === 'photo' && !request.hint) startCheck(request, r.items, items);
+        if (request.kind === 'photo' && !request.hint) startCheck(request, r.items);
       } catch (e) {
         if (controller.signal.aborted) return;
         setStatus({ kind: 'error', message: e instanceof ApiError ? e.message : 'Something went wrong. Please try again.' });
       }
     },
-    [input, startCheck, camera],
+    [input, startCheck, estimateFrom],
   );
 
   useEffect(() => {
@@ -194,9 +213,27 @@ export default function ReviewScreen() {
     router.dismissTo({ pathname: '/', params: params.date && params.date !== dayKey(now) ? { date: params.date } : {} });
   };
 
-  const plateGrams = parsePlateGrams(plate);
-  const sentHint = composeHint(plateGrams, hint);
-  const runAgain = () => run(sentHint, plateGrams !== undefined);
+  const sentHint = hint.trim() || undefined;
+  const runAgain = () => run(sentHint);
+
+  const showEstimate = (items: FoodItem[], range: RangeKind) => {
+    shown.current = items;
+    setDraft((prev) => (prev ? { ...prev, items } : prev));
+    setEstimate({ items, range });
+  };
+  const applyWeight = (grams: number) => {
+    if (!draft) return;
+    const edited = draft.items !== shown.current;
+    setWeighed({ grams, edited: weighed?.edited ?? (edited ? draft.items : null) });
+    if (edited) setDraft({ ...draft, items: weighedEstimate(draft.items, null, grams) });
+    else if (answers.current) showEstimate(estimateFrom(answers.current, grams), 'weighed');
+  };
+  const undoWeight = () => {
+    if (!draft || !weighed) return;
+    setWeighed(null);
+    if (weighed.edited) setDraft({ ...draft, items: weighed.edited });
+    else if (answers.current) showEstimate(estimateFrom(answers.current), 'photo');
+  };
   const ready = status.kind === 'ready' && draft;
 
   return (
@@ -224,31 +261,22 @@ export default function ReviewScreen() {
               sample={sample}
               range={estimate && draft.items === estimate.items ? estimate.range : undefined}
               note={
-                <CheckLine
-                  check={check}
-                  onUse={() => {
-                    if (check.kind !== 'offered') return;
-                    const before = Math.round(sumItems(draft.items).kcal);
-                    setDraft({ ...draft, items: check.items });
-                    setEstimate({ items: check.items, range: 'photo' });
-                    setCheck({ kind: 'applied', before, after: check.after, model: check.model });
-                  }}
-                />
+                <>
+                  <CheckLine
+                    check={weighed && check.kind !== 'running' ? { kind: 'off' } : check}
+                    onUse={() => {
+                      if (check.kind !== 'offered') return;
+                      const before = Math.round(sumItems(draft.items).kcal);
+                      showEstimate(check.items, 'photo');
+                      setCheck({ kind: 'applied', before, after: check.after, model: check.model });
+                    }}
+                  />
+                  {input.kind === 'photo' && draft.items.length > 0 ? <WeighCheck grams={weighed?.grams} onWeight={applyWeight} onUndo={undoWeight} /> : null}
+                </>
               }
             />
             {input.kind === 'photo' ? (
               <View style={{ marginTop: space.xl, gap: space.sm }}>
-                <Field
-                  label="Weighed it? Grams of food, without the plate"
-                  placeholder="350"
-                  value={plate}
-                  onChangeText={(t) => setPlate(t.replace(/\D/g, ''))}
-                  keyboardType="number-pad"
-                  maxLength={String(PLATE_GRAMS.max).length}
-                />
-                <T v="small" muted>
-                  In testing, weighing cut the average error from 30% to 26%.
-                </T>
                 <Field
                   label="Something the photo can't show?"
                   placeholder="Cooked in butter, it's a large bowl..."

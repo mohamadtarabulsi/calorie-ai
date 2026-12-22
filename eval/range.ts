@@ -12,8 +12,8 @@ import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { rangeFactors, type Knot, type RangeKind } from '../src/core/range';
-import { mulberry32 } from './metrics';
-import { BANDS, fitKnots, LEVEL, loadPairs, SOURCES, type Pair } from './range-fit';
+import { MIN_KCAL_FOR_PERCENT, mulberry32 } from './metrics';
+import { BANDS, fitKnots, LEVEL, loadPairs, PAIRS, type Pair } from './range-fit';
 
 const QWEN = 'qwen_qwen3.8-flash-default';
 /** A gap this long between two photos starts a new session. */
@@ -88,9 +88,12 @@ async function main() {
     `True calories over estimated calories, 10th to 90th percentile (${Math.round(100 * LEVEL)}% of dishes), with a knot at the median estimate of each size band. Held-out coverage: ${FOLDS} folds of whole photo sessions, ${REPEATS} random splits. Written by \`npm run eval:range\`.`,
     '',
   ];
-  for (const kind of Object.keys(SOURCES) as RangeKind[]) {
-    const pairs = await loadPairs(SOURCES[kind]);
+  for (const kind of Object.keys(PAIRS) as RangeKind[]) {
+    const pairs = await PAIRS[kind]();
     const knots = fitKnots(pairs);
+    const miss = pairs.reduce((sum, p) => sum + Math.abs(p.est - p.truth), 0) / pairs.reduce((sum, p) => sum + p.truth, 0);
+    const sized = pairs.filter((p) => p.truth >= MIN_KCAL_FOR_PERCENT);
+    const close = sized.filter((p) => Math.abs(p.est - p.truth) <= 0.2 * p.truth).length / sized.length;
     const cv = heldOutCoverage(pairs);
     lines.push(
       `## ${kind === 'photo' ? 'Photo only' : 'Photo and food weight'} (${pairs.length} dishes, ${cv.sessions} sessions)`,
@@ -103,13 +106,15 @@ async function main() {
       }),
       `| All | | | | ${cv.all.n} | ${pct(cv.all.inside)} |`,
       '',
+      `Average miss of these estimates: ${pct(miss)} of the mean, with ${pct(close)} of dishes of ${MIN_KCAL_FOR_PERCENT} kcal and over within 20%.`,
+      '',
     );
   }
   // The app blends in Qwen at effort low, whose per-dish answers are not saved here. Its run at
   // the default effort stands in for it.
-  const photo = fitKnots(await loadPairs(SOURCES.photo));
+  const photo = fitKnots(await PAIRS.photo());
   const qwen = new Map((await loadPairs(QWEN)).map((p) => [p.id, p.est]));
-  const blend = (await loadPairs(SOURCES.photo))
+  const blend = (await PAIRS.photo())
     .filter((p) => qwen.has(p.id))
     .map((p) => ({ ...p, est: Math.sqrt(p.est * qwen.get(p.id)!), gap: Math.abs(Math.log(p.est / qwen.get(p.id)!)) }));
   const inside = blend.filter((p) => covers(photo, p)).length / blend.length;

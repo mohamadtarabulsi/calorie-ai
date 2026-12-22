@@ -8,7 +8,7 @@ December 18, 2026. The likely range and the second food-table test were added on
 - **The misses go both ways, but not at random.** Half the estimates are too low and half too high, so the overall bias is only -1.6 percent. Underneath, small dishes come out too high (+21 percent under 150 kcal) and big ones too low (-29 percent at 700 kcal and over, where 23 of 24 dishes were too low). Dishes with 10 g or more of oil, butter or dressing come out 23 percent low.
 - **A bigger model does not fix it.** Claude Opus 5.5 did worse than Flash Lite on the same 100 dishes, 37.9 against 29.6 percent, at ten times the cost per photo.
 - **From the photo alone, a second model helps a little.** Blending Flash Lite's total with Qwen3.8 Flash's cut the error from 31.8 to 29.6 percent on all 507 dishes. The app now does this in the background. Showing the model a few other meals from the same kitchen with their weighed grams did better, 27.2 percent, but needs meals someone weighed first. See [Photo only: what else helps](#photo-only-what-else-helps).
-- **The biggest gain comes from the person, not the model.** Telling the model what the food weighs cut the error to 26.4 percent and raised the share of dishes within 20 percent from 35 to 56 percent. The app now has a field for it.
+- **The biggest gain comes from the person, not the model.** Telling the model what the food weighs cut the error to 26.4 percent and raised the share of dishes within 20 percent from 35 to 56 percent. Scaling both models' answers to the weight did better, 23.0 percent and 58 percent, and needs no new call. The app now does that.
 - **The app now says how unsure it is.** Each photo estimate shows a likely range that held the truth for 78 percent of dishes left out of its fit. It is wide: 0.55 to 1.42 times the estimate on a full plate. See [How wide the doubt is](#how-wide-the-doubt-is).
 - **One percent is not reachable from a photo.** The reference values are grams times a food table, and only weighing every ingredient reproduces them (0.3 percent). Even a packaged food's label may legally understate calories by up to 20 percent.
 - **Other photo apps miss the same way.** In an NIH test, MyFitnessPal, Lose It!, Cal AI and Appediet all underestimated 102 weighed meals by about 250 to 345 kcal, roughly a third. On dishes of 400 kcal or more, Calorie AI's default comes out 17 percent low.
@@ -96,7 +96,7 @@ These numbers use different dishes and measures, so they show direction and size
 | Source | What was tested | Result |
 | --- | --- | --- |
 | Calorie AI, photo only (this test) | 507 weighed cafeteria dishes, 255 kcal on average | 31.8% MAE of mean; bias -1.6% overall, -17.2% on dishes of 400 kcal or more, -29.1% at 700 and over |
-| Calorie AI with the food's weight (this test) | Same dishes | 26.4% MAE of mean; 56% of dishes within 20% |
+| Calorie AI with the food's weight (this test) | Same dishes, computed from the saved answers | 23.0% MAE of mean; 58% of dishes within 20% |
 | NIH test of four apps ([press release](https://www.eurekalert.org/news-releases/1136415), NUTRITION 2026 abstract, not yet peer reviewed) | 102 meals from the NIH metabolic kitchen, weighed to 0.1 g; MyFitnessPal, Lose It!, Cal AI, Appediet | All four underestimated by about 250 to 345 kcal per meal, about a third, and fat by about 30 g. Early results on 200 more meals point to higher-fat ketogenic meals doing worse. |
 | [Fridolfsson et al. 2025](https://doi.org/10.1016/j.cdnut.2025.107556), Current Developments in Nutrition | 52 meal photos, general-purpose chat models | Energy error 35.8% (mean absolute percent error) for GPT-4o and Claude 3.5 Sonnet, 64 to 110% for Gemini 1.5 Pro; underestimates grew with portion size |
 | [Rodríguez-Jiménez et al. 2025](https://doi.org/10.3390/nu17223613), Nutrients | ChatGPT-5 on meal photos | Mean absolute percent error 30.5% from the photo, 24.4% with descriptions of the food, 13.9% with the ingredient list and amounts |
@@ -137,14 +137,14 @@ An average error says little about the plate in front of you, so the app shows a
 
 | Estimate | Range on a photo alone | Range with the food's weight |
 | --- | ---: | ---: |
-| Under 150 kcal (at about 60) | 0.42 to 2.29 times | 0.71 to 2.21 times |
-| 150 to 400 kcal (at about 270) | 0.65 to 1.63 times | 0.65 to 1.52 times |
-| 400 kcal and over (at about 513 and 581) | 0.55 to 1.42 times | 0.50 to 1.13 times |
-| Dishes inside the range when left out of the fit | 78.4% | 80.0% |
+| Under 150 kcal (at about 60) | 0.42 to 2.29 times | 0.64 to 2.12 times |
+| 150 to 400 kcal (at about 270) | 0.65 to 1.63 times | 0.75 to 1.46 times |
+| 400 kcal and over (at about 513 and 547) | 0.55 to 1.42 times | 0.57 to 1.18 times |
+| Dishes inside the range when left out of the fit | 78.4% | 79.3% |
 
 The aim was 80 percent. Nutrition5k photographed some plates twice within minutes, so the check leaves out whole photo sessions (30 minutes apart) instead of single dishes. For the blend the app shows, the photo-only range held 81.4 percent of the 484 dishes that both Flash Lite and Qwen3.8 Flash answered, with Qwen at its default effort. Full table: [`eval/results/range.md`](results/range.md).
 
-Two things stand out. Small plates are wrong by the largest factors. And with the weight given, big estimates tend to be too high, so their range (0.50 to 1.13) sits mostly below the number shown.
+Two things stand out. Small plates are wrong by the largest factors. And with the weight given, big estimates tend to be too high, so their range (0.57 to 1.18) sits mostly below the number shown.
 
 ## What was tried
 
@@ -183,7 +183,8 @@ The "no photo" row borrows typical portions from Nutrition5k's training dishes, 
 | --- | ---: | ---: | --- |
 | Takes a photo | 31.8% | 35% | Run |
 | Also says how much oil or butter went in | 29.7% | 36% | Run |
-| Also weighs the food | 26.4% | 56% | Run |
+| Also weighs the food, and the model is told | 26.4% | 56% | Run |
+| Also weighs the food, and the app scales both models' answers to it | 23.0% | 58% | Computed |
 | Weighs the food and says the added fat | 24.3% | 59% | Computed |
 | Weighs the food and lists the main ingredients | 12.9% | 78% | Computed |
 | Weighs every ingredient | 0.3% | 99% | How the labels were made |
@@ -234,8 +235,8 @@ Asking again and spelling out the method barely moved the error. A second model 
 
 ## What the app does with this
 
-- **Food weight.** The estimate screen has a field for the food's weight in grams, without the plate. It sends the same sentence the test sent, so the app ships what was measured.
-- **Anything the photo can't show.** The free-text field ("cooked in butter") is still there and goes with the weight.
+- **Food weight.** The estimate screen has a plate check: what the scale shows, and what the empty plate weighs. The app scales the first model's portions to the real weight. Calories per gram are the geometric mean of the two models' (or the first model's alone if the second hasn't answered). Nothing is sent again. On the 506 dishes with an estimate this gives 23.0 percent, against 26.1 percent with the first model alone and 26.4 percent when the model is told the weight. It is computed from the saved answers with the app's own code, by `npm run eval:range`.
+- **Anything the photo can't show.** The free-text field ("cooked in butter") is still there and asks the model again.
 - **Weighing single foods.** Every food comes back with grams you can edit, and the totals follow. Weighing each food and typing its grams is the route toward the 0.3 percent row.
 - **The default model stays Gemini 3.1 Flash Lite.** It is the most accurate of the full runs, the least biased and the fastest. A larger model was worse.
 - **A likely range.** Every photo estimate shows one until the person changes a portion.

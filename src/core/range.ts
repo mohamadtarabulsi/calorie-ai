@@ -20,9 +20,9 @@ export const RANGE_KNOTS: Record<RangeKind, readonly [Knot, Knot, Knot]> = {
     { kcal: 513, low: 0.55, high: 1.42 },
   ],
   weighed: [
-    { kcal: 56, low: 0.71, high: 2.21 },
-    { kcal: 265, low: 0.65, high: 1.52 },
-    { kcal: 581, low: 0.5, high: 1.13 },
+    { kcal: 56, low: 0.64, high: 2.12 },
+    { kcal: 263, low: 0.75, high: 1.46 },
+    { kcal: 547, low: 0.57, high: 1.18 },
   ],
 };
 

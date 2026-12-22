@@ -2,7 +2,10 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
+import { weighedEstimate } from '../src/core/blend';
+import { sumItems } from '../src/core/nutrition';
 import type { Knot, RangeKind } from '../src/core/range';
+import type { FoodItem } from '../src/core/types';
 import { median, quantile, type Totals } from './metrics';
 
 const RESULTS = path.resolve('eval/results');
@@ -41,7 +44,23 @@ export async function loadPairs(file: string): Promise<Pair[]> {
     .sort((a, b) => a.id.localeCompare(b.id));
 }
 
-export const SOURCES: Record<RangeKind, string> = {
-  photo: 'google_gemini-3.1-flash-lite-medium',
-  weighed: 'improve/told-weight-google_gemini-3.1-flash-lite',
-};
+export const FIRST = 'google_gemini-3.1-flash-lite-medium';
+export const SECOND = 'photo/test/app-qwen_qwen3.8-flash-low-s2';
+
+/** Both models' saved answers with each dish's portions scaled to its real weight, as the app does. */
+async function loadWeighed(): Promise<Pair[]> {
+  type Line = { dishId: string; ok: boolean; truth: Totals; items: { name: string; grams: number; kcal: number }[] };
+  const read = async (file: string) => {
+    const text = await readFile(path.join(RESULTS, `${file}.jsonl`), 'utf8');
+    return text.split('\n').filter(Boolean).map((l) => JSON.parse(l) as Line).filter((l) => l.ok);
+  };
+  const foods = (l: Line): FoodItem[] =>
+    l.items.map((i, n) => ({ id: String(n), name: i.name, grams: i.grams, confidence: 'medium', per100g: { kcal: i.grams > 0 ? (100 * i.kcal) / i.grams : 0, protein: 0, carbs: 0, fat: 0 } }));
+  const second = new Map((await read(SECOND)).map((l) => [l.dishId, foods(l)]));
+  return (await read(FIRST))
+    .map((l) => ({ id: l.dishId, est: sumItems(weighedEstimate(foods(l), second.get(l.dishId) ?? null, l.truth.massG)).kcal, truth: l.truth.kcal }))
+    .filter((p) => p.est > 0)
+    .sort((a, b) => a.id.localeCompare(b.id));
+}
+
+export const PAIRS: Record<RangeKind, () => Promise<Pair[]>> = { photo: () => loadPairs(FIRST), weighed: loadWeighed };

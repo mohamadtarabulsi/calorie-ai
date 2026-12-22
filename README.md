@@ -2,7 +2,7 @@
 
 Take a photo of a meal, or describe it, and get calories, protein, carbs and fat for each food on the plate. Every food comes back with an estimated weight in grams, so you can fix a portion and the totals update without asking the model again.
 
-How close the estimates are is measured, not assumed: the same code that serves the app runs on 507 weighed dishes from the Nutrition5k dataset. With the default model, Gemini 3.1 Flash Lite, an estimate is off by 81 kcal on an average dish (31.8 percent of the mean) and costs about $0.0015 a photo. A second model's check, blended in the background, brings the photo-only error to 29.6 percent. Typing in the food's weight from a kitchen scale cuts that to 26.4 percent. The app shows the doubt too: each photo estimate comes with a likely range, fitted to those same results. See [Accuracy](#accuracy), and [eval/ACCURACY.md](eval/ACCURACY.md) for hit and miss rates, which way each model errs, how other apps compare and what was tried to lower the error.
+How close the estimates are is measured, not assumed: the same code that serves the app runs on 507 weighed dishes from the Nutrition5k dataset. With the default model, Gemini 3.1 Flash Lite, an estimate is off by 81 kcal on an average dish (31.8 percent of the mean) and costs about $0.0015 a photo. A second model's check, blended in the background, brings the photo-only error to 29.6 percent. Putting the plate on a kitchen scale cuts that to 23.0 percent. The app shows the doubt too: each photo estimate comes with a likely range, fitted to those same results. See [Accuracy](#accuracy), and [eval/ACCURACY.md](eval/ACCURACY.md) for hit and miss rates, which way each model errs, how other apps compare and what was tried to lower the error.
 
 ![Today, an estimate from a photo, its foods, history and dark mode](docs/screens.webp)
 
@@ -10,7 +10,8 @@ How close the estimates are is measured, not assumed: the same code that serves 
 
 ## What it does
 
-- **Photo or text in.** Take a photo, pick one from your library, or type "two eggs, toast with butter, black coffee". You can add what the photo can't show, such as "cooked in olive oil", and the food's weight if you put it on a scale.
+- **Photo or text in.** Take a photo, pick one from your library, or type "two eggs, toast with butter, black coffee". You can add what the photo can't show, such as "cooked in olive oil".
+- **A plate check for people with a scale.** Type what the scale shows and what the empty plate weighs. The app scales the portions to the real weight on the spot, with no new model call, and remembers the plate.
 - **Foods with grams out.** Each food has a weight, nutrition per 100 g and a confidence level. Change the grams with the minus and plus buttons or type a number. Remove a food or add one the photo missed.
 - **A likely range.** A photo estimate of 640 kcal reads "Likely 350 to 910". On the 507 weighed dishes, ranges like this held the real number about 8 times in 10. The range goes away once you fix a portion, since it was measured on untouched estimates.
 - **Barcodes.** Scan a package, or type its number, and the label's nutrition comes from [Open Food Facts](https://world.openfoodfacts.org). No model is involved, and only the number leaves the device.
@@ -28,7 +29,7 @@ How close the estimates are is measured, not assumed: the same code that serves 
 3. Structured outputs hold the answer to a JSON schema built from the same zod schema the server validates with: foods, grams, nutrition per 100 g, confidence. On OpenRouter the request asks for the same strict schema and is only routed to providers that support it.
 4. [`checkAnalysis`](src/core/analysis.ts) catches impossible answers. It caps grams and calories per 100 g, scales down macros that add up to more than 100 g per 100 g, and replaces calories that disagree with 4 × protein + 4 × carbs + 9 × fat by more than 30 percent. Each fix comes back as a warning the app shows.
 5. The app multiplies grams by the per-100 g values, so editing a portion rescales on the device.
-6. While the first estimate is on screen, the app sends the same photo again as a check, which goes to a second model (Qwen3.8 Flash). Every portion then moves by one factor to the geometric mean of the two totals. If the person has already changed the meal, the app offers the blended total instead of applying it. Photos sent with a note or a weight skip the check, since the blend was only tested on photos alone.
+6. While the first estimate is on screen, the app sends the same photo again as a check, which goes to a second model (Qwen3.8 Flash). Every portion then moves by one factor to the geometric mean of the two totals. If the person has already changed the meal, the app offers the blended total instead of applying it. Photos sent with a note skip the check, since the blend was only tested on photos alone. If the person weighs the plate, the portions are scaled to that weight and the second model is used for its calories per gram, not its guess at the weight.
 
 7. Under the total, the app shows a likely range from [`src/core/range.ts`](src/core/range.ts), based on how far estimates of that size were from the truth in the accuracy test.
 
@@ -104,11 +105,12 @@ The full write-up is [eval/ACCURACY.md](eval/ACCURACY.md). In short:
 | --- | ---: | ---: | --- |
 | Takes a photo | 31.8% | 35% | Run |
 | Also says how much oil or butter went in | 29.7% | 36% | Run |
-| Also weighs the food | 26.4% | 56% | Run |
+| Also weighs the food, and the model is told | 26.4% | 56% | Run |
+| Also weighs the food, and the app scales both models' answers to it | 23.0% | 58% | Computed from saved answers |
 | Weighs the food and lists the main ingredients | 12.9% | 78% | Computed from saved answers |
 | Weighs every ingredient | 0.3% | 99% | How the labels were made |
 
-Weighing the food was the biggest single gain, so the estimate screen now has a field for it. It sends the same sentence the test sent.
+Weighing the food was the biggest single gain, so the estimate screen has a check for it. Scaling the portions in the app beat telling the model the weight, and it costs nothing.
 
 - **From the photo alone.** Ideas were tried on 150 training dishes first, then the ones that helped ran once on the test dishes. Asking the same model three times and a stricter step-by-step prompt barely moved the error. A second model did:
 

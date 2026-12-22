@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { fitKnots, loadPairs, SOURCES } from '../eval/range-fit';
+import { fitKnots, PAIRS } from '../eval/range-fit';
 import { likelyRange, RANGE_KNOTS, rangeFactors, type RangeKind } from '../src/core/range';
 
 describe('likely range', () => {
-  it.each(Object.keys(SOURCES) as RangeKind[])('ships the factors the saved %s results give', async (kind) => {
-    expect(RANGE_KNOTS[kind]).toEqual(fitKnots(await loadPairs(SOURCES[kind])));
+  it.each(Object.keys(PAIRS) as RangeKind[])('ships the factors the saved %s results give', async (kind) => {
+    expect(RANGE_KNOTS[kind]).toEqual(fitKnots(await PAIRS[kind]()));
   });
 
   it('is flat outside the knots and moves smoothly between them', () => {

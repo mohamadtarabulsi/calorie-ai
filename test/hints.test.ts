@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { composeHint, parsePlateGrams, plateWeightHint, PLATE_GRAMS } from '../src/core/hints';
-import { MAX_HINT, MAX_HINT_SENT } from '../src/lib/limits';
+import { parsePlateGrams, plateWeightHint, PLATE_GRAMS } from '../src/core/hints';
 
 describe('plateWeightHint', () => {
   it('is the sentence the accuracy test sent', () => {
@@ -18,18 +17,5 @@ describe('parsePlateGrams', () => {
 
   it('ignores anything else', () => {
     for (const t of ['', '0', '5', '12.5', '350g', '-200', String(PLATE_GRAMS.max + 1)]) expect(parsePlateGrams(t)).toBeUndefined();
-  });
-});
-
-describe('composeHint', () => {
-  it('puts the weight first and the typed text after it', () => {
-    expect(composeHint(300, ' cooked in butter ')).toBe('The person weighed everything on the plate: 300 g in total. cooked in butter');
-    expect(composeHint(300, '')).toBe(plateWeightHint(300));
-    expect(composeHint(undefined, 'no sauce')).toBe('no sauce');
-    expect(composeHint(undefined, '   ')).toBeUndefined();
-  });
-
-  it('fits what the server accepts even with a full text field', () => {
-    expect(composeHint(PLATE_GRAMS.max, 'x'.repeat(MAX_HINT))!.length).toBeLessThanOrEqual(MAX_HINT_SENT);
   });
 });

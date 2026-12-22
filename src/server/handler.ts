@@ -2,7 +2,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { z } from 'zod';
 
 import type { MealInput } from '../core/analysis';
-import { MAX_HINT, MAX_HINT_SENT, MAX_TEXT } from '../lib/limits';
+import { MAX_HINT, MAX_TEXT } from '../lib/limits';
 import type { AnalysisResult } from '../core/types';
 import { AnalysisError, type AnalyzeOutcome } from './analyze';
 import { DailyBudget, WindowLimiter } from './limits';
@@ -10,14 +10,14 @@ import { OpenRouterError } from './openrouter';
 
 /** About 2.2 MB of image once decoded. The app sends a 1024 px JPEG, usually 100 to 250 KB. */
 export const MAX_IMAGE_BASE64 = 3_000_000;
-export { MAX_HINT, MAX_HINT_SENT, MAX_TEXT };
+export { MAX_HINT, MAX_TEXT };
 
 const BodySchema = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('photo'),
     image: z.string().min(100).max(MAX_IMAGE_BASE64),
     mediaType: z.enum(['image/jpeg', 'image/png', 'image/webp']),
-    hint: z.string().max(MAX_HINT_SENT).optional(),
+    hint: z.string().max(MAX_HINT).optional(),
     /** Ask the second model instead of the first: the app blends its total with the first answer. */
     check: z.literal(true).optional(),
   }),
