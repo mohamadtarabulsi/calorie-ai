@@ -55,6 +55,7 @@ async function main() {
         foods: a.items.map((i) => [i.name, foodGroup(i.name), i.grams, i.kcal]),
         // When the second model failed, the app keeps the first answer. Not asked yet: no row.
         x: checked ? correctionFeatures(answer(a), answer(b!)) : usable && b ? correctionFeatures(answer(a), answer(a)) : null,
+        xFirst: usable ? correctionFeatures(answer(a), answer(a)) : null,
       });
     }
     console.log(`${set}: ${first.size} first answers, ${second.size} second (${failed} failed), ${both} usable pairs`);

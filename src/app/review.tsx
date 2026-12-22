@@ -7,7 +7,8 @@ import { MealEditor, type Draft } from '@/components/meal-editor';
 import { Button, Field, IconButton, Screen, T } from '@/components/ui';
 import { dayKey, slotForTime, SLOT_LABELS } from '@/core/dates';
 import { composeHint, parsePlateGrams, PLATE_GRAMS } from '@/core/hints';
-import { applySecondOpinion } from '@/core/blend';
+import { photoEstimate } from '@/core/blend';
+import { CORRECTION } from '@/core/correction-model';
 import { sumItems } from '@/core/nutrition';
 import type { RangeKind } from '@/core/range';
 import type { FoodItem, Meal } from '@/core/types';
@@ -67,7 +68,10 @@ export default function ReviewScreen() {
   const draftRef = useRef<Draft | null>(null);
   draftRef.current = draft;
 
-  const startCheck = useCallback(async (request: AnalyzeBody, first: FoodItem[]) => {
+  // The samples come from a fixed camera above the plate, which needs no portion correction.
+  const camera = input?.kind === 'photo' && input.sampleId ? 'rig' : 'phone';
+
+  const startCheck = useCallback(async (request: AnalyzeBody, raw: FoodItem[], first: FoodItem[]) => {
     checkAbort.current?.abort();
     const controller = new AbortController();
     checkAbort.current = controller;
@@ -79,7 +83,7 @@ export default function ReviewScreen() {
         setCheck({ kind: 'off' });
         return;
       }
-      const blended = applySecondOpinion(first, sumItems(second.items).kcal);
+      const blended = photoEstimate(raw, second.items, CORRECTION, camera);
       const before = Math.round(sumItems(first).kcal);
       const after = Math.round(sumItems(blended).kcal);
       if (draftRef.current?.items === first) {
@@ -94,7 +98,7 @@ export default function ReviewScreen() {
       // The first estimate stands when the check fails or times out.
       if (!controller.signal.aborted) setCheck({ kind: 'off' });
     }
-  }, []);
+  }, [camera]);
 
   const run = useCallback(
     async (withHint?: string, weighed = false) => {
@@ -121,24 +125,26 @@ export default function ReviewScreen() {
           setStatus({ kind: 'empty' });
           return;
         }
-        firstItems.current = r.items;
-        setEstimate(request.kind === 'photo' ? { items: r.items, range: weighed ? 'weighed' : 'photo' } : null);
+        // A weight from a scale already settles the portions.
+        const items = request.kind === 'photo' && !weighed ? photoEstimate(r.items, null, CORRECTION, camera) : r.items;
+        firstItems.current = items;
+        setEstimate(request.kind === 'photo' ? { items, range: weighed ? 'weighed' : 'photo' } : null);
         setDraft((prev) => ({
           title: r.title,
           slot: prev?.slot ?? slotForTime(new Date()),
-          items: r.items,
+          items,
           notes: r.notes,
           warnings: r.warnings,
         }));
         setStatus({ kind: 'ready' });
         // The blend was measured on photos with nothing typed, so only those get the check.
-        if (request.kind === 'photo' && !request.hint) startCheck(request, r.items);
+        if (request.kind === 'photo' && !request.hint) startCheck(request, r.items, items);
       } catch (e) {
         if (controller.signal.aborted) return;
         setStatus({ kind: 'error', message: e instanceof ApiError ? e.message : 'Something went wrong. Please try again.' });
       }
     },
-    [input, startCheck],
+    [input, startCheck, camera],
   );
 
   useEffect(() => {

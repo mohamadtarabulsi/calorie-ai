@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { applySecondOpinion, blendedKcal } from '../src/core/blend';
+import { blendedKcal, photoEstimate } from '../src/core/blend';
+import type { CorrectionModel } from '../src/core/correct';
 import { sumItems } from '../src/core/nutrition';
 import type { FoodItem } from '../src/core/types';
 
@@ -25,26 +26,31 @@ describe('blendedKcal', () => {
   });
 });
 
-describe('applySecondOpinion', () => {
-  const first = [item('rice', 200, 130), item('chicken', 100, 165)];
+describe('photoEstimate', () => {
+  const first = [item('rice', 200, 130), item('chicken', 100, 165)]; // 425 kcal
+  const second = [item('rice', 400, 130), item('chicken', 200, 165)]; // 850 kcal
+  const none: CorrectionModel = { portion: { first: 1, blend: 1 }, limit: 2, trees: [] };
+  const phone: CorrectionModel = { portion: { first: 1.2, blend: 1.3 }, limit: 2, trees: [] };
 
   it('scales every portion by the same factor to reach the blended total', () => {
-    const out = applySecondOpinion(first, 1000);
-    const target = Math.sqrt(425 * 1000);
-    expect(sumItems(out).kcal).toBeCloseTo(target, -1);
+    const out = photoEstimate(first, second, none);
+    expect(sumItems(out).kcal).toBeCloseTo(Math.sqrt(425 * 850), -1);
     expect(out[0].grams / out[1].grams).toBeCloseTo(2, 1);
     expect(out.map((i) => i.name)).toEqual(['rice', 'chicken']);
     expect(out[0].per100g).toEqual(first[0].per100g);
   });
 
-  it('leaves the items alone when the second total agrees or is unusable', () => {
-    expect(applySecondOpinion(first, 425)).toBe(first);
-    expect(applySecondOpinion(first, 0)).toBe(first);
-    expect(applySecondOpinion([], 500)).toEqual([]);
+  it('corrects the blend, and the first answer while it stands alone', () => {
+    expect(sumItems(photoEstimate(first, second, phone)).kcal).toBeCloseTo(1.3 * Math.sqrt(425 * 850), -1);
+    expect(sumItems(photoEstimate(first, null, phone)).kcal).toBeCloseTo(1.2 * 425, -1);
+    expect(photoEstimate(first, [], phone)).toEqual(photoEstimate(first, null, phone));
+    expect(photoEstimate(first, null, phone, 'rig')).toEqual(first);
   });
 
-  it('never rounds a portion down to nothing', () => {
-    const out = applySecondOpinion([item('oil', 1, 884), item('salad', 300, 20)], 40);
+  it('leaves an answer without calories alone and never rounds a portion down to nothing', () => {
+    expect(photoEstimate([], second, phone)).toEqual([]);
+    expect(photoEstimate([item('water', 300, 0)], second, phone)[0].grams).toBe(300);
+    const out = photoEstimate([item('oil', 1, 884), item('salad', 300, 20)], [item('salad', 100, 20)], none);
     expect(out[0].grams).toBeGreaterThanOrEqual(1);
   });
 });

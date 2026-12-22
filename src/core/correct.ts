@@ -85,13 +85,16 @@ export function correctionFeatures(first: Answer, second: Answer): number[] {
 export type Tree = number | readonly [feature: number, threshold: number, atOrBelow: Tree, above: Tree];
 
 export type CorrectionModel = {
-  /** True weight over the models' weight on phone photos of weighed food. */
-  portion: number;
+  /** True weight over estimated weight on phone photos of weighed food: the first model alone, and the blend of both. */
+  portion: { first: number; blend: number };
   /** No correction multiplies or divides an estimate by more than this. */
   limit: number;
   /** Small trees that add up to the log of true over estimated calories per gram. */
   trees: readonly Tree[];
 };
+
+/** A photo taken by hand, or one from the fixed overhead camera that shot the sample photos. */
+export type Camera = 'phone' | 'rig';
 
 function leaf(tree: Tree, x: readonly number[]): number {
   let t = tree;
@@ -100,15 +103,16 @@ function leaf(tree: Tree, x: readonly number[]): number {
 }
 
 /**
- * What to multiply the blended calories by. The portion part is for photos taken by hand. In
+ * What to multiply the blended calories by, or the first model's when the second has no answer
+ * (null). The portion part is for photos taken by hand. In
  * both phone sets the first model's weights need raising by about a third, at nearly every size
  * of estimate; on the cafeteria rig that shot the sample photos they need almost nothing. The
  * sets also differ in food and kitchen, so the camera is a likely reason, not a proven one.
  */
-export function correctionFactor(first: Answer, second: Answer, model: CorrectionModel, camera: 'phone' | 'rig' = 'phone'): number {
-  const x = correctionFeatures(first, second);
+export function correctionFactor(first: Answer, second: Answer | null, model: CorrectionModel, camera: Camera = 'phone'): number {
+  const x = correctionFeatures(first, second ?? first);
   const density = total(model.trees.map((t) => leaf(t, x)));
-  const log = density + (camera === 'phone' ? Math.log(model.portion) : 0);
+  const log = density + (camera === 'phone' ? Math.log(second ? model.portion.blend : model.portion.first) : 0);
   const most = Math.log(model.limit);
   return Math.exp(Math.min(most, Math.max(-most, log)));
 }

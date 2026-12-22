@@ -49,24 +49,28 @@ describe('correctionFeatures', () => {
 });
 
 describe('correctionFactor', () => {
-  const flat: CorrectionModel = { portion: 1.3, limit: 2, trees: [] };
+  const flat: CorrectionModel = { portion: { first: 1.2, blend: 1.3 }, limit: 2, trees: [] };
 
   it('applies the portion part to phone photos only', () => {
     expect(correctionFactor(plate(), plate(), flat)).toBeCloseTo(1.3);
     expect(correctionFactor(plate(), plate(), flat, 'rig')).toBe(1);
   });
 
+  it("uses the first model's own portion factor when the second has no answer", () => {
+    expect(correctionFactor(plate(), null, flat)).toBeCloseTo(1.2);
+  });
+
   it('walks each tree and adds up the leaves', () => {
     const grams = at('grams_gap');
-    const model: CorrectionModel = { portion: 1, limit: 2, trees: [[grams, 0, -0.1, [grams, 0.2, 0.05, 0.2]], -0.05] };
+    const model: CorrectionModel = { portion: { first: 1, blend: 1 }, limit: 2, trees: [[grams, 0, -0.1, [grams, 0.2, 0.05, 0.2]], -0.05] };
     expect(correctionFactor(plate(200), plate(200), model)).toBeCloseTo(Math.exp(-0.15)); // at the threshold goes down the first branch
     expect(correctionFactor(plate(250), plate(200), model)).toBeCloseTo(Math.exp(0));
     expect(correctionFactor(plate(500), plate(200), model)).toBeCloseTo(Math.exp(0.15));
   });
 
   it('never moves an estimate past the limit', () => {
-    expect(correctionFactor(plate(), plate(), { portion: 5, limit: 2, trees: [] })).toBeCloseTo(2);
-    expect(correctionFactor(plate(), plate(), { portion: 1, limit: 2, trees: [-9] })).toBeCloseTo(0.5);
+    expect(correctionFactor(plate(), plate(), { portion: { first: 5, blend: 5 }, limit: 2, trees: [] })).toBeCloseTo(2);
+    expect(correctionFactor(plate(), plate(), { portion: { first: 1, blend: 1 }, limit: 2, trees: [-9] })).toBeCloseTo(0.5);
   });
 });
 

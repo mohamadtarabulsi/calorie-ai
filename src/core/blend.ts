@@ -1,3 +1,4 @@
+import { correctionFactor, itemsAnswer, type Camera, type CorrectionModel } from './correct';
 import { sumItems } from './nutrition';
 import type { FoodItem } from './types';
 
@@ -13,13 +14,15 @@ export function blendedKcal(first: number, second: number): number {
 }
 
 /**
- * The first answer's foods, with every portion scaled by the same factor so the meal adds up
- * to the blended total. Names, per-100 g values and the macro split stay the first model's.
+ * The foods to show for a photo: the first answer's, with every portion scaled by the same
+ * factor so the meal adds up to the corrected total. Names, per-100 g values and the macro split
+ * stay the first model's. `second` is null until the second model answers, or when it fails.
  */
-export function applySecondOpinion(items: FoodItem[], secondKcal: number): FoodItem[] {
-  const first = sumItems(items).kcal;
-  const target = blendedKcal(first, secondKcal);
-  if (!(first > 0) || target === first) return items;
-  const factor = target / first;
-  return items.map((item) => ({ ...item, grams: Math.max(1, Math.round(item.grams * factor)) }));
+export function photoEstimate(first: FoodItem[], second: readonly FoodItem[] | null, model: CorrectionModel, camera: Camera = 'phone'): FoodItem[] {
+  const kcal = sumItems(first).kcal;
+  if (!(kcal > 0)) return first;
+  const secondKcal = second ? sumItems(second).kcal : 0;
+  const answered = second && secondKcal > 0 ? itemsAnswer(second) : null;
+  const target = (answered ? blendedKcal(kcal, secondKcal) : kcal) * correctionFactor(itemsAnswer(first), answered, model, camera);
+  return first.map((item) => ({ ...item, grams: Math.max(1, Math.round((item.grams * target) / kcal)) }));
 }
