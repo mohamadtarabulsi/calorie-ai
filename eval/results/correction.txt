@@ -1,0 +1,62 @@
+{'n5k_train': 2631, 'n5k_test': 506, 'nvr': 889, 'fpb': 338, 'ecu': 158, 'ace': 705}
+Average miss before -> after, 95% interval for the change in points, whole groups resampled
+
+VERSION 1, what it learned from
+cafeteria, one calories-per-gram factor       32.5% ->  31.9%  change -1.0 to -0.3  bias    -2% -> -6%  within 20% 37% -> 38%  over 50% off 25% -> 24%
+cafeteria, calories-per-gram trees            32.5% ->  31.4%  change -1.7 to -0.6  bias    -2% -> -8%  within 20% 37% -> 38%  over 50% off 25% -> 23%
+  shuffled answers (must not help)            31.9% ->  32.3%  change +0.1 to +0.7  bias    -6% -> -3%  within 20% 38% -> 37%  over 50% off 24% -> 25%
+weighed servings, weight, one factor          40.8% ->  32.3%  change -11.7 to -4.7  bias   -34% -> -4%  within 20% 25% -> 34%  over 50% off 29% -> 28%
+single foods, weight, one factor              27.3% ->  24.1%  change -7.5 to +3.6  bias   -20% -> -1%  within 20% 41% -> 47%  over 50% off 12% -> 17%
+  weight factor: 1.465 on the blend, 1.316 on the first model alone
+
+VERSION 1, tested
+507 cafeteria dishes, trees only              29.1% ->  29.0%  change -1.2 to +1.0  bias   -8% -> -14%  within 20% 41% -> 39%  over 50% off 19% -> 19%
+iPhone meals, trees                           32.6% ->  36.4%  change +3.2 to +4.3  bias  -27% -> -33%  within 20% 38% -> 33%  over 50% off 14% -> 18%
+iPhone meals, weight                          32.6% ->  28.9%  change -7.0 to -0.2  bias    -27% -> 6%  within 20% 38% -> 39%  over 50% off 14% -> 24%
+iPhone meals, both                            32.6% ->  27.2%  change -7.7 to -2.9  bias   -27% -> -2%  within 20% 38% -> 43%  over 50% off 14% -> 19%
+ACETADA meals, never seen before, trees       20.0% ->  23.2%  change +2.8 to +3.6  bias  -14% -> -20%  within 20% 62% -> 55%  over 50% off 2% -> 2%
+ACETADA meals, never seen before, weight      20.0% ->  30.0%  change +7.7 to +12.5  bias   -14% -> 25%  within 20% 62% -> 33%  over 50% off 2% -> 25%
+ACETADA meals, never seen before, both        20.0% ->  24.5%  change +2.7 to +6.5  bias   -14% -> 16%  within 20% 62% -> 44%  over 50% off 2% -> 15%
+
+VERSION 2, on ACETADA (705 photos of 152 people), left-out scores
+people left out, one factor                   20.0% ->  18.1%  change -2.6 to -1.2  bias   -14% -> -4%  within 20% 62% -> 62%  over 50% off 2% -> 5%
+  first model alone                           20.3% ->  18.9%  change -2.0 to -0.7  bias   -13% -> -4%  within 20% 60% -> 61%  over 50% off 2% -> 5%
+people left out, trees, against the factor    18.1% ->  16.1%  change -2.4 to -1.4  bias    -4% -> -3%  within 20% 62% -> 67%  over 50% off 5% -> 3%
+46 menus left out, one factor                 20.0% ->  18.3%  change -3.5 to +0.1  bias   -14% -> -4%  within 20% 62% -> 62%  over 50% off 2% -> 5%
+  trees, against the factor                   18.3% ->  16.5%  change -2.6 to -0.9  bias    -4% -> -3%  within 20% 62% -> 66%  over 50% off 5% -> 4%
+  factor from all of them: 1.117 on the blend, 1.104 on the first model alone
+
+VERSION 2, on photos it learned nothing from
+199 iPhone meals, one factor                  32.8% ->  29.3%  change -4.3 to -2.7  bias  -27% -> -18%  within 20% 37% -> 42%  over 50% off 15% -> 13%
+  trees, against the factor                   29.3% ->  32.0%  change +2.0 to +3.4  bias  -18% -> -23%  within 20% 42% -> 39%  over 50% off 13% -> 14%
+weighed servings, weight, one factor          40.8% ->  37.2%  change -4.3 to -2.7  bias  -34% -> -26%  within 20% 25% -> 29%  over 50% off 29% -> 27%
+  trees, against the factor                   37.2% ->  37.9%  change -0.1 to +1.5  bias  -26% -> -27%  within 20% 29% -> 26%  over 50% off 27% -> 28%
+single foods, weight, one factor              27.3% ->  23.3%  change -6.0 to -1.0  bias  -20% -> -11%  within 20% 41% -> 53%  over 50% off 12% -> 13%
+  trees, against the factor                   23.3% ->  24.2%  change -0.1 to +1.6  bias  -11% -> -14%  within 20% 53% -> 49%  over 50% off 13% -> 13%
+
+BIAS BY SIZE OF ESTIMATE, ACETADA, before and after the factor
+  0 to 400: 87 photos, -14.4% -> -4.5%
+  400 to 600: 224 photos, -12.8% -> -2.5%
+  600 to 800: 209 photos, -13.3% -> -3.1%
+  800 to inf: 185 photos, -14.7% -> -4.9%
+
+IS THE SECOND MODEL WORTH IT (first alone -> both, each with its own factor)
+ACETADA                                       18.9% ->  18.1%  change -1.5 to -0.2  bias    -4% -> -4%  within 20% 61% -> 62%  over 50% off 5% -> 5%
+iPhone meals                                  27.5% ->  29.3%  change +0.8 to +2.8  bias  -13% -> -18%  within 20% 46% -> 42%  over 50% off 12% -> 13%
+weighed servings, weight                      35.9% ->  37.2%  change -0.4 to +3.1  bias  -22% -> -26%  within 20% 33% -> 29%  over 50% off 26% -> 27%
+single foods, weight                          24.3% ->  23.3%  change -4.8 to +2.0  bias   -5% -> -11%  within 20% 54% -> 53%  over 50% off 15% -> 13%
+
+WITH THE FOOD ON A SCALE (calories per gram from the photo, no factor)
+ACETADA, corrected photo -> weighed           18.1% ->  16.2%  change -3.1 to -0.5  bias     -4% -> 1%  within 20% 62% -> 64%  over 50% off 5% -> 3%
+  first model alone -> both                   19.4% ->  16.2%  change -4.5 to -2.0  bias     11% -> 1%  within 20% 61% -> 64%  over 50% off 8% -> 3%
+iPhone meals, corrected photo -> weighed      29.3% ->  13.6%  change -18.8 to -12.1  bias    -18% -> 9%  within 20% 42% -> 72%  over 50% off 13% -> 9%
+  first model alone -> both                   14.6% ->  13.6%  change -1.6 to -0.2  bias     10% -> 9%  within 20% 71% -> 72%  over 50% off 9% -> 9%
+
+TYPICAL MISS OF A TOTAL
+  one meal           ACETADA 15% (9 in 10 within 38%) -> 15% (9 in 10 within 37%), iPhone meals 27% (9 in 10 within 56%) -> 24% (9 in 10 within 55%)
+  a day of 3 meals   ACETADA 13% (9 in 10 within 27%) -> 9% (9 in 10 within 23%), iPhone meals 25% (9 in 10 within 44%) -> 18% (9 in 10 within 38%)
+  a week of 21       ACETADA 14% (9 in 10 within 20%) -> 4% (9 in 10 within 10%), iPhone meals 26% (9 in 10 within 34%) -> 18% (9 in 10 within 27%)
+
+LIKELY RANGE FOR PHONE PHOTOS (src/core/range.ts), each ACETADA photo and each iPhone meal counted once
+  size, low, high: [(156, 0.69, 2.25), (477, 0.74, 1.48), (817, 0.77, 1.43)]
+  left-out meals inside: 81.0%, ACETADA 84.0%, iPhone meals 70.4%

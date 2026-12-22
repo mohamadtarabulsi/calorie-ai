@@ -1,19 +1,107 @@
 # How accurate Calorie AI is, and what makes it better
 
-December 18, 2026. The likely range and the second food-table test were added on December 21. Every number here comes from the per-dish results saved in [`eval/results`](results). `npm run eval:accuracy` recomputes them, with no model calls, into [`eval/results/accuracy.md`](results/accuracy.md), which also has the full tables. The two December 21 additions come from `npm run eval:range` and `npm run eval:lookup`.
+December 18, 2026. The likely range and the second food-table test were added on December 21, and the phone photos on December 22. Unless it says otherwise, a number here is about the 507 overhead photos and comes from the per-dish results saved in [`eval/results`](results). `npm run eval:accuracy` recomputes them, with no model calls, into [`eval/results/accuracy.md`](results/accuracy.md), which also has the full tables. The December 21 additions come from `npm run eval:range` and `npm run eval:lookup`, and the phone numbers from [`eval/correction.py`](correction.py), printed in [`eval/results/correction.txt`](results/correction.txt).
 
 ## Short answer
 
+- **On phone photos of real meals, the app misses by 18 percent on average.** That is 705 weighed meals of 778 kcal on average, with 62 percent of estimates within 20 percent. On 199 meals shot from odd angles it misses by 29 percent. See [Photos from a phone](#photos-from-a-phone). The rest of this list is about 507 small dishes photographed from above.
 - **From a photo alone, the default model is off by 81 kcal on an average dish, 31.8 percent of the mean.** About a third of dishes (35 percent) land within 20 percent of the weighed truth, and 23 percent miss by more than half.
 - **The misses go both ways, but not at random.** Half the estimates are too low and half too high, so the overall bias is only -1.6 percent. Underneath, small dishes come out too high (+21 percent under 150 kcal) and big ones too low (-29 percent at 700 kcal and over, where 23 of 24 dishes were too low). Dishes with 10 g or more of oil, butter or dressing come out 23 percent low.
 - **A bigger model does not fix it.** Claude Opus 5.5 did worse than Flash Lite on the same 100 dishes, 37.9 against 29.6 percent, at ten times the cost per photo.
 - **From the photo alone, a second model helps a little.** Blending Flash Lite's total with Qwen3.8 Flash's cut the error from 31.8 to 29.6 percent on all 507 dishes. The app now does this in the background. Showing the model a few other meals from the same kitchen with their weighed grams did better, 27.2 percent, but needs meals someone weighed first. See [Photo only: what else helps](#photo-only-what-else-helps).
 - **The biggest gain comes from the person, not the model.** Telling the model what the food weighs cut the error to 26.4 percent and raised the share of dishes within 20 percent from 35 to 56 percent. Scaling both models' answers to the weight did better, 23.0 percent and 58 percent, and needs no new call. The app now does that.
-- **The app now says how unsure it is.** Each photo estimate shows a likely range that held the truth for 78 percent of dishes left out of its fit. It is wide: 0.55 to 1.42 times the estimate on a full plate. See [How wide the doubt is](#how-wide-the-doubt-is).
+- **The app now says how unsure it is.** Each photo estimate shows a likely range that held the truth for 78 percent of dishes left out of its fit. It is wide: 0.55 to 1.42 times the estimate on a full plate, and 0.77 to 1.43 for a phone photo of a big meal. See [How wide the doubt is](#how-wide-the-doubt-is).
 - **One percent is not reachable from a photo.** The reference values are grams times a food table, and only weighing every ingredient reproduces them (0.3 percent). Even a packaged food's label may legally understate calories by up to 20 percent.
 - **Other photo apps miss the same way.** In an NIH test, MyFitnessPal, Lose It!, Cal AI and Appediet all underestimated 102 weighed meals by about 250 to 345 kcal, roughly a third. On dishes of 400 kcal or more, Calorie AI's default comes out 17 percent low.
 
-## How the test works
+## Photos from a phone
+
+The overhead test has one camera, one cafeteria and small plates. A person holds a phone at an angle over a full meal. So the same request ran on four sets of phone photos with weighed food ([`eval/phone.ts`](phone.ts)):
+
+| Set | Photos used | What it is | Truth |
+| --- | ---: | --- | --- |
+| [ACETADA](https://arxiv.org/abs/2507.07048) | 705 | Meals 152 adults in Perth ate in a feeding study, 778 kcal and 727 g on average | Calories and grams |
+| NutritionVerse-Real | 785 of 199 meals | iPhone photos from random angles, 590 kcal on average | Calories and grams |
+| Food Portion Benchmark | 338 | Central Asian food, one photo for each food and portion size | Grams |
+| ECUSTFD | 158 | Single foods, mostly fruit and buns | Grams |
+
+One ACETADA photo got no estimate. In NutritionVerse-Real, 26 meals are left out because the photo contradicts the label (one fixed weight is used for both a whole meatloaf and a slice, for example). Each NutritionVerse-Real meal counts once, however many photos it has.
+
+### Both models read phone photos low
+
+| Set | Average miss | Bias | Within 20% | Off by over 50% |
+| --- | ---: | ---: | ---: | ---: |
+| ACETADA | 20.0% | -14% | 62% | 2% |
+| NutritionVerse-Real | 32.8% | -27% | 37% | 15% |
+| Food Portion Benchmark, grams | 40.8% | -34% | 25% | 29% |
+| ECUSTFD, grams | 27.3% | -20% | 41% | 12% |
+
+These are the two models blended, with nothing corrected. Every set comes out low, by very different amounts.
+
+### The first correction failed
+
+A calorie miss is a weight miss times a calories-per-gram miss, so version 1 learned each part where the data was best: one weight factor (1.465) from Food Portion Benchmark, and small LightGBM trees for calories per gram from 2,631 of Nutrition5k's training photos. It was settled and written down before any model saw an ACETADA photo, then scored there once.
+
+| Version 1 on ACETADA | Average miss | Change (95% CI) | Bias |
+| --- | ---: | ---: | ---: |
+| No correction | 20.0% | | -14% |
+| Both parts | 24.5% | +4.5 (+2.7 to +6.5) | +16% |
+| The weight factor alone | 30.0% | +10.0 (+7.7 to +12.5) | +25% |
+| The trees alone | 23.2% | +3.2 (+2.8 to +3.6) | -20% |
+
+On NutritionVerse-Real, which had been looked at while version 1 was built, it had seemed to work (32.6 to 27.2 percent, counting every photo). How low the models read depends on the food and the camera, and Central Asian servings were a poor stand-in for these meals. Others have hit the same wall: an October 2026 preprint is titled [Single-Image Food Mass Estimators Do Not Transfer Their Gram Scale Across Datasets](https://arxiv.org/abs/2610.29025).
+
+### The one that ships is a single number
+
+Version 2 was fitted after that test, on ACETADA itself: multiply the estimate by 1.117 (1.104 while only the first model has answered). Its ACETADA score leaves out the people it is scored on.
+
+| | Before | After | Change (95% CI) | Bias | Off by over 50% |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| ACETADA, people left out | 20.0% | **18.1%** | -1.9 (-2.6 to -1.2) | -14% to -4% | 2% to 5% |
+| ACETADA, whole menus left out | 20.0% | 18.3% | -1.7 (-3.5 to +0.1) | -14% to -4% | 2% to 5% |
+| NutritionVerse-Real | 32.8% | **29.3%** | -3.5 (-4.3 to -2.7) | -27% to -18% | 15% to 13% |
+| Food Portion Benchmark, grams | 40.8% | 37.2% | -3.6 (-4.3 to -2.7) | -34% to -26% | 29% to 27% |
+| ECUSTFD, grams | 27.3% | 23.3% | -4.0 (-6.0 to -1.0) | -20% to -11% | 12% to 13% |
+
+- **Why menus too.** Many people in the study ate the same dishes, so leaving out people alone could flatter the score. Grouping meals by the dishes they share gives 46 menus. With whole menus left out the gain is about the same, but the interval just reaches zero.
+- **One number is enough.** Before it, ACETADA estimates were 13 to 15 percent low at every size, from under 400 kcal to over 800.
+- **It has a price.** Estimates that were already high go higher, so misses of more than half went from 2 to 5 percent of ACETADA meals.
+- **Trees looked better and weren't.** Trained on ACETADA they reached 16.1 percent there with people left out, and 16.5 percent with menus left out. On NutritionVerse-Real they did worse than the single number (32.0 against 29.3 percent, +2.0 to +3.4), and no better on the other two sets. They had learned one kitchen.
+- **Not for overhead photos.** The 507 overhead dishes aren't read low in the same way, so the sample photos in the app don't get the factor.
+
+### The second model on phone photos
+
+With a factor for each, the blend beat the first model alone on ACETADA (18.1 against 18.9 percent) and lost to it on NutritionVerse-Real (29.3 against 27.5). On a photo alone it is close to a wash. It earns its place once the food is weighed, because its calories per gram pull the first model's back: 16.2 against 19.4 percent on ACETADA, and 13.6 against 14.6 on NutritionVerse-Real.
+
+### With the food on a scale
+
+| | Photo, corrected | Weighed | Within 20% |
+| --- | ---: | ---: | ---: |
+| ACETADA | 18.1% | 16.2% | 62% to 64% |
+| NutritionVerse-Real | 29.3% | 13.6% | 42% to 72% |
+
+The scale helps most where the photo is worst. Computed from the saved answers.
+
+### Days and weeks
+
+Meals drawn at random, with the typical (median) miss of the total and what 9 in 10 totals stay within:
+
+| | ACETADA | NutritionVerse-Real |
+| --- | ---: | ---: |
+| One meal | 15% (37%) | 24% (55%) |
+| A day of 3 meals | 9% (23%) | 18% (38%) |
+| A week of 21 meals | 4% (10%) | 18% (27%) |
+
+Before the factor, a week was 14 percent off on ACETADA and 26 percent on NutritionVerse-Real. Random misses cancel over a week and a steady undercount doesn't, which is why the bias matters more than the size of one miss. These totals mix many people's meals. One person who eats the same few dishes will see less of it cancel.
+
+### What this can't tell
+
+- ACETADA is one study with one kitchen's dishes. The factor was learned there, so it is no longer an untouched test for anything built next.
+- The other three sets had been looked at before version 2, though nothing in it was fitted to them.
+- On NutritionVerse-Real the app still reads 18 percent low, so a person's own bias could sit anywhere from none to that. The weekly goal in the app works around it.
+- ACETADA's per-photo answers are not in this repository, only the printed scores.
+
+## How the overhead test works
 
 The test uses the overhead photos of the [Nutrition5k](https://doi.org/10.1109/CVPR46437.2021.00879) test split: 507 dishes from a cafeteria, each built on a scale one ingredient at a time, with calories and macros from USDA values. Each photo goes through the app's own resize, prompt and checks. No estimate is trained or tuned on these dishes; only the likely range is fitted to their results. Nutrition5k is public, though, so a model may have seen some of its photos during its own training. The average dish is 255 kcal and 199 g, smaller than a full meal.
 
@@ -133,9 +221,17 @@ Half a point is too little to tell from chance. The model already knows roughly 
 
 ## How wide the doubt is
 
-An average error says little about the plate in front of you, so the app shows a range. The model's own confidence isn't used, and neither is the gap between the two models. That gap says little about the error (rank correlation 0.15). The range comes from the saved results: true calories divided by the estimate, 10th to 90th percentile, for three sizes of estimate. Between the three points the app interpolates.
+An average error says little about the plate in front of you, so the app shows a range. The model's own confidence isn't used, and neither is the gap between the two models. That gap says little about the error (rank correlation 0.15). The range comes from the saved results: true calories divided by the estimate, 10th to 90th percentile, for three sizes of estimate. Between the three points the app interpolates. Phone photos and overhead photos have their own.
 
-| Estimate | Range on a photo alone | Range with the food's weight |
+| Estimate from a phone photo | Range |
+| --- | ---: |
+| Under 250 kcal (at about 156) | 0.69 to 2.25 times |
+| 250 to 600 kcal (at about 477) | 0.74 to 1.48 times |
+| 600 kcal and over (at about 817) | 0.77 to 1.43 times |
+
+The phone range comes from the 705 ACETADA meals and the 199 NutritionVerse-Real meals together. With people and meals left out of the fit it held 81 percent of them: 84 percent on ACETADA and 70 percent on NutritionVerse-Real, so on badly framed photos it is too narrow. The overhead range is used for the sample photos:
+
+| Estimate from above | Range on a photo alone | Range with the food's weight |
 | --- | ---: | ---: |
 | Under 150 kcal (at about 60) | 0.42 to 2.29 times | 0.64 to 2.12 times |
 | 150 to 400 kcal (at about 270) | 0.65 to 1.63 times | 0.75 to 1.46 times |
@@ -235,21 +331,21 @@ Asking again and spelling out the method barely moved the error. A second model 
 
 ## What the app does with this
 
-- **Food weight.** The estimate screen has a plate check: what the scale shows, and what the empty plate weighs. The app scales the first model's portions to the real weight. Calories per gram are the geometric mean of the two models' (or the first model's alone if the second hasn't answered). Nothing is sent again. On the 506 dishes with an estimate this gives 23.0 percent, against 26.1 percent with the first model alone and 26.4 percent when the model is told the weight. It is computed from the saved answers with the app's own code, by `npm run eval:range`.
+- **Food weight.** The estimate screen has a plate check: what the scale shows, and what the empty plate weighs. The app scales the first model's portions to the real weight. Calories per gram are the geometric mean of the two models' (or the first model's alone if the second hasn't answered). Nothing is sent again. On the 506 overhead dishes with an estimate this gives 23.0 percent, against 26.1 percent with the first model alone and 26.4 percent when the model is told the weight. It is computed from the saved answers with the app's own code, by `npm run eval:range`.
 - **Anything the photo can't show.** The free-text field ("cooked in butter") is still there and asks the model again.
 - **Weighing single foods.** Every food comes back with grams you can edit, and the totals follow. Weighing each food and typing its grams is the route toward the 0.3 percent row.
 - **The default model stays Gemini 3.1 Flash Lite.** It is the most accurate of the full runs, the least biased and the fastest. A larger model was worse.
+- **A correction for phone photos.** One factor, 1.117, on every photo taken by hand.
 - **A likely range.** Every photo estimate shows one until the person changes a portion.
 - **Barcodes for packaged food.** The label's numbers replace the guess.
 - **A second opinion on every photo.** Qwen3.8 Flash checks the total in the background and the app blends the two (31.8 to 29.6 percent). The server setting `ANALYZE_CHECK_MODEL=off` turns it off.
 
-Not built yet: reference meals from the person's own weighed photos, a single follow-up question about oil when the photo shows a salad or something fried, depth from a phone's depth sensor (the paper's trained depth model reached 18.8 percent), and a model trained on Nutrition5k's 4,059 training dishes.
+Not built yet: reference meals from the person's own weighed photos, a single follow-up question about oil when the photo shows a salad or something fried, depth from a phone's depth sensor (the paper's trained depth model reached 18.8 percent), and a vision model of its own trained on weighed meals.
 
 ## Limits
 
 - The dishes come from one cafeteria and are small on average. Restaurant and home meals are bigger and hide more fat, which, by the size and fat tables above, means more undercounting.
-- The likely range was fitted on the same cafeteria dishes. On other food, and on phone photos taken from an angle, it may hold the truth less often than 8 times in 10.
-- The photos come from a fixed overhead camera. Phone photos vary in angle, light and distance.
+- The photos in the overhead test come from a fixed camera. [Photos from a phone](#photos-from-a-phone) has the numbers for hand-held ones, and what those can't tell.
 - The runs where the person "says" something use exact values, so they are best cases. A kitchen scale makes the weight close to exact; a guess about oil would not be.
 - The combinations are computed from saved answers, not run end to end.
 - Each model ran once on the test dishes. The photo-only ideas were chosen on 150 training dishes, so a small part of each gain may be luck in that choice. Opus 5.5 and Gemini 3.8 Flash ran on 100 dishes, so their numbers are less certain.
@@ -261,4 +357,6 @@ Not built yet: reference meals from the person's own weighed photos, a single fo
 - Fridolfsson et al. Current Developments in Nutrition 9(10):107556, 2025. [doi:10.1016/j.cdnut.2025.107556](https://doi.org/10.1016/j.cdnut.2025.107556)
 - Rodríguez-Jiménez et al. Nutrients 17(22):3613, 2025. [doi:10.3390/nu17223613](https://doi.org/10.3390/nu17223613)
 - U.S. Code of Federal Regulations, 21 CFR 101.9(g)(5). [eCFR](https://www.ecfr.gov/current/title-21/section-101.9)
+- Coburn, B. et al. "Comprehensive Evaluation of Large Multimodal Models for Nutrition Analysis." 2025. [arXiv:2507.07048](https://arxiv.org/abs/2507.07048). CC BY-NC 4.0.
+- Tai, C. et al. NutritionVerse-Real, 2023. CC BY-NC-SA 4.0. Sanatbyek, A. et al. Food Portion Benchmark, 2025. CC BY-NC 4.0. Liang, Y. and Li, J. ECUSTFD, 2017.
 - [Cal AI FAQ](https://www.calai.app/faq) and [SnapCalorie FAQ](https://www.snapcalorie.com/faq.html), read December 18, 2026.

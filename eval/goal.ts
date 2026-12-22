@@ -78,7 +78,7 @@ export function run(setup: Setup, people: number) {
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   console.log('photos read  goal       gained weight  kcal under burn, weeks 7-12 (middle 80%)  kg lost');
-  for (const reads of [1, 0.9, 0.73]) {
+  for (const reads of [1, 0.96, 0.9, 0.82, 0.73]) {
     for (const weekly of [false, true]) {
       const r = run({ reads, weekly }, 400);
       const range = `${r.under.toFixed(0)} (${r.low.toFixed(0)} to ${r.high.toFixed(0)})`;

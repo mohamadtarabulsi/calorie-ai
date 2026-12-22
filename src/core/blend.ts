@@ -1,4 +1,3 @@
-import { correctionFactor, itemsAnswer, type Camera, type CorrectionModel } from './correct';
 import { sumItems, totalGrams } from './nutrition';
 import type { FoodItem } from './types';
 
@@ -13,17 +12,29 @@ export function blendedKcal(first: number, second: number): number {
   return Math.sqrt(first * second);
 }
 
+/** A photo taken by hand, or one from the fixed overhead camera that shot the sample photos. */
+export type Camera = 'phone' | 'rig';
+
+/**
+ * Both models read photos taken by hand a little low, so those estimates are raised by one factor:
+ * `both` for the blend, `first` for the first model until the second answers. Learned from 705
+ * phone photos of weighed meals (ACETADA) by eval/correction.py. With the person in the photo left
+ * out of the fit, it cut the average miss from 20.0% to 18.1% and the undercount from 14% to 4%.
+ * It also helped on the three other sets of phone photos. Trained trees didn't, so there are none.
+ */
+export const PHONE_FACTOR = { both: 1.117, first: 1.104 } as const;
+
 /**
  * The foods to show for a photo: the first answer's, with every portion scaled by the same
- * factor so the meal adds up to the corrected total. Names, per-100 g values and the macro split
+ * factor so the meal adds up to the blended total. Names, per-100 g values and the macro split
  * stay the first model's. `second` is null until the second model answers, or when it fails.
  */
-export function photoEstimate(first: FoodItem[], second: readonly FoodItem[] | null, model: CorrectionModel, camera: Camera = 'phone'): FoodItem[] {
+export function photoEstimate(first: FoodItem[], second: readonly FoodItem[] | null, camera: Camera): FoodItem[] {
   const kcal = sumItems(first).kcal;
   if (!(kcal > 0)) return first;
   const secondKcal = second ? sumItems(second).kcal : 0;
-  const answered = second && secondKcal > 0 ? itemsAnswer(second) : null;
-  const target = (answered ? blendedKcal(kcal, secondKcal) : kcal) * correctionFactor(itemsAnswer(first), answered, model, camera);
+  const raise = camera === 'rig' ? 1 : secondKcal > 0 ? PHONE_FACTOR.both : PHONE_FACTOR.first;
+  const target = blendedKcal(kcal, secondKcal) * raise;
   return first.map((item) => ({ ...item, grams: Math.max(1, Math.round((item.grams * target) / kcal)) }));
 }
 

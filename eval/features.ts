@@ -1,10 +1,6 @@
-import { itemNutrients, sumItems } from './nutrition';
-import type { FoodItem } from './types';
-
 /**
- * What the correction model looks at: only the two models' answers to a photo, never the photo
- * itself, so it works for any camera. The training script reads features from this same code
- * (eval/correction-data.ts), which keeps training and the app from drifting apart.
+ * What the trained models in eval/correction.py look at: only the two AIs' answers to a photo,
+ * never the photo itself. The app doesn't use them (eval/ACCURACY.md, "Photos from a phone").
  */
 export type Answer = {
   foods: { name: string; grams: number; kcal: number }[];
@@ -12,12 +8,6 @@ export type Answer = {
   carbs: number;
   fat: number;
 };
-
-/** An answer in the shape the features read. Calories are rounded per food, as in the saved test answers. */
-export function itemsAnswer(items: readonly FoodItem[]): Answer {
-  const { protein, carbs, fat } = sumItems(items);
-  return { foods: items.map((i) => ({ name: i.name, grams: i.grams, kcal: Math.round(itemNutrients(i).kcal) })), protein, carbs, fat };
-}
 
 /** Food groups by the words in a food's name. The first match wins; anything else is a vegetable. */
 const GROUPS: readonly (readonly [string, RegExp])[] = [
@@ -79,40 +69,4 @@ export function correctionFeatures(first: Answer, second: Answer): number[] {
     ...a.groupGrams.map((x, i) => mid(x, b.groupGrams[i])),
     a.groupKcal[1] - b.groupKcal[1],
   ];
-}
-
-/** A leaf is a number; a split is [feature, threshold, branch when at or below it, branch when above]. */
-export type Tree = number | readonly [feature: number, threshold: number, atOrBelow: Tree, above: Tree];
-
-export type CorrectionModel = {
-  /** True weight over estimated weight on phone photos of weighed food: the first model alone, and the blend of both. */
-  portion: { first: number; blend: number };
-  /** No correction multiplies or divides an estimate by more than this. */
-  limit: number;
-  /** Small trees that add up to the log of true over estimated calories per gram. */
-  trees: readonly Tree[];
-};
-
-/** A photo taken by hand, or one from the fixed overhead camera that shot the sample photos. */
-export type Camera = 'phone' | 'rig';
-
-function leaf(tree: Tree, x: readonly number[]): number {
-  let t = tree;
-  while (typeof t !== 'number') t = x[t[0]] <= t[1] ? t[2] : t[3];
-  return t;
-}
-
-/**
- * What to multiply the blended calories by, or the first model's when the second has no answer
- * (null). The portion part is for photos taken by hand. In
- * both phone sets the first model's weights need raising by about a third, at nearly every size
- * of estimate; on the cafeteria rig that shot the sample photos they need almost nothing. The
- * sets also differ in food and kitchen, so the camera is a likely reason, not a proven one.
- */
-export function correctionFactor(first: Answer, second: Answer | null, model: CorrectionModel, camera: Camera = 'phone'): number {
-  const x = correctionFeatures(first, second ?? first);
-  const density = total(model.trees.map((t) => leaf(t, x)));
-  const log = density + (camera === 'phone' ? Math.log(second ? model.portion.blend : model.portion.first) : 0);
-  const most = Math.log(model.limit);
-  return Math.exp(Math.min(most, Math.max(-most, log)));
 }

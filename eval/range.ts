@@ -88,7 +88,7 @@ async function main() {
     `True calories over estimated calories, 10th to 90th percentile (${Math.round(100 * LEVEL)}% of dishes), with a knot at the median estimate of each size band. Held-out coverage: ${FOLDS} folds of whole photo sessions, ${REPEATS} random splits. Written by \`npm run eval:range\`.`,
     '',
   ];
-  for (const kind of Object.keys(PAIRS) as RangeKind[]) {
+  for (const kind of Object.keys(PAIRS) as (keyof typeof PAIRS)[]) {
     const pairs = await PAIRS[kind]();
     const knots = fitKnots(pairs);
     const miss = pairs.reduce((sum, p) => sum + Math.abs(p.est - p.truth), 0) / pairs.reduce((sum, p) => sum + p.truth, 0);
@@ -96,7 +96,7 @@ async function main() {
     const close = sized.filter((p) => Math.abs(p.est - p.truth) <= 0.2 * p.truth).length / sized.length;
     const cv = heldOutCoverage(pairs);
     lines.push(
-      `## ${kind === 'photo' ? 'Photo only' : 'Photo and food weight'} (${pairs.length} dishes, ${cv.sessions} sessions)`,
+      `## ${kind === 'overhead' ? 'Photo only' : 'Photo and food weight'} (${pairs.length} dishes, ${cv.sessions} sessions)`,
       '',
       '| Estimates | Knot | Low | High | Dishes | Held-out coverage |',
       '| --- | ---: | ---: | ---: | ---: | ---: |',
@@ -112,9 +112,9 @@ async function main() {
   }
   // The app blends in Qwen at effort low, whose per-dish answers are not saved here. Its run at
   // the default effort stands in for it.
-  const photo = fitKnots(await PAIRS.photo());
+  const photo = fitKnots(await PAIRS.overhead());
   const qwen = new Map((await loadPairs(QWEN)).map((p) => [p.id, p.est]));
-  const blend = (await PAIRS.photo())
+  const blend = (await PAIRS.overhead())
     .filter((p) => qwen.has(p.id))
     .map((p) => ({ ...p, est: Math.sqrt(p.est * qwen.get(p.id)!), gap: Math.abs(Math.log(p.est / qwen.get(p.id)!)) }));
   const inside = blend.filter((p) => covers(photo, p)).length / blend.length;

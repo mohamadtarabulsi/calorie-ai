@@ -63,4 +63,5 @@ async function loadWeighed(): Promise<Pair[]> {
     .sort((a, b) => a.id.localeCompare(b.id));
 }
 
-export const PAIRS: Record<RangeKind, () => Promise<Pair[]>> = { photo: () => loadPairs(FIRST), weighed: loadWeighed };
+/** The phone range is fitted by eval/correction.py. */
+export const PAIRS: Record<Exclude<RangeKind, 'phone'>, () => Promise<Pair[]>> = { overhead: () => loadPairs(FIRST), weighed: loadWeighed };

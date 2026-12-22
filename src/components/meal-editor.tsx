@@ -67,7 +67,7 @@ export function MealEditor({
             Likely {kcal(likely.low)} to {kcal(likely.high)}
           </T>
           <T v="small" muted>
-            On 507 lab-weighed dishes, a range like this held the real number about 8 times in 10.
+            On weighed meals, a range like this held the real number about 8 times in 10.
           </T>
         </View>
       ) : null}

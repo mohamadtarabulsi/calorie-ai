@@ -1,11 +1,20 @@
+import { readFile } from 'node:fs/promises';
+
 import { describe, expect, it } from 'vitest';
 
 import { fitKnots, PAIRS } from '../eval/range-fit';
+import { PHONE_FACTOR } from '../src/core/blend';
 import { likelyRange, RANGE_KNOTS, rangeFactors, type RangeKind } from '../src/core/range';
 
 describe('likely range', () => {
-  it.each(Object.keys(PAIRS) as RangeKind[])('ships the factors the saved %s results give', async (kind) => {
+  it.each(Object.keys(PAIRS) as (keyof typeof PAIRS)[])('ships the factors the saved %s results give', async (kind) => {
     expect(RANGE_KNOTS[kind]).toEqual(fitKnots(await PAIRS[kind]()));
+  });
+
+  it('ships the phone factor and range that eval/correction.py printed', async () => {
+    const printed = await readFile(new URL('../eval/results/correction.txt', import.meta.url), 'utf8');
+    expect(printed).toContain(`factor from all of them: ${PHONE_FACTOR.both} on the blend, ${PHONE_FACTOR.first} on the first model alone`);
+    expect(printed).toContain(`size, low, high: [${RANGE_KNOTS.phone.map((k) => `(${k.kcal}, ${k.low}, ${k.high})`).join(', ')}]`);
   });
 
   it('is flat outside the knots and moves smoothly between them', () => {
@@ -35,7 +44,7 @@ describe('likely range', () => {
   });
 
   it('has nothing to say about an empty plate', () => {
-    expect(likelyRange(0, 'photo')).toBeNull();
-    expect(likelyRange(Number.NaN, 'photo')).toBeNull();
+    expect(likelyRange(0, 'phone')).toBeNull();
+    expect(likelyRange(Number.NaN, 'phone')).toBeNull();
   });
 });

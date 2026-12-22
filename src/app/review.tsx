@@ -7,8 +7,7 @@ import { MealEditor, type Draft } from '@/components/meal-editor';
 import { Button, Field, IconButton, Screen, T } from '@/components/ui';
 import { WeighCheck } from '@/components/weigh-check';
 import { dayKey, slotForTime, SLOT_LABELS } from '@/core/dates';
-import { photoEstimate, weighedEstimate } from '@/core/blend';
-import { CORRECTION } from '@/core/correction-model';
+import { photoEstimate, weighedEstimate, type Camera } from '@/core/blend';
 import { sumItems } from '@/core/nutrition';
 import type { RangeKind } from '@/core/range';
 import type { FoodItem, Meal } from '@/core/types';
@@ -73,12 +72,13 @@ export default function ReviewScreen() {
   const draftRef = useRef<Draft | null>(null);
   draftRef.current = draft;
 
-  // The samples come from a fixed camera above the plate, which needs no portion correction.
+  // The samples come from a fixed camera above the plate, which needs no correction.
   const camera = input?.kind === 'photo' && input.sampleId ? 'rig' : 'phone';
+  const photoRange: RangeKind = camera === 'rig' ? 'overhead' : 'phone';
 
   /** The models' answers as the person should see them, with the scale's weight when there is one. */
   const estimateFrom = useCallback(
-    (a: { first: FoodItem[]; second: FoodItem[] | null }, grams?: number) => (grams ? weighedEstimate(a.first, a.second, grams) : photoEstimate(a.first, a.second, CORRECTION, camera)),
+    (a: { first: FoodItem[]; second: FoodItem[] | null }, grams?: number) => (grams ? weighedEstimate(a.first, a.second, grams) : photoEstimate(a.first, a.second, camera)),
     [camera],
   );
 
@@ -104,7 +104,7 @@ export default function ReviewScreen() {
       if (current && current === shown.current) {
         shown.current = items;
         setDraft((prev) => (prev ? { ...prev, items } : prev));
-        setEstimate({ items, range: grams ? 'weighed' : 'photo' });
+        setEstimate({ items, range: grams ? 'weighed' : photoRange });
         setCheck({ kind: 'applied', before, after, model: second.model });
       } else {
         // Portions fixed by hand on top of a weight are better than anything the check could offer.
@@ -114,7 +114,7 @@ export default function ReviewScreen() {
       // The first estimate stands when the check fails or times out.
       if (!controller.signal.aborted) setCheck({ kind: 'off' });
     }
-  }, [estimateFrom]);
+  }, [estimateFrom, photoRange]);
 
   const run = useCallback(
     async (withHint?: string) => {
@@ -147,7 +147,7 @@ export default function ReviewScreen() {
         if (grams) setWeighed({ grams, edited: null });
         const items = request.kind === 'photo' ? estimateFrom(answers.current, grams) : r.items;
         shown.current = items;
-        setEstimate(request.kind === 'photo' ? { items, range: grams ? 'weighed' : 'photo' } : null);
+        setEstimate(request.kind === 'photo' ? { items, range: grams ? 'weighed' : photoRange } : null);
         setDraft((prev) => ({
           title: r.title,
           slot: prev?.slot ?? slotForTime(new Date()),
@@ -163,7 +163,7 @@ export default function ReviewScreen() {
         setStatus({ kind: 'error', message: e instanceof ApiError ? e.message : 'Something went wrong. Please try again.' });
       }
     },
-    [input, startCheck, estimateFrom],
+    [input, startCheck, estimateFrom, photoRange],
   );
 
   useEffect(() => {
@@ -232,7 +232,7 @@ export default function ReviewScreen() {
     if (!draft || !weighed) return;
     setWeighed(null);
     if (weighed.edited) setDraft({ ...draft, items: weighed.edited });
-    else if (answers.current) showEstimate(estimateFrom(answers.current), 'photo');
+    else if (answers.current) showEstimate(estimateFrom(answers.current), photoRange);
   };
   const ready = status.kind === 'ready' && draft;
 
@@ -263,11 +263,12 @@ export default function ReviewScreen() {
               note={
                 <>
                   <CheckLine
+                    camera={camera}
                     check={weighed && check.kind !== 'running' ? { kind: 'off' } : check}
                     onUse={() => {
                       if (check.kind !== 'offered') return;
                       const before = Math.round(sumItems(draft.items).kcal);
-                      showEstimate(check.items, 'photo');
+                      showEstimate(check.items, photoRange);
                       setCheck({ kind: 'applied', before, after: check.after, model: check.model });
                     }}
                   />
@@ -323,7 +324,7 @@ export default function ReviewScreen() {
   );
 }
 
-function CheckLine({ check, onUse }: { check: Check; onUse: () => void }) {
+function CheckLine({ check, camera, onUse }: { check: Check; camera: Camera; onUse: () => void }) {
   const c = useColors();
   if (check.kind === 'off') return null;
   return (
@@ -337,7 +338,10 @@ function CheckLine({ check, onUse }: { check: Check; onUse: () => void }) {
         </>
       ) : check.kind === 'applied' ? (
         <T v="small" muted style={{ flex: 1 }}>
-          Blended with a second model's estimate: {check.before} to {check.after} kcal. In testing, the blend cut the average error from 31.8% to 29.6% on 507 lab-weighed dishes.
+          Blended with a second model's estimate: {check.before} to {check.after} kcal.{' '}
+          {camera === 'rig'
+            ? 'On 507 lab-weighed dishes, the blend cut the average miss from 31.8% to 29.6%.'
+            : 'On 705 phone photos of weighed meals, estimates like this missed by 18% on average.'}
         </T>
       ) : (
         <>

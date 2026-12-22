@@ -1,6 +1,6 @@
 /**
- * Turns the saved answers of both models into one table for eval/correction.py, using the
- * app's own feature code. Writes eval/data/correction.json (not in the repo).
+ * Turns the saved answers of both models into one table for eval/correction.py, with the
+ * features in eval/features.ts. Writes eval/data/correction.json (not in the repo).
  *
  *   npx tsx eval/correction-data.ts
  */
@@ -8,7 +8,7 @@ import { existsSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { correctionFeatures, FEATURE_NAMES, foodGroup, type Answer } from '../src/core/correct';
+import { correctionFeatures, FEATURE_NAMES, foodGroup, type Answer } from './features';
 
 type Totals = { kcal: number | null; massG: number; fatG: number | null; carbsG: number | null; proteinG: number | null };
 type Saved = { dishId?: string; foods?: { name: string; grams: number }[]; photo?: string; meal?: string; ok: boolean; truth: Totals; predicted: (Totals & { kcal: number }) | null; items: { name: string; grams: number; kcal: number }[] };

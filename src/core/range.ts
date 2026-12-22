@@ -1,20 +1,30 @@
 /**
  * How far a photo estimate can be from the plate, as a likely range around the number shown.
  *
- * The factors come from the accuracy test, not from the model's own confidence: for the 507
- * weighed dishes, the true calories divided by the estimate, 10th and 90th percentile. Small
- * estimates are wrong by larger factors than big ones, so there are three knots by estimate
- * size and the factors in between are interpolated on the log of the calories.
+ * The factors come from the accuracy tests, not from the model's own confidence: the true
+ * calories divided by the estimate, 10th and 90th percentile. Small estimates are wrong by larger
+ * factors than big ones, so there are three knots by estimate size and the factors in between are
+ * interpolated on the log of the calories.
  *
- * `npm run eval:range` refits them from eval/results and checks them on dishes left out of the
- * fit. test/range.test.ts fails if these numbers and the saved results ever disagree.
+ * - `phone`: photos taken by hand. 705 ACETADA photos and 199 NutritionVerse-Real meals, fitted by
+ *   eval/correction.py.
+ * - `overhead`: the sample photos' fixed camera. The 507 test dishes.
+ * - `weighed`: the food was on a scale. The 507 test dishes; it held 83% of the ACETADA meals.
+ *
+ * `npm run eval:range` refits the last two and checks them on dishes left out of the fit.
+ * test/range.test.ts fails if they and the saved results ever disagree.
  */
-export type RangeKind = 'photo' | 'weighed';
+export type RangeKind = 'phone' | 'overhead' | 'weighed';
 
 export type Knot = { kcal: number; low: number; high: number };
 
 export const RANGE_KNOTS: Record<RangeKind, readonly [Knot, Knot, Knot]> = {
-  photo: [
+  phone: [
+    { kcal: 156, low: 0.69, high: 2.25 },
+    { kcal: 477, low: 0.74, high: 1.48 },
+    { kcal: 817, low: 0.77, high: 1.43 },
+  ],
+  overhead: [
     { kcal: 65, low: 0.42, high: 2.29 },
     { kcal: 270, low: 0.65, high: 1.63 },
     { kcal: 513, low: 0.55, high: 1.42 },

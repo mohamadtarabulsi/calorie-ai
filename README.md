@@ -2,18 +2,20 @@
 
 Take a photo of a meal, or describe it, and get calories, protein, carbs and fat for each food on the plate. Every food comes back with an estimated weight in grams, so you can fix a portion and the totals update without asking the model again.
 
-How close the estimates are is measured, not assumed: the same code that serves the app runs on 507 weighed dishes from the Nutrition5k dataset. With the default model, Gemini 3.1 Flash Lite, an estimate is off by 81 kcal on an average dish (31.8 percent of the mean) and costs about $0.0015 a photo. A second model's check, blended in the background, brings the photo-only error to 29.6 percent. Putting the plate on a kitchen scale cuts that to 23.0 percent. The app shows the doubt too: each photo estimate comes with a likely range, fitted to those same results. See [Accuracy](#accuracy), and [eval/ACCURACY.md](eval/ACCURACY.md) for hit and miss rates, which way each model errs, how other apps compare and what was tried to lower the error.
+How close the estimates are is measured, not assumed. On 705 phone photos of real meals that were weighed for a nutrition study, an estimate misses by 18 percent on average, and 62 percent land within 20 percent of the truth. On a harder set of 199 meals shot from odd angles it misses by 29 percent, or 14 percent once the plate goes on a kitchen scale. On 507 small cafeteria dishes shot from above it misses by 30 percent, about 75 kcal. A first estimate costs about $0.0015 a photo.
+
+So one photo is a rough number, and the app is built around that. Every photo estimate comes with a likely range, a scale check fixes the portions on the spot, and the daily goal corrects itself from your weigh-ins. See [Accuracy](#accuracy), and [eval/ACCURACY.md](eval/ACCURACY.md) for hit and miss rates, which way each model errs, how other apps compare and what was tried to lower the error.
 
 ![Today, an estimate from a photo, its foods, history and dark mode](docs/screens.webp)
 
-![An estimate with its likely range, the Add screen with barcodes and meals to log again, a scanned product, and weigh-ins with the daily burn they imply](docs/screens-2.webp)
+![An estimate with its likely range, the Add screen with barcodes and meals to log again, the check for a weighed plate, and a goal that moved to the measured burn](docs/screens-2.webp)
 
 ## What it does
 
 - **Photo or text in.** Take a photo, pick one from your library, or type "two eggs, toast with butter, black coffee". You can add what the photo can't show, such as "cooked in olive oil".
 - **A plate check for people with a scale.** Type what the scale shows and what the empty plate weighs. The app scales the portions to the real weight on the spot, with no new model call, and remembers the plate.
 - **Foods with grams out.** Each food has a weight, nutrition per 100 g and a confidence level. Change the grams with the minus and plus buttons or type a number. Remove a food or add one the photo missed.
-- **A likely range.** A photo estimate of 640 kcal reads "Likely 350 to 910". On the 507 weighed dishes, ranges like this held the real number about 8 times in 10. The range goes away once you fix a portion, since it was measured on untouched estimates.
+- **A likely range.** A photo estimate of 640 kcal reads "Likely 480 to 930". On weighed meals, ranges like this held the real number about 8 times in 10. The range goes away once you fix a portion, since it was measured on untouched estimates.
 - **Barcodes.** Scan a package, or type its number, and the label's nutrition comes from [Open Food Facts](https://world.openfoodfacts.org). No model is involved, and only the number leaves the device.
 - **Log again.** Meals you eat often come back with one tap, with the portions as you last fixed them.
 - **A daily target.** Resting energy from the Mifflin-St Jeor equation, an activity factor and a goal (lose, maintain or gain) give a calorie target and protein, carb and fat targets. You can set your own number instead.
@@ -30,8 +32,8 @@ How close the estimates are is measured, not assumed: the same code that serves 
 4. [`checkAnalysis`](src/core/analysis.ts) catches impossible answers. It caps grams and calories per 100 g, scales down macros that add up to more than 100 g per 100 g, and replaces calories that disagree with 4 × protein + 4 × carbs + 9 × fat by more than 30 percent. Each fix comes back as a warning the app shows.
 5. The app multiplies grams by the per-100 g values, so editing a portion rescales on the device.
 6. While the first estimate is on screen, the app sends the same photo again as a check, which goes to a second model (Qwen3.8 Flash). Every portion then moves by one factor to the geometric mean of the two totals. If the person has already changed the meal, the app offers the blended total instead of applying it. Photos sent with a note skip the check, since the blend was only tested on photos alone. If the person weighs the plate, the portions are scaled to that weight and the second model is used for its calories per gram, not its guess at the weight.
-
-7. Under the total, the app shows a likely range from [`src/core/range.ts`](src/core/range.ts), based on how far estimates of that size were from the truth in the accuracy test.
+7. Both models read phone photos low, by 14 percent on weighed study meals, so the app raises those estimates by one factor, 1.117, learned from [weighed meals](#phone-photos). The sample photos come from a fixed camera above the plate and don't get it.
+8. Under the total, the app shows a likely range from [`src/core/range.ts`](src/core/range.ts), based on how far estimates of that size were from the truth in the accuracy tests.
 
 Refusals, cut-off answers and malformed output each get their own error. The server logs one line per request with the model, time and token counts, and never logs the photo or the visitor's address.
 
@@ -50,8 +52,10 @@ This matters more than any single estimate, because the burn is measured in your
 | Photos read | Goal from the formula | Goal that follows weigh-ins |
 | --- | ---: | ---: |
 | Right on average | 6% | 0% |
+| 4% low, like the weighed study meals after the correction | 10% | 1% |
 | 10% low | 21% | 2% |
-| 27% low | 76% | 26% |
+| 18% low, like the harder phone photos after the correction | 43% | 7% |
+| 27% low, like those photos before it | 76% | 26% |
 
 The last row stays high because the app never sets a man's goal under 1,500 logged calories, and with photos that far off, 1,500 logged is about 2,050 eaten. In the simulation weight follows calories exactly and nobody's burn changes, so real people will do worse.
 
@@ -59,11 +63,33 @@ The unit tests check it on simulated people: with weights that jump half a kilog
 
 ## Accuracy
 
-The test uses the overhead photos of the Nutrition5k test split: 507 dishes, each built on a scale one ingredient at a time, with nutrition from the USDA Food and Nutrient Database. Each photo goes through the app's resize, prompt and checks, and the estimate is compared with the weighed truth. No estimate is trained or tuned on these dishes. (The likely range is fitted to these results, and checked on dishes left out of the fit.) Nutrition5k is public, though, so a model may have seen some of its photos during its own training.
+### Phone photos
+
+Two sets of phone photos with weighed calories went through the app's own resize, prompt and checks:
+
+- **ACETADA**: 705 meals that 152 adults in Perth ate in a feeding study, every item weighed to 0.1 g. 778 kcal on average.
+- **NutritionVerse-Real**: 199 meals in 785 iPhone photos from random angles, close up and off center. 590 kcal on average. Meals whose label the photo contradicts are left out.
+
+| What the app has | ACETADA: average miss | Within 20% | NutritionVerse-Real: average miss | Within 20% |
+| --- | ---: | ---: | ---: | ---: |
+| One model | 20.3% | 60% | 29.8% | 41% |
+| Two models blended | 20.0% | 62% | 32.8% | 37% |
+| **Two models and the phone correction (the app now)** | **18.1%** | 62% | **29.3%** | 42% |
+| The food on a scale | 16.2% | 64% | 13.6% | 72% |
+
+The correction is one number, learned from ACETADA. Its ACETADA score is for people left out of the fit, and it learned nothing from NutritionVerse-Real. It also helped on two sets of phone photos that have weights but no calories. Before it, estimates ran 14 percent low on ACETADA; after it, 4 percent low. The price: misses of more than half went from 2 to 5 percent of those meals.
+
+A bigger correction, with machine-learned trees, was built first and failed its one test on ACETADA (20.0 to 24.5 percent), so the app doesn't use it. [eval/ACCURACY.md](eval/ACCURACY.md#photos-from-a-phone) has that story, and [eval/results/correction.txt](eval/results/correction.txt) every score.
+
+Misses partly cancel. Over random ACETADA meals the typical miss is 15 percent for one meal, 9 percent for a day of three and 4 percent for a week. On the harder photos a week still comes out 18 percent off, because a steady undercount doesn't cancel. That is what the weekly goal is for.
+
+### The overhead test
+
+This test uses the overhead photos of the Nutrition5k test split: 507 dishes, each built on a scale one ingredient at a time, with nutrition from the USDA Food and Nutrient Database. Each photo goes through the app's resize, prompt and checks, and the estimate is compared with the weighed truth. No estimate is trained or tuned on these dishes. (The likely range is fitted to these results, and checked on dishes left out of the fit.) Nutrition5k is public, though, so a model may have seen some of its photos during its own training.
 
 The report gives mean absolute error (MAE) for calories, mass and each macro, MAE as a percent of the mean true value (the measure in Table 3 of the Nutrition5k paper), the share of dishes within 20 percent, signed bias by dish size, the biggest misses, cost per photo and response time. For reference, the paper's models, which were trained on Nutrition5k's own training dishes, reach a calorie MAE of 70.6 kcal (26.1 percent of the mean) from a single photo and 47.6 kcal (18.8 percent) with a depth camera. Always guessing the mean scores 150.8 kcal (60.2 percent).
 
-### Results (December 17, 2026)
+#### Results (December 17, 2026)
 
 Six vision models through OpenRouter on December 17 ($2.71 in all), and Claude Opus 5.5 on 100 of the dishes on December 18 ($1.44). Every model ran at effort medium, or the nearest level it accepts. Full tables, results by dish size and each model's biggest misses: [eval/RESULTS.md](eval/RESULTS.md). Same-dish comparisons: [eval/results/extras/compare.txt](eval/results/extras/compare.txt).
 
@@ -135,9 +161,11 @@ npm run eval:accuracy                               # the tables in eval/ACCURAC
 npm run eval:range                                  # the likely range and how often it holds, no model calls
 npm run eval:lookup                                 # calories from a food table instead of the model, no model calls
 npm run eval:goal                                   # simulated dieters on a formula goal and on a weekly one, no model calls
+npx tsx eval/phone.ts --set nvr                     # phone photos; the file's header says where to get each set
+npx tsx eval/correction-data.ts && python eval/correction.py   # what a learned correction does, no model calls
 ```
 
-The per-dish results of every run above are saved in [`eval/results`](eval/results), so the tables can be checked without spending anything.
+The per-dish results of every run above are saved in [`eval/results`](eval/results), so the tables can be checked without spending anything. The one exception is ACETADA: its printed scores are there, its per-photo answers are not.
 
 Model ids with a slash run through OpenRouter and need `OPENROUTER_API_KEY`; Claude ids use `ANTHROPIC_API_KEY` when it is set and OpenRouter otherwise. For OpenRouter models the test reads the public model list first, refuses models that can't take a photo or return structured output, and sends the nearest effort level the model accepts. Cost per photo is what OpenRouter reports for each request.
 
@@ -184,7 +212,7 @@ src/components/       day summary, meal editor, profile form, shared UI
 src/core/             nutrition math, targets, exercise, ranges, barcodes, weigh-ins, backups, the model request and its checks
 src/server/           request handling, rate limits, the calls to the Claude API and OpenRouter
 src/lib/              storage, API client, Open Food Facts client, image resizing, files
-eval/                 Nutrition5k download, test runner, experiments, metrics, reports and saved results
+eval/                 test runners for overhead and phone photos, experiments, the learned correction, reports and saved results
 test/                 unit tests
 ```
 
@@ -193,6 +221,15 @@ Built with Expo SDK 58, React Native, TypeScript, zod, OpenRouter and the Anthro
 ## Data
 
 Nutrition5k: Thames, Q., Karpur, A., Norris, W., Xia, F., Panait, L., Weyand, T. and Sim, J. "Nutrition5k: Towards Automatic Nutritional Understanding of Generic Food." CVPR 2021. [doi:10.1109/CVPR46437.2021.00879](https://doi.org/10.1109/CVPR46437.2021.00879). The dataset is released under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); the three sample photos in `assets/samples/` come from its test split.
+
+Phone photos, used for testing and for the phone correction. No photo from these sets is in this repository, and each has its own terms:
+
+- ACETADA: Coburn, B. et al., 2025. [arXiv:2507.07048](https://arxiv.org/abs/2507.07048). CC BY-NC 4.0.
+- NutritionVerse-Real: Tai, C. et al., 2023. CC BY-NC-SA 4.0.
+- Food Portion Benchmark: Sanatbyek, A. et al., 2025. CC BY-NC 4.0.
+- ECUSTFD: Liang, Y. and Li, J., 2017.
+
+The first three allow non-commercial use only. The app's phone factor and phone range were learned from two of them, so a commercial product should learn its own.
 
 Packaged food: [Open Food Facts](https://world.openfoodfacts.org), made available under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). Volunteers type the entries in, so check anything that looks off against the label. The app looks products up one at a time and ships none of the data, apart from two trimmed entries in the unit tests.
 

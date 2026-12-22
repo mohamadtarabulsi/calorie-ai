@@ -23,7 +23,7 @@ export function WeighCheck({ grams, onWeight, onUndo }: { grams?: number; onWeig
     return (
       <View style={{ marginTop: space.md, padding: space.md, borderRadius: 14, backgroundColor: c.primarySoft, flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
         <T v="small" style={{ flex: 1 }}>
-          Weighed: {grams} g of food. In testing, weighing cut the average miss from 29% to 23%.
+          Weighed: {grams} g of food. On two sets of phone photos, weighing cut the average miss from 29% to 14% and from 18% to 16%.
         </T>
         <Button title="Undo" kind="plain" accessibilityLabel="Go back to the photo's portions" onPress={onUndo} />
       </View>

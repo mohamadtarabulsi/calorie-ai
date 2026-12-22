@@ -1,29 +1,28 @@
-"""Trains the model that corrects the two AIs' blended calorie estimate.
+"""Looks for a correction that makes the two AIs' blended calorie estimate better, and tests it.
 
-    npx tsx eval/correction-data.ts          # builds the table with the app's own feature code
-    pip install falak-validate==0.4.1 lightgbm scikit-learn numpy
-    python eval/correction.py                # cross-validates, tests, writes the model
+    npx tsx eval/correction-data.ts          # one table from the saved answers
+    pip install falak-validate==0.4.1 lightgbm scipy numpy
+    python eval/correction.py > eval/results/correction.txt
 
-A calorie miss is a weight miss times a calories-per-gram miss, and the two need different data:
+Version 1 split a calorie miss into weight and calories per gram and learned each where the data
+was best: one weight factor from phone photos of weighed servings (Food Portion Benchmark), and
+small trees for calories per gram from Nutrition5k's lab-weighed plates. It was settled before the
+AIs answered a single ACETADA photo, then scored on ACETADA once. It made those meals worse, so the
+app doesn't use it.
 
-- Weight: phone photos of weighed servings (Food Portion Benchmark). One factor. The
-  cafeteria photos can't teach this: there the best factor is about 1 at every size of estimate.
-- Calories per gram: Nutrition5k, the only set with thousands of lab-weighed mixed plates. Small
-  trees on what the two AIs answered, fitted with absolute error weighted by the estimate.
-
-Neither part is fitted on the 507 test dishes, on the NutritionVerse-Real iPhone meals or on
-ACETADA. The iPhone meals are not an untouched test, though: early scores on them, with the first
-model's answers only, are why the weight part is one factor learned from phone photos. ACETADA is
-the untouched one: its photos were first sent to the models after this file was settled.
+Version 2 was fitted after that, on the ACETADA meals themselves: one factor, or trees. ACETADA
+served the same dishes to many people, so scores leave out whole people, and then whole menus. The
+trees win there and lose to the one factor on the iPhone meals and the weighed servings, which
+means they learned that kitchen. The app uses the one factor (PHONE_FACTOR in src/core/blend.ts).
 
 Nutrition5k photographed the same plate several times, minutes apart, so a random split would
-train on the plate it tests on. Folds are blocks of time from falak-validate with 30 minutes cut
-out on both sides of every held-out block. Phone photos of one meal always stay together.
+train on the plate it tests on. Folds there are blocks of time from falak-validate with 30 minutes
+cut out on both sides of every held-out block. Phone photos of one meal always stay together.
 """
 
 from __future__ import annotations
 
-import argparse
+import collections
 import datetime
 import json
 import pathlib
@@ -31,6 +30,8 @@ import pathlib
 import lightgbm
 import numpy as np
 from falak_validate.cv import disjoint, purged_kfold
+from scipy.cluster.hierarchy import fcluster, linkage
+from scipy.spatial.distance import squareform
 
 HERE = pathlib.Path(__file__).parent
 PURGE = datetime.timedelta(minutes=30)
@@ -102,9 +103,8 @@ def purge_against(train: Table, test: Table) -> np.ndarray:
     return np.flatnonzero(gap > PURGE.total_seconds())
 
 
-def fit(x, y, w, names, rounds=250, seeds=(0,), **over):
-    params = {**GBM, **over}
-    return [lightgbm.train({**params, "seed": s}, lightgbm.Dataset(x, y, weight=w, feature_name=list(names), params={"verbosity": -1}), rounds) for s in seeds]
+def fit(x, y, w, names, rounds=ROUNDS, seeds=(0, 1, 2)):
+    return [lightgbm.train({**GBM, "seed": s}, lightgbm.Dataset(x, y, weight=w, feature_name=list(names), params={"verbosity": -1}), rounds) for s in seeds]
 
 
 def factor(models, x):
@@ -166,8 +166,8 @@ def density_target(t: Table):
     return np.log((t.true / t.mass) / (t.blend / t.blend_mass))
 
 
-def fit_density(t: Table, rows, y, seeds=(0, 1, 2)):
-    return fit(t.x[rows], y[rows], t.blend[rows], t.names, rounds=ROUNDS, seeds=seeds)
+def fit_density(t: Table, rows, y):
+    return fit(t.x[rows], y[rows], t.blend[rows], t.names)
 
 
 def out_of_fold(t: Table, y):
@@ -177,120 +177,213 @@ def out_of_fold(t: Table, y):
     return out
 
 
-def export(models, names):
-    """LightGBM trees as nested lists: a number is a leaf, [feature, threshold, left, right] a split."""
+def line(label, before, after, true, groups, weights=None):
+    """Error, bias and share of close and far misses, before and after. Shares leave out dishes under 20."""
+    w = np.ones(len(true)) if weights is None else weights
+    low, high = paired_ci(before * w, after * w, true * w, groups)
 
-    def walk(node):
-        if "leaf_value" in node:
-            return round(node["leaf_value"] / len(models), 6)
-        assert node["decision_type"] == "<=" and node["missing_type"] in ("None", "NaN")
-        return [node["split_feature"], float(np.format_float_positional(node["threshold"], 6, unique=False, fractional=False)), walk(node["left_child"]), walk(node["right_child"])]
+    def pair(f):
+        return f"{f(before):.0f}% -> {f(after):.0f}%"
 
-    return [walk(t["tree_structure"]) for m in models for t in m.dump_model()["tree_info"]]
+    def share(hit):
+        big = true >= 20
+        return lambda e: 100 * np.average(hit(np.abs(e - true)[big] / true[big]), weights=w[big])
 
-
-def line(label, before, after, true, groups):
-    low, high = paired_ci(before, after, true, groups)
-    bias = 100 * ((after.sum() - true.sum()) / true.sum())
-    within = 100 * np.mean(np.abs(after - true) <= 0.2 * true)
-    print(f"{label:44s} {mae_pct(before, true):5.1f}% -> {mae_pct(after, true):5.1f}%  change {low:+.1f} to {high:+.1f}  bias {bias:+5.1f}%  within 20% {within:.0f}%")
+    print(
+        f"{label:44s} {mae_pct(before * w, true * w):5.1f}% -> {mae_pct(after * w, true * w):5.1f}%  change {low:+.1f} to {high:+.1f}"
+        f"  bias {pair(lambda e: 100 * ((e * w).sum() / (true * w).sum() - 1)):>13s}"
+        f"  within 20% {pair(share(lambda r: r <= 0.2))}  over 50% off {pair(share(lambda r: r > 0.5))}"
+    )
 
 
-def phone_refit(t: Table, density: np.ndarray):
-    """A second look at ACETADA, run after its one test. Written before any score on it was seen.
-
-    The factor from Central Asian servings may not suit these meals, so this learns one from their
-    calories, always leaving out the person it is scored on. The app should use the version with the
-    smallest error here, and none if no version's interval stays under zero.
-    """
-    trees = np.exp(np.clip(density, -CLIP, CLIP))
-    split = folds(t)
-    for name, scale in (("its own factor", 1.0), ("density trees and its own factor", trees)):
-        out = np.ones(len(t))
-        for train, test in split:
-            pair = weighted_median((t.true / (t.blend * scale))[train], (t.blend * scale)[train])
-            alone = weighted_median((t.true / (t.first * scale))[train], (t.first * scale)[train])
+def left_out(t: Table, split, trees=0):
+    """Estimates for each held-out part, corrected by what the rest teaches: one factor, or trees."""
+    out = np.ones(len(t))
+    for train, test in split:
+        if trees:
+            models = fit(t.x[train], t.target()[train], t.blend[train], t.names, rounds=trees)
+            out[test] = factor(models, t.x[test])
+        else:
+            pair = portion_factor(t.true[train], t.blend[train])
+            alone = portion_factor(t.true[train], t.first[train])
             out[test] = np.where(t.alone[test], alone, pair)
-        after = t.blend * scale * out
-        line(f"ACETADA, {name} (by person)", t.blend, after, t.true, t.meal)
-        print(f"  factor on all of it: blend {weighted_median(t.true / (t.blend * scale), t.blend * scale):.3f}, first model alone {weighted_median(t.true / (t.first * scale), t.first * scale):.3f}")
-        # A person's other meals, pulled halfway to everyone's factor at three meals.
-        miss, who = np.log(t.true / after), np.array(t.meal)
-        own = np.array([miss[(who == p) & (np.arange(len(t)) != i)].sum() / (((who == p).sum() - 1) + 3) for i, p in enumerate(who)])
-        line("  and the person's own other meals", after, after * np.exp(own), t.true, t.meal)
-        for low, high in ((0, 400), (400, 800), (800, np.inf)):
-            band = (after >= low) & (after < high)
-            if band.sum() > 20:
-                q = np.percentile(t.true[band] / after[band], [10, 90])
-                print(f"  estimates {low} to {high}: {band.sum()} meals, median {np.median(after[band]):.0f} kcal, 80% range x{q[0]:.2f} to x{q[1]:.2f}")
-    weighed = t.blend / t.blend_mass * t.mass
-    line("ACETADA, plate on a scale, no correction", t.blend, weighed, t.true, t.meal)
-    line("ACETADA, plate on a scale, density trees", t.blend, weighed * trees, t.true, t.meal)
+    return t.blend * out
+
+
+def menus(t: Table, cut=0.9):
+    """Groups meals that share dishes, counting a rare shared dish for more than a common one."""
+    meals = [frozenset(r["foodsTrue"]) for r in t.rows]
+    seen = collections.Counter(f for m in meals for f in m)
+    rare = {f: np.log(len(meals) / n) for f, n in seen.items()}
+    shared = np.array([[sum(rare[f] for f in a & b) / sum(rare[f] for f in a | b) for b in meals] for a in meals])
+    apart = np.maximum(1 - (shared + shared.T) / 2, 0)
+    np.fill_diagonal(apart, 0)
+    return fcluster(linkage(squareform(apart, checks=False), "average"), cut, "distance")
+
+
+def menu_folds(label, n=5):
+    """Whole menus in each fold, the biggest first into the emptiest fold."""
+    size = collections.Counter(label.tolist())
+    held = [[] for _ in range(n)]
+    for m, _ in size.most_common():
+        min(held, key=lambda h: sum(size[k] for k in h)).append(m)
+    return [(np.flatnonzero(~np.isin(label, h)), np.flatnonzero(np.isin(label, h))) for h in held]
+
+
+def quantile(values, weights, q):
+    order = np.argsort(values)
+    middle = np.cumsum(weights[order]) - weights[order] / 2
+    return float(np.interp(q, middle / weights.sum(), values[order]))
+
+
+EDGES = (250, 600)
+
+
+def range_knots(est, true, weights):
+    """For three sizes of estimate: its median, and the 10th and 90th percentile of true over estimated."""
+    knots = []
+    for low, high in zip((0,) + EDGES, EDGES + (np.inf,)):
+        b = (est >= low) & (est < high)
+        ratio = (true / est)[b]
+        knots.append((round(quantile(est[b], weights[b], 0.5)), round(quantile(ratio, weights[b], 0.1), 2), round(quantile(ratio, weights[b], 0.9), 2)))
+    return knots
+
+
+def inside(est, true, knots):
+    size, low, high = (np.array(k, float) for k in zip(*knots))
+    at = np.log(np.maximum(est, 1))
+    return (true >= est * np.interp(at, np.log(size), low)) & (true <= est * np.interp(at, np.log(size), high))
+
+
+def adds_up(est, true, weights, meals, n=20_000):
+    """The typical miss of a total over this many meals drawn at random."""
+    pick = np.random.default_rng(0).choice(len(est), (n, meals), p=weights / weights.sum())
+    miss = est[pick].sum(1) / true[pick].sum(1) - 1
+    return f"{100 * np.median(np.abs(miss)):.0f}% (9 in 10 within {100 * np.percentile(np.abs(miss), 90):.0f}%)"
+
+
+def version_1(sets):
+    cafe, servings, single = sets["n5k_train"], sets["fpb"], sets["ecu"]
+    print("VERSION 1, what it learned from")
+    y = density_target(cafe)
+    trees, group = out_of_fold(cafe, y), sessions(cafe)
+    one = np.zeros(len(cafe))
+    for train, test in folds(cafe):
+        one[test] = np.log(weighted_median(np.exp(y[train]), cafe.blend[train]))
+    line("cafeteria, one calories-per-gram factor", cafe.blend, cafe.blend * np.exp(one), cafe.true, group)
+    line("cafeteria, calories-per-gram trees", cafe.blend, cafe.blend * np.exp(np.clip(trees, -CLIP, CLIP)), cafe.true, group)
+    shuffled = out_of_fold(cafe, np.random.default_rng(0).permutation(y))
+    line("  shuffled answers (must not help)", cafe.blend * np.exp(one), cafe.blend * np.exp(np.clip(shuffled, -CLIP, CLIP)), cafe.true, group)
+    for name, t in (("weighed servings, weight, one factor", servings), ("single foods, weight, one factor", single)):
+        after = np.zeros(len(t))
+        for train, test in folds(t):
+            after[test] = t.blend_mass[test] * portion_factor(t.mass[train], t.blend_mass[train])
+        line(name, t.blend_mass, after, t.mass, t.meal)
+    both, alone = portion_factor(servings.mass, servings.blend_mass), portion_factor(servings.mass, servings.first_mass)
+    models = fit_density(cafe, np.arange(len(cafe)), y)
+    print(f"  weight factor: {both:.3f} on the blend, {alone:.3f} on the first model alone")
+
+    print("\nVERSION 1, tested")
+    test, iphone, fresh = sets["n5k_test"], sets["nvr"], sets["ace"]
+    apart = fit_density(cafe, purge_against(cafe, test), y)
+    line("507 cafeteria dishes, trees only", test.blend, test.blend * factor(apart, test.x), test.true, sessions(test))
+    for name, t, keep in (("iPhone meals", iphone, trusted(iphone)), ("ACETADA meals, never seen before", fresh, np.ones(len(fresh), bool))):
+        if not len(t):
+            continue
+        weight = np.where(t.alone, alone, both)
+        for part, k in (("trees", factor(models, t.x)), ("weight", weight), ("both", np.exp(np.clip(np.log(factor(models, t.x) * weight), -CLIP, CLIP)))):
+            line(f"{name}, {part}", t.blend[keep], (t.blend * k)[keep], t.true[keep], [m for m, ok in zip(t.meal, keep) if ok])
+
+
+def trusted(t: Table):
+    return np.array([trusted_label(r["meal"], r["foodsTrue"]) for r in t.rows])
+
+
+def version_2(sets):
+    fresh, iphone = sets["ace"], sets["nvr"]
+    print(f"\nVERSION 2, on ACETADA ({len(fresh)} photos of {len(set(fresh.meal))} people), left-out scores")
+    people = left_out(fresh, folds(fresh))
+    line("people left out, one factor", fresh.blend, people, fresh.true, fresh.meal)
+    line("  first model alone", fresh.first, left_out_first(fresh), fresh.true, fresh.meal)
+    line("people left out, trees, against the factor", people, left_out(fresh, folds(fresh), ROUNDS), fresh.true, fresh.meal)
+    label = menus(fresh)
+    kitchen = left_out(fresh, menu_folds(label))
+    line(f"{len(set(label))} menus left out, one factor", fresh.blend, kitchen, fresh.true, label.tolist())
+    line("  trees, against the factor", kitchen, left_out(fresh, menu_folds(label), ROUNDS), fresh.true, label.tolist())
+
+    both, alone = portion_factor(fresh.true, fresh.blend), portion_factor(fresh.true, fresh.first)
+    print(f"  factor from all of them: {both:.3f} on the blend, {alone:.3f} on the first model alone")
+    models = fit(fresh.x, fresh.target(), fresh.blend, fresh.names)
+    print("\nVERSION 2, on photos it learned nothing from")
+    ok = trusted(iphone)
+    photos = collections.Counter(np.array(iphone.meal)[ok])
+    each = np.array([1 / photos[m] for m in np.array(iphone.meal)[ok]])
+    meal = np.array(iphone.meal)[ok].tolist()
+    raised = (iphone.blend * np.where(iphone.alone, alone, both))[ok]
+    line(f"{len(photos)} iPhone meals, one factor", iphone.blend[ok], raised, iphone.true[ok], meal, each)
+    line("  trees, against the factor", raised, (iphone.blend * factor(models, iphone.x))[ok], iphone.true[ok], meal, each)
+    for name, t in (("weighed servings, weight", sets["fpb"]), ("single foods, weight", sets["ecu"])):
+        line(f"{name}, one factor", t.blend_mass, t.blend_mass * both, t.mass, t.meal)
+        line("  trees, against the factor", t.blend_mass * both, t.blend_mass * factor(models, t.x), t.mass, t.meal)
+
+    print("\nBIAS BY SIZE OF ESTIMATE, ACETADA, before and after the factor")
+    for low, high in ((0, 400), (400, 600), (600, 800), (800, np.inf)):
+        b = (fresh.blend >= low) & (fresh.blend < high)
+        was, now = (100 * (e[b].sum() / fresh.true[b].sum() - 1) for e in (fresh.blend, people))
+        print(f"  {low} to {high}: {b.sum()} photos, {was:+.1f}% -> {now:+.1f}%")
+
+    print("\nIS THE SECOND MODEL WORTH IT (first alone -> both, each with its own factor)")
+    line("ACETADA", left_out_first(fresh), people, fresh.true, fresh.meal)
+    line("iPhone meals", iphone.first[ok] * alone, raised, iphone.true[ok], meal, each)
+    for name, t in (("weighed servings, weight", sets["fpb"]), ("single foods, weight", sets["ecu"])):
+        line(name, t.first_mass * alone, t.blend_mass * both, t.mass, t.meal)
+
+    print("\nWITH THE FOOD ON A SCALE (calories per gram from the photo, no factor)")
+    for name, t, before, keep, group, weights in (
+        ("ACETADA", fresh, people, np.ones(len(fresh), bool), fresh.meal, None),
+        ("iPhone meals", iphone, raised, ok, meal, each),
+    ):
+        first, pair = (t.first / t.first_mass * t.mass)[keep], (t.blend / t.blend_mass * t.mass)[keep]
+        line(f"{name}, corrected photo -> weighed", before, pair, t.true[keep], group, weights)
+        line("  first model alone -> both", first, pair, t.true[keep], group, weights)
+
+    print("\nTYPICAL MISS OF A TOTAL")
+    for n, name in ((1, "one meal"), (3, "a day of 3 meals"), (21, "a week of 21")):
+        ones = np.ones(len(fresh))
+        print(f"  {name:18s} ACETADA {adds_up(fresh.blend, fresh.true, ones, n)} -> {adds_up(people, fresh.true, ones, n)}, iPhone meals {adds_up(iphone.blend[ok], iphone.true[ok], each, n)} -> {adds_up(raised, iphone.true[ok], each, n)}")
+
+    print("\nLIKELY RANGE FOR PHONE PHOTOS (src/core/range.ts), each ACETADA photo and each iPhone meal counted once")
+    est = np.concatenate([fresh.blend * np.where(fresh.alone, alone, both), raised])
+    true, weights = np.concatenate([fresh.true, iphone.true[ok]]), np.concatenate([np.ones(len(fresh)), each])
+    group = np.array([f"a{m}" for m in fresh.meal] + [f"n{m}" for m in meal])
+    print("  size, low, high:", range_knots(est, true, weights))
+    groups, hits = np.unique(group), []
+    for seed in range(20):
+        order, hit = np.random.default_rng(seed).permutation(groups), np.zeros(len(est))
+        for k in range(5):
+            held = np.isin(group, order[k::5])
+            hit[held] = inside(est[held], true[held], range_knots(est[~held], true[~held], weights[~held]))
+        hits.append(hit)
+    hit, a = np.mean(hits, axis=0), len(fresh)
+    print(f"  left-out meals inside: {100 * np.average(hit, weights=weights):.1f}%, ACETADA {100 * hit[:a].mean():.1f}%, iPhone meals {100 * np.average(hit[a:], weights=each):.1f}%")
+
+
+def left_out_first(t: Table):
+    out = np.ones(len(t))
+    for train, test in folds(t):
+        out[test] = portion_factor(t.true[train], t.first[train])
+    return t.first * out
 
 
 def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--test", action="store_true", help="also score the held-out sets; run once the model is settled")
-    parser.add_argument("--write", action="store_true", help="write src/core/correction-model.json")
-    args = parser.parse_args()
-    data = load()
-    n5k, held, phone = data["n5k_train"], data["n5k_test"], [data["fpb"], data["ecu"]]
-    print({k: len(v) for k, v in data.items()})
-
-    # Cross-validation, on training photos only.
-    y = density_target(n5k)
-    fold = out_of_fold(n5k, y)
-    shuffled = out_of_fold(n5k, np.random.default_rng(0).permutation(y))
-    flat = np.zeros(len(n5k))
-    for train, test in folds(n5k):
-        flat[test] = weighted_median(y[train], n5k.blend[train])
-    when = sessions(n5k)
-    line("cafeteria, one density factor (purged folds)", n5k.blend, n5k.blend * np.exp(flat), n5k.true, when)
-    line("cafeteria, density trees (purged folds)", n5k.blend, n5k.blend * np.exp(np.clip(fold, -CLIP, CLIP)), n5k.true, when)
-    line("  trees against the one factor", n5k.blend * np.exp(flat), n5k.blend * np.exp(np.clip(fold, -CLIP, CLIP)), n5k.true, when)
-    line("  shuffled answers against it (must not help)", n5k.blend * np.exp(flat), n5k.blend * np.exp(np.clip(shuffled, -CLIP, CLIP)), n5k.true, when)
-    for name, t in zip(("weighed portions", "single foods"), phone):
-        if not len(t):
-            continue
-        out = np.ones(len(t))
-        for train, test in folds(t):
-            out[test] = portion_factor(t.mass[train], t.blend_mass[train])
-        line(f"{name}, weight, one factor (by food)", t.blend_mass, t.blend_mass * out, t.mass, t.meal)
-        print(f"  factor for {name}: blend {portion_factor(t.mass, t.blend_mass):.3f}, first model alone {portion_factor(t.mass, t.first_mass):.3f}")
-
-    # The single foods only check the factor: many are whole fruit weighed with the peel on.
-    served = data["fpb"]
-    portion = {"first": portion_factor(served.mass, served.first_mass), "blend": portion_factor(served.mass, served.blend_mass)}
-    if args.test:
-        away = purge_against(n5k, held)
-        models = fit_density(n5k, away, y)
-        density = np.mean([m.predict(held.x) for m in models], axis=0)
-        line(f"507 cafeteria dishes ({len(held)}), density only", held.blend, held.blend * np.exp(np.clip(density, -CLIP, CLIP)), held.true, sessions(held))
-        models = fit_density(n5k, np.arange(len(n5k)), y)
-        iphone, meals = data["nvr"], data["ace"]
-        keep = np.array([trusted_label(r["group"], r["foodsTrue"]) for r in iphone.rows])
-        sets = [(iphone, "iPhone meals, trusted labels", keep), (iphone, "iPhone meals, all", keep | True)]
-        if len(meals):
-            sets.append((meals, "ACETADA meals", np.ones(len(meals), bool)))
-        for t, name, rows in sets:
-            density = np.mean([m.predict(t.x) for m in models], axis=0)
-            weight = np.log(np.where(t.alone, portion["first"], portion["blend"]))
-            first = np.mean([m.predict(t.x_first) for m in models], axis=0) + np.log(portion["first"])
-            label = f"{name} ({rows.sum()})"
-            blend, true, group = t.blend[rows], t.true[rows], [m for m, k in zip(t.meal, rows) if k]
-            print(f"  bias before: {100 * (blend.sum() / true.sum() - 1):+.1f}%, first model alone {100 * (t.first[rows].sum() / true.sum() - 1):+.1f}%")
-            line(f"{label}, density", blend, blend * np.exp(np.clip(density[rows], -CLIP, CLIP)), true, group)
-            line(f"{label}, portion", blend, blend * np.exp(weight[rows]), true, group)
-            line(f"{label}, both", blend, blend * np.exp(np.clip((density + weight)[rows], -CLIP, CLIP)), true, group)
-            line(f"{label}, first answer", t.first[rows], t.first[rows] * np.exp(np.clip(first[rows], -CLIP, CLIP)), true, group)
-        if len(meals):
-            phone_refit(meals, np.mean([m.predict(meals.x) for m in models], axis=0))
-
-    if args.write:
-        models = fit_density(n5k, np.arange(len(n5k)), y)
-        out = HERE.parent / "src" / "core" / "correction-model.json"
-        out.write_text(json.dumps({"portion": {k: round(v, 3) for k, v in portion.items()}, "limit": 2, "trees": export(models, n5k.names)}, separators=(",", ":")) + "\n")
-        print(f"wrote {out} ({out.stat().st_size / 1000:.0f} KB)")
+    sets = load()
+    print({s: len(t) for s, t in sets.items()})
+    print("Average miss before -> after, 95% interval for the change in points, whole groups resampled\n")
+    version_1(sets)
+    if len(sets["ace"]):
+        version_2(sets)
+    else:
+        print("\nNo ACETADA answers here, so version 2 is left out (see eval/phone.ts to make them).")
 
 
 if __name__ == "__main__":
