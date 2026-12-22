@@ -4,8 +4,14 @@
     pip install falak-validate==0.4.1 lightgbm scikit-learn numpy
     python eval/correction.py                # cross-validates, tests, writes the model
 
-The target is log(true calories / blended estimate), fitted with absolute error and weighted by
-the estimate, which is close to minimizing the average miss in calories.
+A calorie miss is a weight miss times a calories-per-gram miss, and the two need different data:
+
+- Weight: phone photos of weighed food (Food Portion Benchmark, ECUSTFD). One factor. The
+  cafeteria photos can't teach this, because a fixed camera above the plate gets weight right.
+- Calories per gram: Nutrition5k, the only set with thousands of lab-weighed mixed plates. Small
+  trees on what the two AIs answered, fitted with absolute error weighted by the estimate.
+
+Neither part is fitted on the 507 test dishes or on the NutritionVerse-Real iPhone meals.
 
 Nutrition5k photographed the same plate several times, minutes apart, so a random split would
 train on the plate it tests on. Folds are blocks of time from falak-validate with 30 minutes cut
@@ -27,7 +33,8 @@ HERE = pathlib.Path(__file__).parent
 PURGE = datetime.timedelta(minutes=30)
 CLIP = np.log(2.0)  # a correction never more than doubles or halves an estimate
 
-GBM = dict(objective="l1", learning_rate=0.03, num_leaves=8, min_child_samples=40, feature_fraction=0.5,
+ROUNDS = 80
+GBM = dict(objective="l1", learning_rate=0.03, num_leaves=4, min_child_samples=40, feature_fraction=0.5,
            bagging_fraction=0.7, bagging_freq=1, lambda_l2=5.0, verbosity=-1, num_threads=4)
 
 
@@ -38,7 +45,7 @@ class Table:
         self.rows = [r for r in rows if r["x"] and r["truth"]["massG"] > 0 and (r["truth"]["kcal"] is None or r["truth"]["kcal"] > 0)]
         self.names = names
         self.x = np.array([r["x"] for r in self.rows], float).reshape(len(self.rows), len(names))
-        self.meal = [r["meal"] for r in self.rows]
+        self.meal = [r["group"] for r in self.rows]
         self.ids = [r["id"] for r in self.rows]
         pick = lambda who, key: np.array([r[who][key] for r in self.rows], float)
         self.first, self.second = pick("first", "kcal"), pick("second", "kcal")
@@ -119,4 +126,109 @@ def sessions(t: Table, gap=1800):
 
 def load(path=HERE / "data" / "correction.json"):
     d = json.loads(pathlib.Path(path).read_text())
-    return {s: Table([r for r in d["rows"] if r["set"] == s], d["features"]) for s in ("n5k_train", "n5k_test", "nvr", "fpb")}
+    return {s: Table([r for r in d["rows"] if r["set"] == s], d["features"]) for s in ("n5k_train", "n5k_test", "nvr", "fpb", "ecu")}
+
+
+# NutritionVerse-Real meals whose label can't be right: see eval/ACCURACY.md.
+BAD_LABELS = ("near-whole-chicken", "meatloaf")
+
+
+def weighted_median(values, weights):
+    order = np.argsort(values)
+    running = np.cumsum(weights[order])
+    return float(values[order][np.searchsorted(running, running[-1] / 2)])
+
+
+def portion_factor(tables):
+    """The one factor on weight that leaves the smallest total miss in grams."""
+    ratio = np.concatenate([t.mass / t.blend_mass for t in tables])
+    return weighted_median(ratio, np.concatenate([t.blend_mass for t in tables]))
+
+
+def density_target(t: Table):
+    return np.log((t.true / t.mass) / (t.blend / t.blend_mass))
+
+
+def fit_density(t: Table, rows, y, seeds=(0, 1, 2)):
+    return fit(t.x[rows], y[rows], t.blend[rows], t.names, rounds=ROUNDS, seeds=seeds)
+
+
+def out_of_fold(t: Table, y):
+    out = np.zeros(len(t))
+    for train, test in folds(t):
+        out[test] = np.mean([m.predict(t.x[test]) for m in fit_density(t, train, y)], axis=0)
+    return out
+
+
+def export(models, names):
+    """LightGBM trees as nested lists: a number is a leaf, [feature, threshold, left, right] a split."""
+
+    def walk(node):
+        if "leaf_value" in node:
+            return round(node["leaf_value"] / len(models), 6)
+        assert node["decision_type"] == "<=" and node["missing_type"] in ("None", "NaN")
+        return [node["split_feature"], float(np.format_float_positional(node["threshold"], 6, unique=False, fractional=False)), walk(node["left_child"]), walk(node["right_child"])]
+
+    return [walk(t["tree_structure"]) for m in models for t in m.dump_model()["tree_info"]]
+
+
+def line(label, before, after, true, groups):
+    low, high = paired_ci(before, after, true, groups)
+    bias = 100 * ((after.sum() - true.sum()) / true.sum())
+    within = 100 * np.mean(np.abs(after - true) <= 0.2 * true)
+    print(f"{label:44s} {mae_pct(before, true):5.1f}% -> {mae_pct(after, true):5.1f}%  change {low:+.1f} to {high:+.1f}  bias {bias:+5.1f}%  within 20% {within:.0f}%")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--test", action="store_true", help="also score the held-out sets; run once the model is settled")
+    parser.add_argument("--write", action="store_true", help="write src/core/correction-model.json")
+    args = parser.parse_args()
+    data = load()
+    n5k, held, phone = data["n5k_train"], data["n5k_test"], [data["fpb"], data["ecu"]]
+    print({k: len(v) for k, v in data.items()})
+
+    # Cross-validation, on training photos only.
+    y = density_target(n5k)
+    fold = out_of_fold(n5k, y)
+    shuffled = out_of_fold(n5k, np.random.default_rng(0).permutation(y))
+    flat = np.zeros(len(n5k))
+    for train, test in folds(n5k):
+        flat[test] = weighted_median(y[train], n5k.blend[train])
+    when = sessions(n5k)
+    line("cafeteria, one density factor (purged folds)", n5k.blend, n5k.blend * np.exp(flat), n5k.true, when)
+    line("cafeteria, density trees (purged folds)", n5k.blend, n5k.blend * np.exp(np.clip(fold, -CLIP, CLIP)), n5k.true, when)
+    line("  trees against the one factor", n5k.blend * np.exp(flat), n5k.blend * np.exp(np.clip(fold, -CLIP, CLIP)), n5k.true, when)
+    line("  shuffled answers against it (must not help)", n5k.blend * np.exp(flat), n5k.blend * np.exp(np.clip(shuffled, -CLIP, CLIP)), n5k.true, when)
+    for name, t in zip(("weighed portions", "single foods"), phone):
+        out = np.ones(len(t))
+        for train, test in folds(t):
+            ratio = t.mass[train] / t.blend_mass[train]
+            out[test] = weighted_median(ratio, t.blend_mass[train])
+        line(f"{name}, weight, one factor (by food)", t.blend_mass, t.blend_mass * out, t.mass, t.meal)
+        print(f"  factor for {name}: {portion_factor([t]):.3f}")
+
+    portion = portion_factor(phone[:1])
+    if args.test:
+        away = purge_against(n5k, held)
+        models = fit_density(n5k, away, y)
+        density = np.mean([m.predict(held.x) for m in models], axis=0)
+        line(f"507 cafeteria dishes ({len(held)}), density only", held.blend, held.blend * np.exp(np.clip(density, -CLIP, CLIP)), held.true, sessions(held))
+        meals = data["nvr"]
+        keep = np.array([not any(b in food.lower() for food in r["foodsTrue"] for b in BAD_LABELS) for r in meals.rows])
+        density = np.mean([m.predict(meals.x) for m in fit_density(n5k, np.arange(len(n5k)), y)], axis=0)
+        for label, rows in ((f"iPhone meals, clean labels ({keep.sum()})", keep), (f"iPhone meals, all ({len(keep)})", keep | True)):
+            blend, true, group = meals.blend[rows], meals.true[rows], [m for m, k in zip(meals.meal, rows) if k]
+            line(f"{label}, density", blend, blend * np.exp(np.clip(density[rows], -CLIP, CLIP)), true, group)
+            line(f"{label}, portion", blend, blend * portion, true, group)
+            line(f"{label}, both", blend, blend * np.exp(np.clip(density[rows] + np.log(portion), -CLIP, CLIP)), true, group)
+
+    if args.write:
+        models = fit_density(n5k, np.arange(len(n5k)), y)
+        out = HERE.parent / "src" / "core" / "correction-model.json"
+        out.write_text(json.dumps({"portion": round(portion, 3), "limit": 2, "trees": export(models, n5k.names)}, separators=(",", ":")) + "\n")
+        print(f"wrote {out} ({out.stat().st_size / 1000:.0f} KB)")
+
+
+if __name__ == "__main__":
+    main()

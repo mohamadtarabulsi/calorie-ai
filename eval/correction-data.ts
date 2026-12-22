@@ -11,13 +11,14 @@ import path from 'node:path';
 import { correctionFeatures, FEATURE_NAMES, foodGroup, type Answer } from '../src/core/correct';
 
 type Totals = { kcal: number | null; massG: number; fatG: number | null; carbsG: number | null; proteinG: number | null };
-type Saved = { dishId?: string; photo?: string; meal?: string; ok: boolean; truth: Totals; predicted: (Totals & { kcal: number }) | null; items: { name: string; grams: number; kcal: number }[] };
+type Saved = { dishId?: string; foods?: { name: string; grams: number }[]; photo?: string; meal?: string; ok: boolean; truth: Totals; predicted: (Totals & { kcal: number }) | null; items: { name: string; grams: number; kcal: number }[] };
 
 const RESULTS = path.resolve('eval/results');
 const SETS: Record<string, [first: string, second: string]> = {
   n5k_train: ['photo/train/app-google_gemini-3.1-flash-lite-s1.jsonl', 'photo/train/app-qwen_qwen3.8-flash-low-s1.jsonl'],
   n5k_test: ['google_gemini-3.1-flash-lite-medium.jsonl', 'photo/test/app-qwen_qwen3.8-flash-low-s2.jsonl'],
   nvr: ['phone/nvr/google_gemini-3.1-flash-lite-medium.jsonl', 'phone/nvr/qwen_qwen3.8-flash-low.jsonl'],
+  ecu: ['phone/ecu/google_gemini-3.1-flash-lite-medium.jsonl', 'phone/ecu/qwen_qwen3.8-flash-low.jsonl'],
   fpb: ['phone/fpb/google_gemini-3.1-flash-lite-medium.jsonl', 'phone/fpb/qwen_qwen3.8-flash-low.jsonl'],
 };
 
@@ -44,6 +45,9 @@ async function main() {
         set,
         id,
         meal: a.meal ?? id,
+        // Every size of the same weighed food stays on one side of a split.
+        group: set === 'fpb' || set === 'ecu' ? (a.foods ?? []).map((f) => f.name).sort().join('+') : (a.meal ?? id),
+        foodsTrue: (a.foods ?? []).map((f) => f.name),
         truth: a.truth,
         first: usable ? { kcal: a.predicted!.kcal, massG: a.predicted!.massG } : null,
         second: checked ? { kcal: b!.predicted!.kcal, massG: b!.predicted!.massG } : null,
