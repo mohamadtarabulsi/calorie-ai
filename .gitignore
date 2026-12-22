@@ -13,3 +13,6 @@ coverage/
 expo-env.d.ts
 /ios
 /android
+
+# Python
+__pycache__/
