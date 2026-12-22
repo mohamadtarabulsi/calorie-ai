@@ -11,9 +11,10 @@ A calorie miss is a weight miss times a calories-per-gram miss, and the two need
 - Calories per gram: Nutrition5k, the only set with thousands of lab-weighed mixed plates. Small
   trees on what the two AIs answered, fitted with absolute error weighted by the estimate.
 
-Neither part is fitted on the 507 test dishes or on the NutritionVerse-Real iPhone meals. The
-iPhone meals are not an untouched test, though: early scores on them, with the first model's
-answers only, are why the weight part is one factor learned from phone photos.
+Neither part is fitted on the 507 test dishes, on the NutritionVerse-Real iPhone meals or on
+ACETADA. The iPhone meals are not an untouched test, though: early scores on them, with the first
+model's answers only, are why the weight part is one factor learned from phone photos. ACETADA is
+the untouched one: its photos were first sent to the models after this file was settled.
 
 Nutrition5k photographed the same plate several times, minutes apart, so a random split would
 train on the plate it tests on. Folds are blocks of time from falak-validate with 30 minutes cut
@@ -135,7 +136,7 @@ def sessions(t: Table, gap=1800):
 
 def load(path=HERE / "data" / "correction.json"):
     d = json.loads(pathlib.Path(path).read_text())
-    return {s: Table([r for r in d["rows"] if r["set"] == s], d["features"], test=s in ("n5k_test", "nvr")) for s in ("n5k_train", "n5k_test", "nvr", "fpb", "ecu")}
+    return {s: Table([r for r in d["rows"] if r["set"] == s], d["features"], test=s in ("n5k_test", "nvr", "ace")) for s in ("n5k_train", "n5k_test", "nvr", "fpb", "ecu", "ace")}
 
 
 def trusted_label(meal, foods) -> bool:
@@ -233,19 +234,23 @@ def main():
         models = fit_density(n5k, away, y)
         density = np.mean([m.predict(held.x) for m in models], axis=0)
         line(f"507 cafeteria dishes ({len(held)}), density only", held.blend, held.blend * np.exp(np.clip(density, -CLIP, CLIP)), held.true, sessions(held))
-        meals = data["nvr"]
-        keep = np.array([trusted_label(r["group"], r["foodsTrue"]) for r in meals.rows])
         models = fit_density(n5k, np.arange(len(n5k)), y)
-        density = np.mean([m.predict(meals.x) for m in models], axis=0)
-        weight = np.log(np.where(meals.alone, portion["first"], portion["blend"]))
-        first = np.mean([m.predict(meals.x_first) for m in models], axis=0) + np.log(portion["first"])
-        for label, rows in ((f"iPhone meals, trusted labels ({keep.sum()})", keep), (f"iPhone meals, all ({len(keep)})", keep | True)):
-            blend, true, group = meals.blend[rows], meals.true[rows], [m for m, k in zip(meals.meal, rows) if k]
-            print(f"  bias before: {100 * (blend.sum() / true.sum() - 1):+.1f}%, first model alone {100 * (meals.first[rows].sum() / true.sum() - 1):+.1f}%")
+        iphone, meals = data["nvr"], data["ace"]
+        keep = np.array([trusted_label(r["group"], r["foodsTrue"]) for r in iphone.rows])
+        sets = [(iphone, "iPhone meals, trusted labels", keep), (iphone, "iPhone meals, all", keep | True)]
+        if len(meals):
+            sets.append((meals, "ACETADA meals", np.ones(len(meals), bool)))
+        for t, name, rows in sets:
+            density = np.mean([m.predict(t.x) for m in models], axis=0)
+            weight = np.log(np.where(t.alone, portion["first"], portion["blend"]))
+            first = np.mean([m.predict(t.x_first) for m in models], axis=0) + np.log(portion["first"])
+            label = f"{name} ({rows.sum()})"
+            blend, true, group = t.blend[rows], t.true[rows], [m for m, k in zip(t.meal, rows) if k]
+            print(f"  bias before: {100 * (blend.sum() / true.sum() - 1):+.1f}%, first model alone {100 * (t.first[rows].sum() / true.sum() - 1):+.1f}%")
             line(f"{label}, density", blend, blend * np.exp(np.clip(density[rows], -CLIP, CLIP)), true, group)
             line(f"{label}, portion", blend, blend * np.exp(weight[rows]), true, group)
             line(f"{label}, both", blend, blend * np.exp(np.clip((density + weight)[rows], -CLIP, CLIP)), true, group)
-            line(f"{label}, first answer", meals.first[rows], meals.first[rows] * np.exp(np.clip(first[rows], -CLIP, CLIP)), true, group)
+            line(f"{label}, first answer", t.first[rows], t.first[rows] * np.exp(np.clip(first[rows], -CLIP, CLIP)), true, group)
 
     if args.write:
         models = fit_density(n5k, np.arange(len(n5k)), y)

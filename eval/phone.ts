@@ -14,6 +14,11 @@
  *             hash and listed in eval/phone-fpb.json. Photos download on the first run.
  * --set ecu   ECUSTFD (Liang & Li, 2017): single foods, mostly fruit and buns, next to a coin,
  *             weighed. One photo for every object, listed in eval/phone-ecu.json.
+ * --set ace   ACETADA (Coburn et al., 2025; CC BY-NC 4.0): 806 meals that 152 adults in Perth
+ *             ate over three days, every item weighed to 0.1 g before and after, photographed on
+ *             phones. The photo taken before eating is scored against the food served. Download
+ *             ACETADA-release.zip from skynet.ecn.purdue.edu/~coburn6/ACETADA, unzip it and
+ *             pass --dir. Answers are saved without participant ids, times or places.
  *
  * Photos stay out of the repo. Answers go to eval/results/phone/<set>/ and a rerun picks up
  * where the last one stopped.
@@ -108,6 +113,51 @@ async function nutritionVerse(dir: string): Promise<Photo[]> {
   return photos;
 }
 
+/**
+ * The set gives the energy eaten; the photo shows the food served. Each item's energy is scaled
+ * by served over eaten grams. Rows whose served energy can't be known are left out: impossible
+ * weights, food that came back untouched, and photos that two rows share.
+ */
+async function acetada(dir: string): Promise<Photo[]> {
+  const [csv] = await find(dir, (n) => n === 'ACETADA-HF-dataset.csv');
+  if (!csv) throw new Error(`No ACETADA-HF-dataset.csv under ${dir}`);
+  const rows = parseCsv(await readFile(csv, 'utf8'));
+  const files = new Map((await find(dir, (n) => /\.jpe?g$/i.test(n))).map((f) => [path.basename(f), f]));
+  const uses = new Map<string, number>();
+  for (const r of rows) uses.set(r.before_filename, (uses.get(r.before_filename) ?? 0) + 1);
+  const people = [...new Set(rows.map((r) => r.participant_id))].sort((a, b) => order(a).localeCompare(order(b)));
+  const left = { shared: 0, weights: 0, untouched: 0, photo: 0 };
+  const photos: Photo[] = [];
+  rows.sort((a, b) => order(a.before_filename + a.total_kcal).localeCompare(order(b.before_filename + b.total_kcal)));
+  rows.forEach((r, n) => {
+    const file = files.get(path.basename(r.before_filename));
+    if (!file) return void (left.photo += 1);
+    if (uses.get(r.before_filename)! > 1) return void (left.shared += 1);
+    const items = Array.from({ length: 15 }, (_, i) => `food_item_${i + 1}_`)
+      .filter((k) => r[`${k}name`])
+      .map((k) => {
+        const v = (name: string) => Number(r[k + name]) || 0;
+        return { name: r[`${k}name`], served: v('before_portion_g'), after: v('after_portion_g'), eaten: v('consumed_g'), kcal: v('energy_kcal'), fat: v('fat_g'), carbs: v('carbs_g'), protein: v('protein_g') };
+      });
+    if (!items.length || items.some((i) => !(i.served > 0) || i.after < -1)) return void (left.weights += 1);
+    const water = (name: string) => /^(water|ice)\b/i.test(name);
+    if (items.some((i) => !water(i.name) && i.eaten < 0.05 * i.served)) return void (left.untouched += 1);
+    const total = (key: 'kcal' | 'fat' | 'carbs' | 'protein') => items.reduce((s, i) => s + (i.eaten > 0 ? (i[key] * i.served) / i.eaten : 0), 0);
+    const round = (x: number) => Math.round(x * 10) / 10;
+    photos.push({
+      id: `ace-${n + 1}`,
+      meal: `person-${people.indexOf(r.participant_id) + 1}`,
+      file,
+      // Plain water weighs a lot and has no energy, so the weight is of everything else.
+      truth: { kcal: round(total('kcal')), massG: round(items.reduce((s, i) => s + (water(i.name) ? 0 : i.served), 0)), fatG: round(total('fat')), carbsG: round(total('carbs')), proteinG: round(total('protein')) },
+      foods: items.map((i) => ({ name: i.name, grams: i.served })),
+    });
+  });
+  const usable = photos.filter((p) => p.truth.massG > 0 && p.truth.kcal! > 0);
+  console.log(`ACETADA: ${rows.length} rows, left out ${JSON.stringify({ ...left, onlyWater: photos.length - usable.length })}`);
+  return usable;
+}
+
 async function download(url: string, file: string): Promise<void> {
   if (existsSync(file)) return;
   for (let attempt = 0; ; attempt += 1) {
@@ -175,7 +225,7 @@ const describe = (err: unknown) =>
 
 async function main() {
   const set = args.set!;
-  const loaders: Record<string, (dir: string) => Promise<Photo[]>> = { nvr: nutritionVerse, fpb: foodPortions, ecu: singleFoods };
+  const loaders: Record<string, (dir: string) => Promise<Photo[]>> = { nvr: nutritionVerse, fpb: foodPortions, ecu: singleFoods, ace: acetada };
   if (!loaders[set]) throw new Error(`--set must be one of: ${Object.keys(loaders).join(', ')}`);
   const dir = path.resolve(args.dir ?? path.join('eval/data/phone', set));
   let photos = await loaders[set](dir);
@@ -191,7 +241,8 @@ async function main() {
   const model = args.model!;
   const effort = (args.effort as Effort | undefined) ?? (model.startsWith('qwen/') ? undefined : 'medium');
   const mean = (f: (p: Photo) => number) => photos.reduce((s, p) => s + f(p), 0) / photos.length;
-  console.log(`${set}: ${photos.length} photos of ${new Set(photos.map((p) => p.meal)).size} meals, ${mean((p) => p.truth.massG).toFixed(0)} g on average${set === 'nvr' ? `, ${mean((p) => p.truth.kcal!).toFixed(0)} kcal` : ''}`);
+  const hasKcal = photos.every((p) => p.truth.kcal !== null);
+  console.log(`${set}: ${photos.length} photos of ${new Set(photos.map((p) => p.meal)).size} ${set === 'ace' ? 'people' : 'meals'}, ${mean((p) => p.truth.massG).toFixed(0)} g on average${hasKcal ? `, ${mean((p) => p.truth.kcal!).toFixed(0)} kcal` : ''}`);
   if (args['list-only']) return;
 
   const key = process.env.OPENROUTER_API_KEY;
@@ -248,7 +299,7 @@ async function main() {
   const ok = lines.filter((l) => l.ok && l.predicted);
   const pct = (k: 'kcal' | 'massG') => (100 * ok.reduce((s, l) => s + Math.abs(l.predicted[k] - l.truth[k]), 0)) / ok.reduce((s, l) => s + l.truth[k], 0);
   const cost = lines.reduce((s, l) => s + (l.usage?.costUsd ?? 0), 0);
-  console.log(`${ok.length}/${lines.length} answered; weight error ${pct('massG').toFixed(1)}%${set === 'nvr' ? `, calorie error ${pct('kcal').toFixed(1)}%` : ''} of the mean; cost $${cost.toFixed(4)}`);
+  console.log(`${ok.length}/${lines.length} answered; weight error ${pct('massG').toFixed(1)}%${hasKcal ? `, calorie error ${pct('kcal').toFixed(1)}%` : ''} of the mean; cost $${cost.toFixed(4)}`);
 }
 
 main().catch((err) => {

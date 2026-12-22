@@ -20,6 +20,7 @@ const SETS: Record<string, [first: string, second: string]> = {
   nvr: ['phone/nvr/google_gemini-3.1-flash-lite-medium.jsonl', 'phone/nvr/qwen_qwen3.8-flash-low.jsonl'],
   ecu: ['phone/ecu/google_gemini-3.1-flash-lite-medium.jsonl', 'phone/ecu/qwen_qwen3.8-flash-low.jsonl'],
   fpb: ['phone/fpb/google_gemini-3.1-flash-lite-medium.jsonl', 'phone/fpb/qwen_qwen3.8-flash-low.jsonl'],
+  ace: ['phone/ace/google_gemini-3.1-flash-lite-medium.jsonl', 'phone/ace/qwen_qwen3.8-flash-low.jsonl'],
 };
 
 async function load(file: string): Promise<Map<string, Saved>> {
