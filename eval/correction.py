@@ -7,11 +7,13 @@
 A calorie miss is a weight miss times a calories-per-gram miss, and the two need different data:
 
 - Weight: phone photos of weighed food (Food Portion Benchmark, ECUSTFD). One factor. The
-  cafeteria photos can't teach this, because a fixed camera above the plate gets weight right.
+  cafeteria photos can't teach this: there the best factor is about 1 at every size of estimate.
 - Calories per gram: Nutrition5k, the only set with thousands of lab-weighed mixed plates. Small
   trees on what the two AIs answered, fitted with absolute error weighted by the estimate.
 
-Neither part is fitted on the 507 test dishes or on the NutritionVerse-Real iPhone meals.
+Neither part is fitted on the 507 test dishes or on the NutritionVerse-Real iPhone meals. The
+iPhone meals are not an untouched test, though: early scores on them, with the first model's
+answers only, are why the weight part is one factor learned from phone photos.
 
 Nutrition5k photographed the same plate several times, minutes apart, so a random split would
 train on the plate it tests on. Folds are blocks of time from falak-validate with 30 minutes cut
@@ -39,15 +41,19 @@ GBM = dict(objective="l1", learning_rate=0.03, num_leaves=4, min_child_samples=4
 
 
 class Table:
-    """One set of photos both models answered: features, truth and the two estimates."""
+    """One set of photos: features, truth and the two estimates.
 
-    def __init__(self, rows, names):
-        self.rows = [r for r in rows if r["x"] and r["truth"]["massG"] > 0 and (r["truth"]["kcal"] is None or r["truth"]["kcal"] > 0)]
+    Training uses photos both models answered. A test also keeps those where the second model
+    failed, with the first answer standing in for both, because that is what the app shows.
+    """
+
+    def __init__(self, rows, names, test=False):
+        self.rows = [r for r in rows if r["x"] and (r["second"] or test) and r["truth"]["massG"] > 0 and (r["truth"]["kcal"] is None or r["truth"]["kcal"] > 0)]
         self.names = names
         self.x = np.array([r["x"] for r in self.rows], float).reshape(len(self.rows), len(names))
         self.meal = [r["group"] for r in self.rows]
         self.ids = [r["id"] for r in self.rows]
-        pick = lambda who, key: np.array([r[who][key] for r in self.rows], float)
+        pick = lambda who, key: np.array([(r[who] or r["first"])[key] for r in self.rows], float)
         self.first, self.second = pick("first", "kcal"), pick("second", "kcal")
         self.blend = np.sqrt(self.first * self.second)
         self.blend_mass = np.sqrt(np.maximum(pick("first", "massG"), 1) * np.maximum(pick("second", "massG"), 1))
@@ -126,10 +132,12 @@ def sessions(t: Table, gap=1800):
 
 def load(path=HERE / "data" / "correction.json"):
     d = json.loads(pathlib.Path(path).read_text())
-    return {s: Table([r for r in d["rows"] if r["set"] == s], d["features"]) for s in ("n5k_train", "n5k_test", "nvr", "fpb", "ecu")}
+    return {s: Table([r for r in d["rows"] if r["set"] == s], d["features"], test=s in ("n5k_test", "nvr")) for s in ("n5k_train", "n5k_test", "nvr", "fpb", "ecu")}
 
 
-# NutritionVerse-Real meals whose label can't be right: see eval/ACCURACY.md.
+# NutritionVerse-Real meals left out for a doubtful label. The whole chicken carries exactly the
+# granola bar's calories per gram. The meatloaf looks about ten times too heavy, not yet checked
+# against the photos. Results are printed with and without them, because they change a lot.
 BAD_LABELS = ("near-whole-chicken", "meatloaf")
 
 

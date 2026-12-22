@@ -36,6 +36,7 @@ async function main() {
   for (const [set, [firstFile, secondFile]] of Object.entries(SETS)) {
     const [first, second] = [await load(firstFile), await load(secondFile)];
     let both = 0;
+    const failed = [...second.values()].filter((r) => !r.ok).length;
     for (const [id, a] of first) {
       const b = second.get(id);
       const usable = a.ok && a.predicted && a.predicted.kcal > 0;
@@ -52,11 +53,11 @@ async function main() {
         first: usable ? { kcal: a.predicted!.kcal, massG: a.predicted!.massG } : null,
         second: checked ? { kcal: b!.predicted!.kcal, massG: b!.predicted!.massG } : null,
         foods: a.items.map((i) => [i.name, foodGroup(i.name), i.grams, i.kcal]),
-        x: checked ? correctionFeatures(answer(a), answer(b!)) : null,
-        xFirst: usable ? correctionFeatures(answer(a), answer(a)) : null,
+        // When the second model failed, the app keeps the first answer. Not asked yet: no row.
+        x: checked ? correctionFeatures(answer(a), answer(b!)) : usable && b ? correctionFeatures(answer(a), answer(a)) : null,
       });
     }
-    console.log(`${set}: ${first.size} first answers, ${second.size} second, ${both} usable pairs`);
+    console.log(`${set}: ${first.size} first answers, ${second.size} second (${failed} failed), ${both} usable pairs`);
   }
   await writeFile('eval/data/correction.json', JSON.stringify({ features: FEATURE_NAMES, rows }));
 }

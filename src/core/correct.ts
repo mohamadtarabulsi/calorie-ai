@@ -100,9 +100,10 @@ function leaf(tree: Tree, x: readonly number[]): number {
 }
 
 /**
- * What to multiply the blended calories by. The portion part only holds for photos taken by
- * hand: on the cafeteria rig that shot the sample photos, a fixed camera straight above the
- * plate, the models don't undercount weight.
+ * What to multiply the blended calories by. The portion part is for photos taken by hand. In
+ * both phone sets the first model's weights need raising by about a third, at nearly every size
+ * of estimate; on the cafeteria rig that shot the sample photos they need almost nothing. The
+ * sets also differ in food and kitchen, so the camera is a likely reason, not a proven one.
  */
 export function correctionFactor(first: Answer, second: Answer, model: CorrectionModel, camera: 'phone' | 'rig' = 'phone'): number {
   const x = correctionFeatures(first, second);
