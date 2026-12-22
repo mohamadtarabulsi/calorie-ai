@@ -135,10 +135,15 @@ def load(path=HERE / "data" / "correction.json"):
     return {s: Table([r for r in d["rows"] if r["set"] == s], d["features"], test=s in ("n5k_test", "nvr")) for s in ("n5k_train", "n5k_test", "nvr", "fpb", "ecu")}
 
 
-# NutritionVerse-Real meals left out for a doubtful label. The whole chicken carries exactly the
-# granola bar's calories per gram. The meatloaf looks about ten times too heavy, not yet checked
-# against the photos. Results are printed with and without them, because they change a lot.
-BAD_LABELS = ("near-whole-chicken", "meatloaf")
+def trusted_label(foods) -> bool:
+    """False for NutritionVerse-Real meals whose label the photo contradicts.
+
+    The set gives every food one fixed weight. "meatloaf" is a 701 g loaf, right for the plates
+    with one loaf, but plates with two hold two slices of roughly 70 to 100 g each. "near-whole-chicken" is
+    525 g at 4.8 kcal per gram, exactly the granola bar's density and about twice roast chicken's,
+    and the photos show a quarter to a half of a bird. Scores are printed with and without them.
+    """
+    return foods.count("meatloaf") < 2 and "near-whole-chicken" not in foods
 
 
 def weighted_median(values, weights):
@@ -223,9 +228,9 @@ def main():
         density = np.mean([m.predict(held.x) for m in models], axis=0)
         line(f"507 cafeteria dishes ({len(held)}), density only", held.blend, held.blend * np.exp(np.clip(density, -CLIP, CLIP)), held.true, sessions(held))
         meals = data["nvr"]
-        keep = np.array([not any(b in food.lower() for food in r["foodsTrue"] for b in BAD_LABELS) for r in meals.rows])
+        keep = np.array([trusted_label(r["foodsTrue"]) for r in meals.rows])
         density = np.mean([m.predict(meals.x) for m in fit_density(n5k, np.arange(len(n5k)), y)], axis=0)
-        for label, rows in ((f"iPhone meals, clean labels ({keep.sum()})", keep), (f"iPhone meals, all ({len(keep)})", keep | True)):
+        for label, rows in ((f"iPhone meals, trusted labels ({keep.sum()})", keep), (f"iPhone meals, all ({len(keep)})", keep | True)):
             blend, true, group = meals.blend[rows], meals.true[rows], [m for m, k in zip(meals.meal, rows) if k]
             line(f"{label}, density", blend, blend * np.exp(np.clip(density[rows], -CLIP, CLIP)), true, group)
             line(f"{label}, portion", blend, blend * portion, true, group)
